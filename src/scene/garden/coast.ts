@@ -216,12 +216,11 @@ export function buildCoast(ctx: BuildCtx): Coast {
   clouds.name = "intro-clouds";
   // not tone-mapped: the colour is used exactly as given (tone mapping greys out the peach)
   const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.92, toneMapped: false });
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 46; i++) {
     const sp = new THREE.Sprite(cloudMat);
-    // a deck the flight passes through (it crosses it between about 85 m and 55 m up)
     const a = rnd() * Math.PI * 2,
-      r = Math.sqrt(rnd()) * 80;
-    sp.position.set(30 + Math.cos(a) * r, 52 + rnd() * 34, 55 + Math.sin(a) * r);
+      r = Math.sqrt(rnd()) * 85;
+    sp.position.set(25 + Math.cos(a) * r, 50 + rnd() * 34, 45 + Math.sin(a) * r);
     sp.scale.set(38 + rnd() * 34, 26 + rnd() * 20, 1);
     clouds.add(sp);
   }

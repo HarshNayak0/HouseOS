@@ -104,7 +104,7 @@ export class HouseController {
   get introPlaying() {
     return !!this.intro;
   }
-  playIntro(ms = 3200) {
+  playIntro(ms = 3000) {
     if (this.reducedMotion || this.mode !== "outside") return;
     const { w, h } = this.size();
     const to = views(w, h).ext;
@@ -147,16 +147,8 @@ export class HouseController {
     it.elapsed += Math.min(50, Math.max(0, now - it.last));
     it.last = now;
     const k = Math.min(1, it.elapsed / it.ms);
-    // pacing along the path (u): drop to the top of the cloud deck, drift slowly through it for about
-    // 1.3 s, then glide out and settle gently on the house
-    const smooth = (x: number) => x * x * (3 - 2 * x);
-    const u =
-      k < 0.18
-        ? 0.33 * smooth(k / 0.18)
-        : k < 0.6
-          ? 0.33 + 0.24 * ((k - 0.18) / 0.42)
-          : 0.57 + 0.43 * (1 - Math.pow(1 - (k - 0.6) / 0.4, 3));
-    const e = u;
+    // ease out: fast through the clouds, gentle as it arrives
+    const e = 1 - Math.pow(1 - k, 3);
     const a = (1 - e) * (1 - e),
       b = 2 * (1 - e) * e,
       c = e * e;
@@ -165,7 +157,7 @@ export class HouseController {
       a * it.from.p.y + b * it.via.y + c * it.to.p.y,
       a * it.from.p.z + b * it.via.z + c * it.to.p.z,
     );
-    this.controls.target.lerpVectors(it.from.t, it.to.t, smooth(e));
+    this.controls.target.lerpVectors(it.from.t, it.to.t, Math.min(1, e * 1.15));
     this.camera.lookAt(this.controls.target);
     if (k >= 1) this.endIntro();
   }
