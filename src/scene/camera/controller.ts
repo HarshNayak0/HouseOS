@@ -9,7 +9,8 @@ import { CUT, P, ROOM_IDS, ROOMS, type RoomId } from "../config";
 import type { HouseModel } from "../build";
 import { EMPTY_INDICATORS, type IndicatorState } from "../indicators";
 import { applyEvening, lampIntensity } from "../lighting";
-import { ease, roomView, views, type View } from "./views";
+import { choreView, ease, roomView, views, type View } from "./views";
+import type { ChoreKey } from "@/lib/chores";
 
 type Mode = "outside" | "inside";
 
@@ -241,7 +242,7 @@ export class HouseController {
       this.setRoofWalls(true, true);
       this.selected = room;
       this.setHighlight(room, true, 1);
-      this.jump(roomView(room, w, h));
+      this.jump(room === "wash" ? choreView(w, h) : roomView(room, w, h));
     } else {
       this.jump(views(w, h).ext);
     }
@@ -309,7 +310,8 @@ export class HouseController {
     this.selected = id;
     this.setHighlight(id, true, 1);
     const { w, h } = this.size();
-    this.fly(roomView(id, w, h), 950);
+    // the wash area has no panel: the camera takes in the room and its chores
+    this.fly(id === "wash" ? choreView(w, h) : roomView(id, w, h), 950);
   }
 
   clearSelection(silent = false) {
@@ -325,7 +327,7 @@ export class HouseController {
   /** Re-aim the camera after a resize/rotation (keeps the room beside the panel). */
   reframe() {
     const { w, h } = this.size();
-    if (this.selected) this.fly(roomView(this.selected, w, h), 400);
+    if (this.selected) this.fly(this.selected === "wash" ? choreView(w, h) : roomView(this.selected, w, h), 400);
     else this.fly(this.mode === "inside" ? views(w, h).ins : views(w, h).ext, 400);
   }
 
@@ -348,12 +350,9 @@ export class HouseController {
 
   setIndicators(s: IndicatorState) {
     this.ind = s;
-    const { indicators, heap } = this.model;
+    const { indicators } = this.model;
     indicators.fridgeBadge.draw(s.shoppingOpen);
     indicators.choreBadge.draw(s.choresOverdue);
-    const open = Math.min(s.choresOpen, 10);
-    heap.scale.set(0.5 + open * 0.1, 0.25 + open * 0.12, 0.5 + open * 0.1);
-    heap.visible = open > 0;
     indicators.bell.visible = s.renewalSoon;
   }
 
@@ -509,6 +508,50 @@ export class HouseController {
     el.style.transform = `translate(${((this.proj.x + 1) / 2) * w}px, ${((1 - this.proj.y) / 2) * h}px) translate(-50%, -50%)`;
   }
 
+  /* ---------- chore gauges (in the wash-area view) ---------- */
+  private gaugeEls: Partial<Record<ChoreKey, HTMLElement>> = {};
+  registerChoreGauge(key: ChoreKey, el: HTMLElement | null) {
+    if (el) this.gaugeEls[key] = el;
+    else delete this.gaugeEls[key];
+  }
+  setChoreLevels(levels: Partial<Record<ChoreKey, number>>) {
+    this.model.chores.set(levels);
+  }
+  private gaugePos: { key: ChoreKey; x: number; y: number; vis: boolean }[] = [];
+  private placeGauges() {
+    const show = this.selected === "wash" && !this.tweens.length && !this.intro;
+    // the room's own badges would sit on top of the gauges here
+    const badges = this.model.indicators;
+    badges.choreBadge.sprite.visible = badges.choreBadge.count() > 0 && this.selected !== "wash";
+    badges.fridgeBadge.sprite.visible = badges.fridgeBadge.count() > 0 && this.selected !== "wash";
+    const { w, h } = this.size();
+    const pos = this.gaugePos;
+    pos.length = 0;
+    for (const key of Object.keys(this.gaugeEls) as ChoreKey[]) {
+      this.proj.copy(this.model.chores.anchors[key]).project(this.camera);
+      pos.push({
+        key,
+        x: ((this.proj.x + 1) / 2) * w,
+        y: ((1 - this.proj.y) / 2) * h,
+        vis: show && this.proj.z < 1 && Math.abs(this.proj.x) < 1.02 && Math.abs(this.proj.y) < 1.02,
+      });
+    }
+    // gauges that would overlap step aside from each other (alternately left and right)
+    const gap = w < 720 ? 58 : 76;
+    pos.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < pos.length; i++)
+      for (let j = 0; j < i; j++)
+        if (Math.abs(pos[i].y - pos[j].y) < gap && Math.abs(pos[i].x - pos[j].x) < gap * 0.7) pos[i].x = pos[j].x + (i % 2 ? 1 : -1) * gap * 0.7;
+    for (const p of pos) {
+      const el = this.gaugeEls[p.key]!;
+      el.style.opacity = p.vis ? "1" : "0";
+      // hidden gauges can't be tabbed to or tapped
+      el.style.visibility = p.vis ? "visible" : "hidden";
+      el.style.pointerEvents = p.vis ? "auto" : "none";
+      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+    }
+  }
+
   /* ---------- labels ---------- */
   registerLabel(id: RoomId, el: HTMLElement | null) {
     if (el) this.labelEls[id] = el;
@@ -631,6 +674,8 @@ export class HouseController {
 
     m.homey.update(t, this.eveK, anim, m.walls.scale.y);
     m.coast.update(t, anim);
+    m.chores.update(t, anim);
+    this.placeGauges();
     this.updateLabels();
   }
 }

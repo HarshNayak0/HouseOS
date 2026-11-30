@@ -96,12 +96,7 @@ export function buildDetails(ctx: BuildCtx) {
   b.box(M.dark, 0.03, 0.06, 0.5, 6.26, P + 0.76, 0); // washing machine control strip
   b.cyl(plastic(0x2f6fa3), 0.04, 0.04, 0.2, 6.75, P + 0.86, 0.15, null, 10); // detergent
   b.cyl(plastic(0xe2b85a), 0.035, 0.035, 0.16, 6.62, P + 0.86, 0.2, null, 10);
-  b.cyl(plastic(0x2f6fa3), 0.2, 0.16, 0.3, 5.9, P, 2.35, null, 16, true); // bucket
-  b.cyl(plastic(0x2a5a86), 0.16, 0.16, 0.01, 5.9, P + 0.25, 2.35, null, 16); // water in bucket
-  {
-    const mop = b.cyl(M.teak, 0.015, 0.015, 1.3, 6.85, P, 1.3, null, 6);
-    mop.rotation.x = 0.15;
-  }
+  // (the bucket and mop moved: see props/chores.ts)
 
   /* ---------- Coat closet ---------- */
   b.box(color({ color: 0x6b2a20, roughness: 1 }), 0.08, 0.75, 0.3, -6.86, P + 1.0, 3.38); // coat on the first hook

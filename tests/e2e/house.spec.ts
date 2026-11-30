@@ -64,10 +64,15 @@ test.describe("3D house", () => {
     await page.getByRole("button", { name: "Step inside" }).click();
     await expect(page.getByRole("button", { name: "View outside" })).toBeVisible();
     // Keyboard users get a rooms list in 3D mode
+    await page.getByRole("navigation", { name: "Rooms", exact: true }).getByRole("link", { name: "Kitchen" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/kitchen$/);
+    await expect(page.getByRole("heading", { name: "Kitchen", level: 2 })).toBeVisible();
+    // the wash area has no panel in 3D: the room itself shows the chores
     await page.getByRole("navigation", { name: "Rooms", exact: true }).getByRole("link", { name: "Wash area" }).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/wash$/);
-    await expect(page.getByRole("heading", { name: "Wash area", level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Wash area", level: 2 })).toHaveCount(0);
   });
 });
 

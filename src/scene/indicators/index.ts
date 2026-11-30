@@ -11,6 +11,8 @@ export { EMPTY_INDICATORS, type IndicatorState } from "./state";
 export interface Badge {
   sprite: THREE.Sprite;
   draw: (n: number) => void;
+  /** the number it's showing (0 = hidden) */
+  count: () => number;
 }
 
 function badgeSprite(root: THREE.Object3D, fontFamily: string): Badge {
@@ -47,7 +49,7 @@ function badgeSprite(root: THREE.Object3D, fontFamily: string): Badge {
     g.fillText(n > 99 ? "99+" : String(n), 64, 68);
     t.needsUpdate = true;
   };
-  return { sprite: s, draw };
+  return { sprite: s, draw, count: () => Math.max(0, last) };
 }
 
 export interface Indicators {
@@ -62,7 +64,8 @@ export function buildIndicators(ctx: BuildCtx, fontFamily: string): Indicators {
   const fridgeBadge = badgeSprite(ctx.root, fontFamily);
   fridgeBadge.sprite.position.set(6.6, P + 2.15, -1.55);
   const choreBadge = badgeSprite(ctx.root, fontFamily);
-  choreBadge.sprite.position.set(4.7, P + 1.05, 2.3);
+  // over the washing machine (the wash area's chores due)
+  choreBadge.sprite.position.set(6.55, P + 1.25, 0);
 
   // NEW: small brass bell hanging at the closet doorway (renewal within 30 days)
   const bell = keepSeparate(new THREE.Group());

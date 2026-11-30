@@ -26,6 +26,7 @@ import {
 import { FloorPlan } from "./FloorPlan";
 import { PhotoViewer } from "./PhotoViewer";
 import { AmbienceController } from "./Ambience";
+import { ChoreOverlay } from "./ChoreOverlay";
 import { jasmineWords, useHomeyState } from "@/lib/homey";
 import { QuickAdd } from "./QuickAdd";
 import { RoomPanel } from "./RoomPanel";
@@ -411,7 +412,9 @@ export function HouseApp() {
       )}
 
       <AmbienceController />
-      <RoomPanel room={room} onClose={closePanel} labels={labels} />
+      {view === "3d" && ctrl && household.data?.me && <ChoreOverlay ctrl={ctrl} active={room === "wash"} onBack={closePanel} />}
+      {/* the wash area has no panel in 3D: the room itself shows the chores */}
+      <RoomPanel room={view === "3d" && room === "wash" ? null : room} onClose={closePanel} labels={labels} />
       {viewing !== null && shownPhotos.length > 0 && <PhotoViewer urls={shownPhotos} start={viewing} onClose={() => setViewing(null)} />}
       {household.data?.me && !room && <QuickAdd />}
 

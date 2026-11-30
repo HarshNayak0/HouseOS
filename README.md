@@ -16,7 +16,7 @@ A shared household app for Harsh and Prerna, navigated as a 3D model of a tradit
 | Living room | Dashboard (time-sensitive strip, today, next 7 days, activity) and notes board |
 | Kitchen | Shopping list and recipe box with imports |
 | Office | Google Calendar (both of you plus "Us"), tasks, milestones |
-| Wash area | Chores |
+| Wash area | Chores, shown in the room itself (gauges by each object) |
 | Bedroom | Date ideas and memories |
 | Backyard | Trips |
 | Coat closet | Encrypted home vault |
@@ -193,6 +193,8 @@ The colours are registered CSS properties, so a change fades over about a minute
 - **Jasmine** up the verandah pillar right of the steps: grows with everything done together (chores, tasks, dates; 8 stages, never shrinks) and flowers with the last 7 days (14 = full bloom; otherwise green buds, never wilting). It shimmers when a chore or task is done.
 - **Festivals, seasons and your dates** (`src/lib/decor.ts`, unit-tested): Onam (pookalam, 10 days to Thiruvonam), Vishu (konna tree), Diwali (diyas on the verandah, steps, path and gateposts, 5 days), Christmas (Kerala star, Dec 1 – Jan 6), Halloween (pumpkins, Oct 24–31, among the autumn leaves), seasons (spring blossoms, summer fireflies at night, autumn leaves, winter snow; none in the tropics, flipped in the south), anniversaries ±1 day (marigold garlands on the gate and pillars, boat lantern lit) and birthdays (garlands and balloons at the gate). Each can be turned off in Settings → The house. Moving festival dates are listed in `decor.ts` (Onam to 2028, Diwali and Vishu to 2030); add later years there.
 
+**Chores as gauges** (`src/lib/chores.ts`, `src/scene/props/chores.ts`, migration `20261210000000_chore_gauges.sql`): no schedules, no assignments, no reminders. Eight shared chores each have a rhythm (starting: laundry 7 days, dishes 4, trash 5, sheets / vacuuming / mopping / bathroom / fridge clean-out 14) that learns: each log moves it 30% toward the real gap since last time, between half and double the start, ignoring double taps and long gaps (over 2.5x, a trip away). Opening the **Wash area** flies the camera in to take in the wash area and the kitchen behind it (a top-down front view on tall phone screens); there's no panel. A round gauge (time left, green → brass → terracotta) floats by each object with a ✓ above it to log it (with Undo). The room shows what's due: a clothes pile grows beside the washing machine, dishes stack in and beside the sink, a pedal bin by the fridge fills, lifts its lid and overflows, takeout boxes pile on the fridge, dust and dust bunnies settle (vacuum), the floor loses its shine and footprints show (mop), cartoon green wisps and a fly rise from the toilet (bathroom), and a neat stack of folded sheets on the bench becomes a rumpled, then messy, pile. The 2D floor plan shows the same gauges as a list. Logging goes through the `log_chore` database function, ready for NFC tags. The old scheduled chores are paused (kept), so they no longer remind or appear in the summary.
+
 **Small moments, sounds and haptics** (`src/lib/feel.ts`): a ticked-off shopping item slides into a basket that pops up at the end of its row and bounces, then moves to *In the basket*, tasks get an ink-stroke tick, a new note lands with a bounce, a finished chore rings a brass bell, and the boat lantern flickers on when it lights. With reduce motion on, these become gentle fades (they don't vanish). **Sounds** (off by default, per phone) are made with the Web Audio API — no audio files: bell, tick, rustle; and while the house is open, birds until 10 am, crickets after dark, rain when it's raining at home (Open-Meteo current weather). **Haptics** (on by default, per phone): `navigator.vibrate` on Android; on iPhone (iOS 18+) a hidden native switch gives a light tap.
 
 **The setting and the intro:** the compound sits a little back from a Kerala beach: the lawn runs out into fields (same grass texture, so there's no edge), a sandy beach and the sea fill the view behind the house, headlands rise either side and the horizon fades into haze (fog 70–470 m; camera far plane 1500 m). One land mesh and one sea mesh, all drawn in code. Every time the app opens on the house, the camera starts high above the sea and dives through a cloud deck to the usual view in 3 seconds (ease-out; time only advances on drawn frames, max 50 ms each, so a slow first frame can't skip the clouds); a tap, key or scroll skips it, and the tap that skips doesn't also step inside. No intro with reduce motion, or when opening a room's link directly. The clouds only exist during the intro.
@@ -350,7 +352,7 @@ The whole process is a Claude skill: `.claude/skills/veedu-new-couple/`. Ask Cla
 
 `supabase/functions/notify` is a Supabase Edge Function that sends:
 
-- chore reminders at the due time (6 pm Toronto on the day) to whoever's turn it is
+- (chore reminders are off: chores are gauges in the house now)
 - task reminders at the due time, or 9 am Toronto for date-only tasks
 - a notification to the other person when a note is posted
 

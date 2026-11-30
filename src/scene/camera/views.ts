@@ -105,3 +105,65 @@ export function roomView(id: RoomId, w: number, h: number, fov = 42): View {
     .addScaledVector(u, -dy * tanY * d);
   return { t, p: t.clone().addScaledVector(dir, d) };
 }
+
+/**
+ * The chores view: the wash area with the kitchen behind it (fridge, bin, sink), from the angle Harsh
+ * picked (from the hall side, looking toward the washing machine). On a tall phone screen the same scene
+ * is seen from the front instead, so the whole length of the two rooms fits.
+ */
+export function choreView(w: number, h: number, fov = 42): View {
+  const portrait = isPortrait(w, h);
+  // the area to fit: wash area plus the kitchen's sink side, floor to fridge top
+  const x0 = 3.1,
+    x1 = 7,
+    z0 = -4.5,
+    z1 = 2.95;
+  const yLo = P,
+    yHi = P + 2.1;
+  const c = new THREE.Vector3((x0 + x1) / 2, (yLo + yHi) / 2, (z0 + z1) / 2);
+  const dir = (portrait ? new THREE.Vector3(-0.12, 2.4, 0.5) : new THREE.Vector3(-2.5, 3.5, 0.45)).normalize();
+  const f = dir.clone().negate();
+  const r = new THREE.Vector3().crossVectors(f, UP).normalize();
+  const u = new THREE.Vector3().crossVectors(r, f).normalize();
+  const tanY = Math.tan(THREE.MathUtils.degToRad(fov / 2)),
+    tanX = tanY * (w / h);
+  const corners: THREE.Vector3[] = [];
+  for (const x of [x0, x1]) for (const y of [yLo, yHi]) for (const z of [z0, z1]) corners.push(new THREE.Vector3(x, y, z).sub(c));
+  // no panel here: the whole screen below the header (and above the Back button) is free
+  const free = { x0: -1, x1: 1, y0: -1 + (2 * 70) / h, y1: 1 - (2 * 110) / h };
+  const extent = (d: number) => {
+    let nx0 = Infinity,
+      nx1 = -Infinity,
+      ny0 = Infinity,
+      ny1 = -Infinity;
+    for (const q of corners) {
+      const depth = d + q.dot(f);
+      const nx = q.dot(r) / (depth * tanX),
+        ny = q.dot(u) / (depth * tanY);
+      nx0 = Math.min(nx0, nx);
+      nx1 = Math.max(nx1, nx);
+      ny0 = Math.min(ny0, ny);
+      ny1 = Math.max(ny1, ny);
+    }
+    return { nx0, nx1, ny0, ny1 };
+  };
+  const fits = (d: number) => {
+    const e = extent(d);
+    return e.nx1 - e.nx0 <= (free.x1 - free.x0) * 0.94 && e.ny1 - e.ny0 <= (free.y1 - free.y0) * 0.94;
+  };
+  let lo = 3,
+    hi = 60;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid;
+    else lo = mid;
+  }
+  const e = extent(hi);
+  const dx = (free.x0 + free.x1) / 2 - (e.nx0 + e.nx1) / 2,
+    dy = (free.y0 + free.y1) / 2 - (e.ny0 + e.ny1) / 2;
+  const t = c
+    .clone()
+    .addScaledVector(r, -dx * tanX * hi)
+    .addScaledVector(u, -dy * tanY * hi);
+  return { t, p: t.clone().addScaledVector(dir, hi) };
+}

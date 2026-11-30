@@ -1,6 +1,6 @@
 "use client";
 
-import type { Chore } from "@/panels/Chores";
+import { gaugeFor, type ChoreGaugeRow } from "@/lib/chores";
 import type { Note } from "@/panels/Notes";
 import { visibleNotes } from "./notes";
 import type { ShoppingItem } from "@/panels/ShoppingList";
@@ -11,7 +11,7 @@ import { daysBetween, inWeek, tripIsSoon } from "@/lib/trips";
 import { EMPTY_INDICATORS, type IndicatorState } from "@/scene/indicators/state";
 import { useHousehold } from "@/lib/household";
 import { torontoDayKey } from "@/lib/time";
-import { dueState, weekStartKey } from "./dates";
+import { weekStartKey } from "./dates";
 import { live, useRows } from "./rows";
 import { useNow } from "./useNow";
 
@@ -19,7 +19,7 @@ import { useNow } from "./useNow";
 export function useIndicatorState(): IndicatorState {
   const { data } = useHousehold();
   const { data: shopping } = useRows<ShoppingItem>("shopping_items");
-  const { data: chores } = useRows<Chore>("chores");
+  const { data: chores } = useRows<ChoreGaugeRow>("chore_gauges");
   const { data: notes } = useRows<Note>("notes");
   const { data: trips } = useRows<Trip>("trips");
   const { data: dates } = useRows<DateIdea>("date_ideas");
@@ -27,15 +27,16 @@ export function useIndicatorState(): IndicatorState {
   const nowMs = useNow();
   if (!data?.me) return EMPTY_INDICATORS;
   const now = new Date(nowMs);
-  const open = live(chores).filter((c) => !c.paused && ["overdue", "today"].includes(dueState(c.next_due_at, now)));
+  // chores that are due (their gauge has run out): the red badge on the wash area
+  const due = (chores ?? []).filter((c) => gaugeFor(c, nowMs).due).length;
   const dayAgo = nowMs - 86_400_000;
   const today = torontoDayKey(now);
   const weekStart = weekStartKey(now);
   return {
     ...EMPTY_INDICATORS,
     shoppingOpen: live(shopping).filter((i) => !i.checked_at).length,
-    choresOpen: open.length,
-    choresOverdue: open.filter((c) => dueState(c.next_due_at, now) === "overdue").length,
+    choresOpen: due,
+    choresOverdue: due,
     newNoteFromPartner: visibleNotes(notes, nowMs).some((n) => n.created_by !== data.user?.id && Date.parse(n.created_at) > dayAgo),
     // the boat lantern: a trip starts within 30 days (or is under way)
     tripSoon: live(trips).some((t) => tripIsSoon(t, today)),

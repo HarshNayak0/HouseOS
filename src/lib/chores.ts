@@ -1,0 +1,74 @@
+/**
+ * Chores as gauges: no schedules or assignments, just how long until each one needs doing again, based on
+ * a rhythm that learns from when you actually do it (the learning is in the database: log_chore()).
+ * Pure helpers here (unit-tested); the hook and the log/undo actions are in useChores.ts.
+ */
+export const CHORE_KEYS = ["laundry", "dishes", "trash", "fridge", "vacuum", "mop", "bathroom", "sheets"] as const;
+export type ChoreKey = (typeof CHORE_KEYS)[number];
+
+export const CHORES: Record<ChoreKey, { label: string; icon: string; done: string }> = {
+  laundry: { label: "Laundry", icon: "🧺", done: "Laundry done" },
+  dishes: { label: "Dishes", icon: "🍽️", done: "Dishes done" },
+  trash: { label: "Trash", icon: "🗑️", done: "Trash taken out" },
+  fridge: { label: "Fridge clean-out", icon: "🧊", done: "Fridge cleared out" },
+  vacuum: { label: "Vacuuming", icon: "🧹", done: "Vacuumed" },
+  mop: { label: "Mopping", icon: "🪣", done: "Mopped" },
+  bathroom: { label: "Bathroom", icon: "🚽", done: "Bathroom cleaned" },
+  sheets: { label: "Bedsheets", icon: "🛏️", done: "Sheets changed" },
+};
+
+export interface ChoreGaugeRow {
+  household_id: string;
+  key: ChoreKey;
+  base_days: number;
+  interval_days: number;
+  last_done_at: string;
+  last_done_by: string | null;
+  updated_at: string;
+}
+
+export interface Gauge {
+  key: ChoreKey;
+  /** 0 = just done … 1 = due; above 1 when overdue (capped at 1.5) */
+  level: number;
+  /** what's left, 0..1 (for the ring) */
+  left: number;
+  /** whole days left (0 = due today or overdue) */
+  daysLeft: number;
+  /** "5 days", "1 day", "today" */
+  text: string;
+  due: boolean;
+  /** the learned rhythm, in days */
+  every: number;
+}
+
+const DAY = 86_400_000;
+
+export function gaugeFor(row: Pick<ChoreGaugeRow, "key" | "interval_days" | "last_done_at">, now: number): Gauge {
+  const every = Number(row.interval_days);
+  const elapsed = Math.max(0, (now - Date.parse(row.last_done_at)) / DAY);
+  const level = Math.min(1.5, elapsed / every);
+  const remaining = every - elapsed;
+  const daysLeft = remaining <= 0 ? 0 : Math.max(0, Math.floor(remaining));
+  const due = remaining <= 0.5;
+  return {
+    key: row.key,
+    level,
+    left: Math.max(0, 1 - level),
+    daysLeft,
+    text: due ? "today" : daysLeft <= 1 ? (remaining < 1 ? "today" : "1 day") : `${daysLeft} days`,
+    due,
+    every,
+  };
+}
+
+/** Ring colour: green with plenty left, brass getting close, terracotta when due. */
+export function gaugeColor(left: number): string {
+  return left > 0.5 ? "var(--color-leaf)" : left > 0.2 ? "var(--color-brass)" : "var(--color-terracotta)";
+}
+
+/** "about every 6 days" */
+export function rhythmText(every: number): string {
+  const d = Math.round(every);
+  return d <= 1 ? "about every day" : d === 7 ? "about once a week" : d === 14 ? "about every 2 weeks" : `about every ${d} days`;
+}

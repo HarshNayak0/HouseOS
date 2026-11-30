@@ -36,6 +36,8 @@ const TABLES = [
   "store_visits",
   "packing_profiles",
   "trip_ideas",
+  "chore_gauges",
+  "chore_gauge_logs",
   "vault_items", // labels and renewal dates only: the encrypted details never leave the vault function
 ] as const;
 

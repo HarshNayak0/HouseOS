@@ -44,7 +44,9 @@ export type ListTable =
   | "vault_items"
   | "store_visits"
   | "packing_profiles"
-  | "trip_ideas";
+  | "trip_ideas"
+  | "chore_gauges"
+  | "chore_gauge_logs";
 export const rowsKey = (t: ListTable) => ["rows", t] as const;
 
 export interface BaseRow {
@@ -72,6 +74,8 @@ const ORDER: Partial<Record<ListTable, { column: string; ascending: boolean; lim
   trip_days: { column: "day_date", ascending: true },
   store_visits: { column: "started_at", ascending: false, limit: 10 },
   packing_profiles: { column: "updated_at", ascending: true },
+  chore_gauges: { column: "key", ascending: true },
+  chore_gauge_logs: { column: "done_at", ascending: false, limit: 500 },
 };
 
 /** Tables whose secret columns the app may not read. */
@@ -206,6 +210,8 @@ const LIVE_TABLES: ListTable[] = [
   "store_visits",
   "packing_profiles",
   "trip_ideas",
+  "chore_gauges",
+  "chore_gauge_logs",
 ];
 
 /**

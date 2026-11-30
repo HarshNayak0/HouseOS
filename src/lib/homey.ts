@@ -59,6 +59,7 @@ export function useHomeyState(): HomeyState | null {
   const { data: chores } = useRows<DoneRow & { id: string }>("chore_completions");
   const { data: tasks } = useRows<DoneRow & { id: string }>("tasks");
   const { data: memories } = useRows<DoneRow & { id: string }>("date_memories");
+  const { data: choreLogs } = useRows<{ id: string; done_at: string; deleted_at: string | null }>("chore_gauge_logs");
   const photos = useWallPhotoUrls();
   if (!data?.me) return null;
   const today = torontoDayKey(new Date(now));
@@ -68,6 +69,7 @@ export function useHomeyState(): HomeyState | null {
     ...live(chores).map((r) => r.completed_at),
     ...live(tasks).map((r) => r.completed_at),
     ...live(memories).map((r) => r.happened_on),
+    ...live(choreLogs).map((r) => r.done_at),
   ]
     .filter((d): d is string => !!d)
     .map((d) => (d.length === 10 ? d : torontoDayKey(new Date(d))));

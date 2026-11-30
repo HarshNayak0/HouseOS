@@ -6,7 +6,6 @@ import { COURT, P } from "../config";
 
 export interface FurnitureRefs {
   flames: THREE.Mesh[];
-  heap: THREE.Mesh;
 }
 
 export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
@@ -245,28 +244,8 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
     d.position.y = P + 0.48;
     d.rotation.z = Math.PI / 2;
   }
-  b.box(M.laterite, 0.9, 0.55, 0.6, 6.55, P, 2.25);
-  b.cyl(M.wicker, 0.32, 0.27, 0.45, 4.7, P, 2.3, null, 20);
-  const heap = keepSeparate(b.mesh(new THREE.SphereGeometry(0.3, 14, 10), M.fabric.m));
-  heap.position.set(4.7, P + 0.42, 2.3);
-  for (const z of [-0.6, 2.6]) b.cyl(M.teak, 0.03, 0.03, 1.8, 3.6, P, z, null, 8);
-  b.cyl(M.white, 0.006, 0.006, 3.2, 3.6, P + 1.75, 1.0, null, 4).rotation.x = Math.PI / 2;
-  (
-    [
-      [0xa33a2a, -0.2],
-      [0xefe3cb, 0.35],
-      [0x2f4a5c, 0.9],
-      [0xe2b85a, 1.45],
-      [0xefe3cb, 2.0],
-    ] as const
-  ).forEach(([c, z]) => {
-    const m = b.mesh(
-      new THREE.PlaneGeometry(0.4, 0.55),
-      new THREE.MeshStandardMaterial({ color: c, roughness: 1, side: THREE.DoubleSide }),
-    );
-    m.position.set(3.6, P + 1.47, z);
-    m.rotation.y = Math.PI / 2;
-  });
+  // (the washing stone, laundry basket and clothesline are gone: the wash area now shows the chores,
+  // see props/chores.ts)
 
   /* Coat closet (the vault) */
   b.box(M.teak, 0.62, 2.0, 1.7, -6.65, P, 4.5);
@@ -279,5 +258,5 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
   b.cyl(M.brass, 0.12, 0.1, 0.5, -4.85, P, 3.35, null, 14);
   for (let i = 0; i < 3; i++) b.box(M.teak, 0.08, 0.06, 0.16, -6.93, P + 1.75, 3.4 + i * 0.25);
 
-  return { flames, heap };
+  return { flames };
 }
