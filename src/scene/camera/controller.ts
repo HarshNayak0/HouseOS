@@ -522,7 +522,8 @@ export class HouseController {
     this.model.homey.frames[1]?.getWorldPosition(this.wallAnchor);
     this.wallAnchor.z += 0.12;
     this.wallAnchor.y += 0.3;
-    this.placeMarker(this.wallEl, this.wallAnchor, !this.selected || this.selected === "living");
+    // only once the house is open (roof lifted), and with no other room open
+    this.placeMarker(this.wallEl, this.wallAnchor, this.mode === "inside" && (!this.selected || this.selected === "living"));
     const showL = this.mode === "inside" && !this.closeUp;
     for (const id of ROOM_IDS) {
       const el = this.labelEls[id];

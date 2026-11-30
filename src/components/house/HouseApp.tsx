@@ -273,9 +273,7 @@ export function HouseApp() {
             title="The jasmine"
             className="absolute top-0 left-0 flex h-11 w-11 items-center justify-center transition-opacity duration-300"
           >
-            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full border border-brass bg-paper/85 text-[13px] leading-none shadow-[0_1px_5px_rgba(59,36,24,0.2)]">
-              🌼
-            </span>
+            <MarkerFace>🌼</MarkerFace>
           </button>
           {/* the photo wall: a small frame marker on the living-room wall; tap it to face the wall */}
           <button
@@ -290,9 +288,7 @@ export function HouseApp() {
             title="The photo wall"
             className="absolute top-0 left-0 flex h-11 w-11 items-center justify-center transition-opacity duration-300"
           >
-            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full border border-brass bg-paper/85 text-[12px] leading-none shadow-[0_1px_5px_rgba(59,36,24,0.2)]">
-              🖼️
-            </span>
+            <MarkerFace>🖼️</MarkerFace>
           </button>
         </div>
       )}
@@ -461,6 +457,18 @@ function HeaderButton({
     >
       {children}
     </button>
+  );
+}
+
+/** The face of a marker in the house (jasmine, photo wall): a small brass-ringed medallion. */
+function MarkerFace({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-brass bg-paper/90 shadow-[0_2px_8px_rgba(59,36,24,0.25),inset_0_0_0_2.5px_var(--color-paper),inset_0_0_0_3.5px_rgba(184,137,59,0.35)] backdrop-blur-[2px] transition-transform duration-150 hover:scale-105 active:scale-95"
+    >
+      <span className="text-[14px] leading-none">{children}</span>
+    </span>
   );
 }
 
