@@ -141,7 +141,7 @@ export class HouseController {
   private stepIntro(now: number) {
     const it = this.intro!;
     // peach clouds at dusk, white by day
-    (this.model.coast.clouds.children[0] as THREE.Sprite | undefined)?.material.color.setHex(this.evening ? 0xf0c4ae : 0xffffff);
+    this.model.coast.setCloudLook(this.evening);
     const k = Math.min(1, (now - it.t0) / it.ms);
     // ease out: fast through the clouds, gentle as it arrives
     const e = 1 - Math.pow(1 - k, 3);

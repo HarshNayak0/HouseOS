@@ -12,6 +12,8 @@ import type { BuildCtx } from "../context";
 
 export interface Coast {
   clouds: THREE.Group;
+  /** White by day; warm peach at dusk (more solid, so the dark sky behind doesn't turn them grey). */
+  setCloudLook(evening: boolean): void;
   sea: THREE.Mesh;
   update(t: number, anim: boolean): void;
 }
@@ -183,33 +185,37 @@ export function buildCoast(ctx: BuildCtx): Coast {
   ctx.root.add(sea);
 
   // ---------------- intro clouds (hidden except while the camera dives through them) ----------------
-  const cloudCanvas = document.createElement("canvas");
-  cloudCanvas.width = cloudCanvas.height = 256;
-  {
-    const g = cloudCanvas.getContext("2d")!;
-    for (let i = 0; i < 30; i++) {
-      const px = 46 + rnd() * 164,
-        py = 96 + rnd() * 80,
-        pr = 26 + rnd() * 56;
+  // two versions of the same puffs: soft for daylight, denser for dusk (so the peach isn't muddied
+  // by the dark sky showing through)
+  const puffs = Array.from({ length: 30 }, () => ({ px: 46 + rnd() * 164, py: 96 + rnd() * 80, pr: 26 + rnd() * 56 }));
+  const drawClouds = (dense: boolean) => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 256;
+    const g = cv.getContext("2d")!;
+    for (const { px, py, pr } of puffs) {
       const gr = g.createRadialGradient(px, py - pr * 0.2, 0, px, py, pr);
-      gr.addColorStop(0, "rgba(255,255,255,0.6)");
-      gr.addColorStop(0.6, "rgba(250,250,252,0.35)");
+      gr.addColorStop(0, `rgba(255,255,255,${dense ? 0.95 : 0.6})`);
+      gr.addColorStop(0.6, `rgba(250,250,252,${dense ? 0.6 : 0.35})`);
       gr.addColorStop(1, "rgba(240,242,248,0)");
       g.fillStyle = gr;
       g.fillRect(0, 0, 256, 256);
     }
-    // soft grey undersides
+    // soft shaded undersides (warm rose at dusk, grey by day)
     g.globalCompositeOperation = "source-atop";
     const shade = g.createLinearGradient(0, 90, 0, 220);
     shade.addColorStop(0, "rgba(255,255,255,0)");
-    shade.addColorStop(1, "rgba(150,160,180,0.45)");
+    shade.addColorStop(1, dense ? "rgba(200,120,130,0.4)" : "rgba(150,160,180,0.45)");
     g.fillStyle = shade;
     g.fillRect(0, 0, 256, 256);
-  }
+    return cv;
+  };
+  const cloudCanvas = drawClouds(false);
+  const duskTex = new THREE.CanvasTexture(drawClouds(true));
   const cloudTex = new THREE.CanvasTexture(cloudCanvas);
   const clouds = keepSeparate(new THREE.Group());
   clouds.name = "intro-clouds";
-  const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.92 });
+  // not tone-mapped: the colour is used exactly as given (tone mapping greys out the peach)
+  const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.92, toneMapped: false });
   for (let i = 0; i < 46; i++) {
     const sp = new THREE.Sprite(cloudMat);
     const a = rnd() * Math.PI * 2,
@@ -224,5 +230,14 @@ export function buildCoast(ctx: BuildCtx): Coast {
   function update(t: number, anim: boolean) {
     if (anim) seaTex.offset.set((t * 0.0016) % 1, (t * 0.0011) % 1);
   }
-  return { clouds, sea, update };
+  let cloudEvening: boolean | null = null;
+  function setCloudLook(evening: boolean) {
+    if (evening === cloudEvening) return;
+    cloudEvening = evening;
+    cloudMat.map = evening ? duskTex : cloudTex;
+    cloudMat.color.setHex(evening ? 0xffb48c : 0xfbfbfd);
+    cloudMat.opacity = evening ? 1 : 0.92;
+    cloudMat.needsUpdate = true;
+  }
+  return { clouds, sea, update, setCloudLook };
 }
