@@ -8,6 +8,7 @@ import { ROOM_IDS, type RoomId } from "./config";
 import type { BuildCtx } from "./context";
 import { buildBackyard, type BackyardRefs } from "./garden/backyard";
 import { buildCompound } from "./garden/compound";
+import { buildCoast, type Coast } from "./garden/coast";
 import { buildPillarsAndVerandah, buildPlinth, buildWalls } from "./house/structure";
 import { buildRoof, type RoofRefs } from "./house/roof";
 import { buildIndicators, type Indicators } from "./indicators";
@@ -32,6 +33,7 @@ export interface HouseModel extends RoofRefs, FurnitureRefs, BackyardRefs {
   backyardOverlay?: THREE.MeshBasicMaterial;
   indicators: Indicators;
   homey: Homey;
+  coast: Coast;
   stats: { meshesBefore: number; meshesAfter: number };
 }
 
@@ -99,6 +101,7 @@ export async function buildHouse(opts: BuildOptions): Promise<HouseModel> {
   buildDetails(ctx); // extra detail beyond the prototype (after it, so its RNG sequence is unchanged)
   const indicators = buildIndicators(ctx, opts.fontFamily);
   const homey = buildHomey(ctx, roofRefs.roofMats); // own RNG, after everything else
+  const coast = buildCoast(ctx); // the beach and sea around the compound, and the intro clouds
   await step("Lighting the lamps…");
 
   const a = mergeStatic(walls);
@@ -117,6 +120,7 @@ export async function buildHouse(opts: BuildOptions): Promise<HouseModel> {
     backyardOverlay: ctx.backyardOverlay,
     indicators,
     homey,
+    coast,
     ...roofRefs,
     ...furniture,
     ...backyard,

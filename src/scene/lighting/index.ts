@@ -28,7 +28,8 @@ export function createLighting(scene: THREE.Object3D, shadowSize: number): Light
   sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 70 });
   scene.add(sun);
-  const fog = new THREE.Fog(0xe9dfca, 45, 110);
+  // far enough to see the sea and the headlands; the horizon melts into haze
+  const fog = new THREE.Fog(0xe9dfca, 70, 470);
   return { hemi, sun, fog };
 }
 

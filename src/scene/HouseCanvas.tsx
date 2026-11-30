@@ -66,6 +66,8 @@ function Scene(props: HouseCanvasProps) {
           propsRef.current.reducedMotion,
         );
         ctrl.init(propsRef.current.initialRoom);
+        // every time the app opens on the house: down through the clouds (not for a direct link to a room)
+        if (!propsRef.current.initialRoom) ctrl.playIntro(3000);
         ctrlRef.current = ctrl;
         fps.current = { start: 0, frames: 0, reported: false };
         propsRef.current.onReady(ctrl);
@@ -192,7 +194,7 @@ export default function HouseCanvas(props: HouseCanvasProps) {
       legacy
       shadows="percentage"
       dpr={[1, 2]}
-      camera={{ fov: 42, near: 0.5, far: 200, position: [14, 8.9, 19] }}
+      camera={{ fov: 42, near: 0.5, far: 1500, position: [14, 8.9, 19] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;

@@ -4,6 +4,9 @@ Short log of choices and why. Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-11-30 | Setting: a coastline (beach and sea behind the house, headlands, haze), chosen by Harsh from three mock-ups (Munnar hills, river valley, coast) | Brightest and clearest at a glance on a phone |
+| 2026-11-30 | Intro: every time the app opens on `/`, 3 s dive through clouds to the usual view; tap to skip; none with reduce motion or on a direct room link; clouds only in the intro | Harsh's choices |
+| 2026-11-30 | Land uses the lawn's own grass texture near the house (blended out by distance and on sand via a per-vertex weight) | Hides the square edge of the prototype's 90 m lawn without changing it |
 | 2026-11-29 | Notes (and the note you're writing) keep dark text and icons in every look | They're always paper-coloured; at night the typed text was cream on yellow |
 | 2026-11-29 | Camera outside: damped glide, soft (eased) compound edge, zoom to screen centre (not cursor), double-tap the yard to focus there; taps only count with one finger, quick, on the house | Harsh found free movement clunky; pinches were being read as taps and zoom-to-cursor swings the tilted view |
 | 2026-11-29 | Jasmine marker + close-up view and card; vine rebuilt in detail (shoots, leaf pairs, five-petal flowers, buds) | Harsh asked to see the jasmine up close |

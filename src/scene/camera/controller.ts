@@ -92,6 +92,72 @@ export class HouseController {
   moved = false;
   onMovedChange?: (moved: boolean) => void;
 
+  /* ---------- the intro: down through the clouds to the house (every time the app opens) ---------- */
+  private intro: { t0: number; ms: number; from: View; via: THREE.Vector3; to: View } | null = null;
+  private ignoreTap = false;
+  private skipIntro = () => {
+    if (!this.intro) return;
+    this.ignoreTap = true; // the tap that skips shouldn't also step inside
+    setTimeout(() => (this.ignoreTap = false), 700);
+    this.endIntro();
+  };
+  get introPlaying() {
+    return !!this.intro;
+  }
+  playIntro(ms = 3000) {
+    if (this.reducedMotion || this.mode !== "outside") return;
+    const { w, h } = this.size();
+    const to = views(w, h).ext;
+    // start high over the sea side, dive through the cloud deck, settle on the usual view
+    const from: View = { p: to.p.clone().multiplyScalar(2.2).add(new THREE.Vector3(30, 120, 60)), t: new THREE.Vector3(0, 28, 0) };
+    const via = to.p.clone().multiplyScalar(1.8).add(new THREE.Vector3(10, 40, 20));
+    this.intro = { t0: performance.now(), ms, from, via, to };
+    this.controls.enabled = false;
+    this.controls.autoRotate = false;
+    this.model.coast.clouds.visible = true;
+    this.camera.position.copy(from.p);
+    this.controls.target.copy(from.t);
+    this.camera.lookAt(from.t);
+    // a tap, a key or a scroll skips it
+    this.renderer.domElement.addEventListener("pointerdown", this.skipIntro);
+    window.addEventListener("keydown", this.skipIntro);
+    this.renderer.domElement.addEventListener("wheel", this.skipIntro, { passive: true });
+  }
+  private endIntro() {
+    if (!this.intro) return;
+    const { to } = this.intro;
+    this.intro = null;
+    this.camera.position.copy(to.p);
+    this.controls.target.copy(to.t);
+    this.camera.lookAt(to.t);
+    this.controls.enabled = true;
+    this.controls.update();
+    this.model.coast.clouds.visible = false;
+    this.lastInteraction = performance.now();
+    this.renderer.domElement.removeEventListener("pointerdown", this.skipIntro);
+    window.removeEventListener("keydown", this.skipIntro);
+    this.renderer.domElement.removeEventListener("wheel", this.skipIntro);
+  }
+  private stepIntro(now: number) {
+    const it = this.intro!;
+    // peach clouds at dusk, white by day
+    (this.model.coast.clouds.children[0] as THREE.Sprite | undefined)?.material.color.setHex(this.evening ? 0xf0c4ae : 0xffffff);
+    const k = Math.min(1, (now - it.t0) / it.ms);
+    // ease out: fast through the clouds, gentle as it arrives
+    const e = 1 - Math.pow(1 - k, 3);
+    const a = (1 - e) * (1 - e),
+      b = 2 * (1 - e) * e,
+      c = e * e;
+    this.camera.position.set(
+      a * it.from.p.x + b * it.via.x + c * it.to.p.x,
+      a * it.from.p.y + b * it.via.y + c * it.to.p.y,
+      a * it.from.p.z + b * it.via.z + c * it.to.p.z,
+    );
+    this.controls.target.lerpVectors(it.from.t, it.to.t, Math.min(1, e * 1.15));
+    this.camera.lookAt(this.controls.target);
+    if (k >= 1) this.endIntro();
+  }
+
   /** Back to the usual view of the whole house. */
   recentre() {
     this.setCloseUp(false);
@@ -105,6 +171,7 @@ export class HouseController {
   }
 
   dispose() {
+    this.endIntro();
     this.controls.removeEventListener("start", this.markInteraction);
   }
 
@@ -202,6 +269,7 @@ export class HouseController {
   }
 
   goInside() {
+    this.endIntro();
     this.setCloseUp(false);
     if (this.mode === "inside") return;
     this.mode = "inside";
@@ -225,6 +293,7 @@ export class HouseController {
   }
 
   select(id: RoomId) {
+    this.endIntro();
     if (this.mode !== "inside") {
       this.mode = "inside";
       this.setFreedom("inside");
@@ -324,6 +393,10 @@ export class HouseController {
 
   /** A tap (pointer moved < 7 px). */
   tap(clientX: number, clientY: number) {
+    if (this.ignoreTap) {
+      this.ignoreTap = false;
+      return;
+    }
     this.markInteraction();
     if (this.mode === "outside") {
       // only a tap on the house itself steps inside (taps on the yard, gate or sky do nothing,
@@ -400,7 +473,7 @@ export class HouseController {
     const { w, h } = this.size();
     if (this.jasmineEl) {
       this.proj.copy(this.jasmineAnchor).project(this.camera);
-      const vis = this.mode === "outside" && !this.closeUp && !this.tweens.length && this.proj.z < 1 && Math.abs(this.proj.x) < 0.95 && Math.abs(this.proj.y) < 0.9;
+      const vis = this.mode === "outside" && !this.closeUp && !this.intro && !this.tweens.length && this.proj.z < 1 && Math.abs(this.proj.x) < 0.95 && Math.abs(this.proj.y) < 0.9;
       this.jasmineEl.style.opacity = vis ? "1" : "0";
       this.jasmineEl.style.pointerEvents = vis ? "auto" : "none";
       this.jasmineEl.tabIndex = vis ? 0 : -1;
@@ -426,6 +499,7 @@ export class HouseController {
 
   /* ---------- per frame ---------- */
   update(now: number) {
+    if (this.intro) this.stepIntro(now);
     for (let i = this.tweens.length - 1; i >= 0; i--) {
       const tw = this.tweens[i];
       const k = Math.min(1, (now - tw.t0) / tw.ms);
@@ -480,7 +554,7 @@ export class HouseController {
     m.indicators.choreBadge.sprite.material.opacity = badgeOpacity;
 
     // outside: keep the camera's focus within the compound, and notice when it has been moved
-    if (this.mode === "outside" && !this.tweens.length) {
+    if (this.mode === "outside" && !this.tweens.length && !this.intro) {
       // past the compound wall the view eases back in (moving camera and focus together, so the view
       // doesn't swing), like a soft edge rather than a wall
       const tg = this.controls.target;
@@ -511,6 +585,7 @@ export class HouseController {
     } else if (this.controls.autoRotate) this.controls.autoRotate = false;
 
     m.homey.update(t, this.eveK, anim, m.walls.scale.y);
+    m.coast.update(t, anim);
     this.updateLabels();
   }
 }
