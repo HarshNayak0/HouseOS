@@ -3,7 +3,7 @@
 Short log of choices and why. Newest first.
 
 | Date | Decision | Why |
-|---|---|---|
+| 2026-11-30 | Photo wall moved off the living-room panel onto the room's back wall (facing the backyard), with a 🖼️ marker that flies the camera in to face it and a card for choosing photos; the corner plant moved to the front corner | Harsh wanted the photos on the actual wall, not in the panel |
 | 2026-11-30 | Setting: a coastline (beach and sea behind the house, headlands, haze), chosen by Harsh from three mock-ups (Munnar hills, river valley, coast) | Brightest and clearest at a glance on a phone |
 | 2026-11-30 | Intro: every time the app opens on `/`, 3 s dive through clouds to the usual view; tap to skip; none with reduce motion or on a direct room link; clouds only in the intro | Harsh's choices |
 | 2026-11-30 | Land uses the lawn's own grass texture near the house (blended out by distance and on sand via a per-vertex weight) | Hides the square edge of the prototype's 90 m lawn without changing it |

@@ -84,10 +84,11 @@ export function buildDetails(ctx: BuildCtx) {
 
   /* ---------- Living room ---------- */
   b.box(white, 0.3, 0.01, 0.22, -5.15, P + 0.41, 0.75); // newspaper on the coffee table
-  b.cyl(M.pot, 0.18, 0.13, 0.4, -6.55, P, -1.55, null, 14); // corner plant
+  // corner plant (in the front corner, so the photo wall on the back wall is clear)
+  b.cyl(M.pot, 0.18, 0.13, 0.4, -6.55, P, 2.5, null, 14);
   {
     const leaf = b.mesh(new THREE.IcosahedronGeometry(0.34, 1), M.leaf.m);
-    leaf.position.set(-6.55, P + 0.75, -1.55);
+    leaf.position.set(-6.55, P + 0.75, 2.5);
   }
   b.box(color({ color: 0xb8893b, roughness: 0.9 }), 0.12, 0.38, 0.45, -6.72, P + 0.48, 0.5); // middle cushion
 

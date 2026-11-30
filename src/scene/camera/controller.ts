@@ -164,13 +164,13 @@ export class HouseController {
 
   /** Back to the usual view of the whole house. */
   recentre() {
-    this.setCloseUp(false);
+    this.setCloseUp(null);
     const { w, h } = this.size();
     this.fly(views(w, h).ext, 900);
     this.lastInteraction = performance.now();
   }
 
-  setHandlers(h: { onTapRoom?: (id: RoomId) => void; onTapOutside?: () => void; onTapPhoto?: (i: number) => void; onModeChange?: (mode: Mode) => void; onMovedChange?: (moved: boolean) => void; onCloseUpChange?: (on: boolean) => void }) {
+  setHandlers(h: { onTapRoom?: (id: RoomId) => void; onTapOutside?: () => void; onTapPhoto?: (i: number) => void; onModeChange?: (mode: Mode) => void; onMovedChange?: (moved: boolean) => void; onCloseUpChange?: (kind: "jasmine" | "wall" | null) => void }) {
     Object.assign(this, h);
   }
 
@@ -274,7 +274,7 @@ export class HouseController {
 
   goInside() {
     this.endIntro();
-    this.setCloseUp(false);
+    this.setCloseUp(null);
     if (this.mode === "inside") return;
     this.mode = "inside";
     this.setFreedom("inside");
@@ -442,29 +442,71 @@ export class HouseController {
     return id;
   }
 
-  /* ---------- the jasmine: a small marker outside, and a close look ---------- */
+  /* ---------- close looks: the jasmine (outside) and the photo wall (living room) ---------- */
   private jasmineEl: HTMLElement | null = null;
   private jasmineAnchor = new THREE.Vector3(1.15, 1.95, 6.15);
-  /** True while the camera is close in on the jasmine (the page shows its card). */
-  closeUp = false;
-  onCloseUpChange?: (on: boolean) => void;
+  private wallEl: HTMLElement | null = null;
+  private wallAnchor = new THREE.Vector3();
+  /** What the camera is close in on (the page shows its card), if anything. */
+  closeUp: "jasmine" | "wall" | null = null;
+  onCloseUpChange?: (kind: "jasmine" | "wall" | null) => void;
   registerJasmineLabel(el: HTMLElement | null) {
     this.jasmineEl = el;
   }
+  registerWallLabel(el: HTMLElement | null) {
+    this.wallEl = el;
+  }
   viewJasmine() {
     if (this.mode !== "outside") this.goOutside();
-    this.setCloseUp(true);
+    this.setCloseUp("jasmine");
     this.fly({ t: new THREE.Vector3(1.3, 1.55, 6.0), p: new THREE.Vector3(2.15, 2.0, 9.3) }, 1200);
     this.lastInteraction = performance.now();
   }
-  /** Hide the jasmine's card but stay where you are. */
-  endCloseUp() {
-    this.setCloseUp(false);
+  /** Into the living room, facing the photo wall (the back wall, the one facing the backyard). */
+  viewWall() {
+    this.endIntro();
+    this.clearSelection(true);
+    if (this.mode !== "inside") {
+      this.mode = "inside";
+      this.setRoofWalls(true);
+      this.onModeChange?.("inside");
+    }
+    this.setFreedom("inside");
+    this.controls.minDistance = 1; // let it come close to the wall
+    this.setCloseUp("wall");
+    // the walls are cut down inside; the frames hang at about 1.3 m
+    const y = P + 1.6 * CUT + 0.22;
+    this.fly({ t: new THREE.Vector3(-5.97, y - 0.05, -1.88), p: new THREE.Vector3(-5.55, y + 0.5, 0.95) }, 1300);
+    this.lastInteraction = performance.now();
   }
-  private setCloseUp(on: boolean) {
-    if (on === this.closeUp) return;
-    this.closeUp = on;
-    this.onCloseUpChange?.(on);
+  /** Hide the card but stay where you are. */
+  endCloseUp() {
+    this.setCloseUp(null);
+  }
+  /** Leave the close look: the jasmine goes back to the whole house, the wall back to the rooms. */
+  backFromCloseUp() {
+    const kind = this.closeUp;
+    this.setCloseUp(null);
+    if (kind === "wall") {
+      this.setFreedom("inside");
+      const { w, h } = this.size();
+      this.fly(views(w, h).ins, 1000);
+    } else this.recentre();
+  }
+  private setCloseUp(kind: "jasmine" | "wall" | null) {
+    if (kind === this.closeUp) return;
+    this.closeUp = kind;
+    this.onCloseUpChange?.(kind);
+  }
+  private placeMarker(el: HTMLElement | null, anchor: THREE.Vector3, show: boolean) {
+    if (!el) return;
+    const { w, h } = this.size();
+    this.proj.copy(anchor).project(this.camera);
+    const vis = show && !this.closeUp && !this.intro && !this.tweens.length && this.proj.z < 1 && Math.abs(this.proj.x) < 0.95 && Math.abs(this.proj.y) < 0.9;
+    el.style.opacity = vis ? "1" : "0";
+    el.style.pointerEvents = vis ? "auto" : "none";
+    el.tabIndex = vis ? 0 : -1;
+    el.style.transform = `translate(${((this.proj.x + 1) / 2) * w}px, ${((1 - this.proj.y) / 2) * h}px) translate(-50%, -50%)`;
   }
 
   /* ---------- labels ---------- */
@@ -475,15 +517,13 @@ export class HouseController {
 
   private updateLabels() {
     const { w, h } = this.size();
-    if (this.jasmineEl) {
-      this.proj.copy(this.jasmineAnchor).project(this.camera);
-      const vis = this.mode === "outside" && !this.closeUp && !this.intro && !this.tweens.length && this.proj.z < 1 && Math.abs(this.proj.x) < 0.95 && Math.abs(this.proj.y) < 0.9;
-      this.jasmineEl.style.opacity = vis ? "1" : "0";
-      this.jasmineEl.style.pointerEvents = vis ? "auto" : "none";
-      this.jasmineEl.tabIndex = vis ? 0 : -1;
-      this.jasmineEl.style.transform = `translate(${((this.proj.x + 1) / 2) * w}px, ${((1 - this.proj.y) / 2) * h}px) translate(-50%, -50%)`;
-    }
-    const showL = this.mode === "inside";
+    this.placeMarker(this.jasmineEl, this.jasmineAnchor, this.mode === "outside");
+    // the photo wall's marker sits just above the middle frame (it moves down with the cut-away walls)
+    this.model.homey.frames[1]?.getWorldPosition(this.wallAnchor);
+    this.wallAnchor.z += 0.12;
+    this.wallAnchor.y += 0.3;
+    this.placeMarker(this.wallEl, this.wallAnchor, !this.selected || this.selected === "living");
+    const showL = this.mode === "inside" && !this.closeUp;
     for (const id of ROOM_IDS) {
       const el = this.labelEls[id];
       if (!el) continue;

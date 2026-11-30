@@ -31,6 +31,7 @@ import { QuickAdd } from "./QuickAdd";
 import { RoomPanel } from "./RoomPanel";
 
 const HouseCanvas = dynamic(() => import("@/scene/HouseCanvas"), { ssr: false });
+const WallPhotos = dynamic(() => import("@/panels/WallPhotos").then((m) => m.WallPhotos), { ssr: false });
 
 const SLOW_FPS = 28;
 
@@ -57,7 +58,7 @@ export function HouseApp() {
   const [ctrl, setCtrl] = useState<HouseController | null>(null);
   const [mode, setMode] = useState<"outside" | "inside">(room ? "inside" : "outside");
   const [moved, setMoved] = useState(false);
-  const [closeUp, setCloseUp] = useState(false);
+  const [closeUp, setCloseUp] = useState<"jasmine" | "wall" | null>(null);
   const [eveningPref, setEveningPref] = useState<EveningPref>("auto");
   const [eveningOverride, setEveningOverride] = useState<{ value: boolean; auto: boolean } | null>(null);
   const nowMs = useNow();
@@ -132,7 +133,12 @@ export function HouseApp() {
       // a framed photo: open it (an empty frame opens the living room, where photos are chosen)
       onTapPhoto: (i) => {
         const list = photosRef.current;
-        if (!list[i]) return goRoom("living");
+        // an empty frame: face the wall, where the photos are chosen
+        if (!list[i]) {
+          ctrl.viewWall();
+          if (window.location.pathname !== "/") window.history.pushState(null, "", "/");
+          return;
+        }
         setViewing(list.slice(0, i).filter(Boolean).length);
       },
     });
@@ -271,9 +277,43 @@ export function HouseApp() {
               🌼
             </span>
           </button>
+          {/* the photo wall: a small frame marker on the living-room wall; tap it to face the wall */}
+          <button
+            type="button"
+            ref={(el) => ctrl.registerWallLabel(el)}
+            onClick={() => {
+              ctrl.viewWall();
+              if (window.location.pathname !== "/") window.history.pushState(null, "", "/");
+            }}
+            style={{ opacity: 0 }}
+            aria-label="Look at the photos on the living-room wall"
+            title="The photo wall"
+            className="absolute top-0 left-0 flex h-11 w-11 items-center justify-center transition-opacity duration-300"
+          >
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full border border-brass bg-paper/85 text-[12px] leading-none shadow-[0_1px_5px_rgba(59,36,24,0.2)]">
+              🖼️
+            </span>
+          </button>
         </div>
       )}
-      {closeUp && homey && (
+      {closeUp === "wall" && (
+        <section
+          aria-label="The photo wall"
+          className="fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-20 mx-auto max-h-[55dvh] max-w-sm overflow-y-auto rounded-[10px] border border-brass bg-paper p-3.5 shadow-[0_8px_30px_rgba(59,36,24,0.25)] min-[721px]:right-6 min-[721px]:left-auto min-[721px]:w-[360px]"
+        >
+          <h2 className="m-0 mb-1 font-serif text-lg font-semibold">🖼️ On the wall</h2>
+          <WallPhotos />
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white" onClick={() => ctrl?.backFromCloseUp()}>
+              Back to the rooms
+            </button>
+            <button type="button" className="min-h-11 px-2 text-sm font-bold text-teak underline" onClick={() => ctrl?.endCloseUp()}>
+              Keep looking
+            </button>
+          </div>
+        </section>
+      )}
+      {closeUp === "jasmine" && homey && (
         <section
           aria-label="The jasmine on the verandah"
           className="fixed inset-x-3 bottom-[max(20px,calc(env(safe-area-inset-bottom)+12px))] z-20 mx-auto max-w-sm rounded-[10px] min-[721px]:right-6 min-[721px]:left-auto min-[721px]:w-[360px] border border-brass bg-paper p-3.5 shadow-[0_8px_30px_rgba(59,36,24,0.25)]"
@@ -287,7 +327,7 @@ export function HouseApp() {
             a busy week covers it in flowers. It never wilts.
           </p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white" onClick={() => ctrl?.recentre()}>
+            <button type="button" className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white" onClick={() => ctrl?.backFromCloseUp()}>
               Back to the house
             </button>
             <button type="button" className="min-h-11 px-2 text-sm font-bold text-teak underline" onClick={() => ctrl?.endCloseUp()}>

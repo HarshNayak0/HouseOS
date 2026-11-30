@@ -27,7 +27,6 @@ const ROOMS: Record<RoomId, React.ComponentType> = {
           <>
             <d.Dashboard />
             <n.NotesBoard />
-            <w.WallPhotos />
             <w.JasmineNote />
             <d.TogetherCounter />
             <d.ActivityFeed />

@@ -9,7 +9,7 @@ import { useHomeyState, useWallPhotoUrls } from "@/lib/homey";
 import { live, useRows } from "@/lib/lists/rows";
 import { toast } from "@/lib/lists/toast";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { Sec, linkBtn } from "./ui";
+import { linkBtn } from "./ui";
 
 interface Memory {
   id: string;
@@ -19,7 +19,10 @@ interface Memory {
   deleted_at: string | null;
 }
 
-/** The three framed photos on the living-room wall: choose them here, tap to look closer. */
+/**
+ * The three framed photos on the living-room wall: shown in the card when the camera faces the wall
+ * (the 🖼️ marker in the house). Choose them here; tap one (here or on the wall) to look closer.
+ */
 export function WallPhotos() {
   const { data } = useHousehold();
   const qc = useQueryClient();
@@ -53,8 +56,8 @@ export function WallPhotos() {
   };
 
   return (
-    <Sec title="On the wall">
-      <p className="m-0 mb-2 text-xs text-ink-2">Three frames hang in the living room. Tap one to look closer.</p>
+    <>
+      <p className="m-0 mb-2 text-xs text-ink-2">Tap a frame (here or on the wall) to look closer.</p>
       <div className="grid grid-cols-3 gap-2">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex flex-col items-center gap-1">
@@ -99,7 +102,7 @@ export function WallPhotos() {
         </div>
       )}
       {viewing !== null && shown.length > 0 && <PhotoViewer urls={shown} start={Math.max(0, viewing)} onClose={() => setViewing(null)} />}
-    </Sec>
+    </>
   );
 }
 

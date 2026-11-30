@@ -150,8 +150,9 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
   const photoCanvases: HTMLCanvasElement[] = [];
   const photoTex: THREE.CanvasTexture[] = [];
   const FRAME = 0.38;
-  // left to right as you face the wall from the room
-  const frameZ = [-0.82, -1.27, -1.72];
+  // on the living room's back wall (the one facing the backyard), left of the office door,
+  // left to right as you face it from the room
+  const frameX = [-6.45, -5.97, -5.49];
   const blank = (c: HTMLCanvasElement) => {
     const g = c.getContext("2d")!;
     const gr = g.createLinearGradient(0, 0, 0, c.height);
@@ -168,20 +169,19 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     g.lineTo(c.width / 2, c.height / 2 + 26);
     g.stroke();
   };
-  frameZ.forEach((z, i) => {
+  frameX.forEach((x, i) => {
     const f = keepSeparate(new THREE.Group());
-    f.position.set(-6.88, 0, z);
+    f.position.set(x, 0, -1.88);
     framesGroup.add(f);
-    b.box(M.teak, 0.03, FRAME + 0.06, FRAME + 0.06, 0, -(FRAME + 0.06) / 2, 0, f);
-    b.box(M.brass, 0.034, FRAME + 0.005, FRAME + 0.005, 0.002, -(FRAME + 0.005) / 2, 0, f);
+    b.box(M.teak, FRAME + 0.06, FRAME + 0.06, 0.03, 0, -(FRAME + 0.06) / 2, 0, f);
+    b.box(M.brass, FRAME + 0.005, FRAME + 0.005, 0.034, 0, -(FRAME + 0.005) / 2, 0.002, f);
     const c = document.createElement("canvas");
     c.width = c.height = 384;
     blank(c);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(FRAME - 0.03, FRAME - 0.03), std({ map: tex, roughness: 0.55 }));
-    photo.rotation.y = Math.PI / 2;
-    photo.position.x = 0.02;
+    photo.position.z = 0.02;
     photo.userData.photo = i;
     photo.receiveShadow = true;
     f.add(photo);
