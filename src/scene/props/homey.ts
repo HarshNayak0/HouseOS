@@ -403,6 +403,14 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     buds.count = nb;
     flowers.instanceMatrix.needsUpdate = eyes.instanceMatrix.needsUpdate = buds.instanceMatrix.needsUpdate = true;
     if (buds.instanceColor) buds.instanceColor.needsUpdate = true;
+    // three.js sizes each batch's bounds once and culls it by them; as the vine grows (or the
+    // flowers change), let it measure again, or the vine vanishes when you look at it up close
+    for (const mesh of [leaves, flowers, eyes, buds]) {
+      mesh.boundingSphere = null;
+      mesh.boundingBox = null;
+    }
+    shootGeo.boundingSphere = null;
+    vineGeo.boundingSphere = null;
   }
   setJasmine(0, 0);
 
