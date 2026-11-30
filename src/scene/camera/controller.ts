@@ -93,7 +93,7 @@ export class HouseController {
   onMovedChange?: (moved: boolean) => void;
 
   /* ---------- the intro: down through the clouds to the house (every time the app opens) ---------- */
-  private intro: { t0: number; ms: number; from: View; via: THREE.Vector3; to: View } | null = null;
+  private intro: { t0: number; ms: number; from: View; via: THREE.Vector3; to: View; elapsed: number; last: number } | null = null;
   private ignoreTap = false;
   private skipIntro = () => {
     if (!this.intro) return;
@@ -104,14 +104,14 @@ export class HouseController {
   get introPlaying() {
     return !!this.intro;
   }
-  playIntro(ms = 3000) {
+  playIntro(ms = 3200) {
     if (this.reducedMotion || this.mode !== "outside") return;
     const { w, h } = this.size();
     const to = views(w, h).ext;
     // start high over the sea side, dive through the cloud deck, settle on the usual view
     const from: View = { p: to.p.clone().multiplyScalar(2.2).add(new THREE.Vector3(30, 120, 60)), t: new THREE.Vector3(0, 28, 0) };
     const via = to.p.clone().multiplyScalar(1.8).add(new THREE.Vector3(10, 40, 20));
-    this.intro = { t0: performance.now(), ms, from, via, to };
+    this.intro = { t0: performance.now(), ms, from, via, to, elapsed: 0, last: performance.now() };
     this.controls.enabled = false;
     this.controls.autoRotate = false;
     this.model.coast.clouds.visible = true;
@@ -142,9 +142,21 @@ export class HouseController {
     const it = this.intro!;
     // peach clouds at dusk, white by day
     this.model.coast.setCloudLook(this.evening);
-    const k = Math.min(1, (now - it.t0) / it.ms);
-    // ease out: fast through the clouds, gentle as it arrives
-    const e = 1 - Math.pow(1 - k, 3);
+    // time only moves on frames that are actually drawn (at most 50 ms a frame), so a slow first frame
+    // (shaders warming up on the first open) can't skip the clouds
+    it.elapsed += Math.min(50, Math.max(0, now - it.last));
+    it.last = now;
+    const k = Math.min(1, it.elapsed / it.ms);
+    // pacing along the path (u): drop to the top of the cloud deck, drift slowly through it for about
+    // 1.3 s, then glide out and settle gently on the house
+    const smooth = (x: number) => x * x * (3 - 2 * x);
+    const u =
+      k < 0.18
+        ? 0.33 * smooth(k / 0.18)
+        : k < 0.6
+          ? 0.33 + 0.24 * ((k - 0.18) / 0.42)
+          : 0.57 + 0.43 * (1 - Math.pow(1 - (k - 0.6) / 0.4, 3));
+    const e = u;
     const a = (1 - e) * (1 - e),
       b = 2 * (1 - e) * e,
       c = e * e;
@@ -153,7 +165,7 @@ export class HouseController {
       a * it.from.p.y + b * it.via.y + c * it.to.p.y,
       a * it.from.p.z + b * it.via.z + c * it.to.p.z,
     );
-    this.controls.target.lerpVectors(it.from.t, it.to.t, Math.min(1, e * 1.15));
+    this.controls.target.lerpVectors(it.from.t, it.to.t, smooth(e));
     this.camera.lookAt(this.controls.target);
     if (k >= 1) this.endIntro();
   }

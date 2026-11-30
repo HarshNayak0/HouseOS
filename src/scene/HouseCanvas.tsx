@@ -67,7 +67,7 @@ function Scene(props: HouseCanvasProps) {
         );
         ctrl.init(propsRef.current.initialRoom);
         // every time the app opens on the house: down through the clouds (not for a direct link to a room)
-        if (!propsRef.current.initialRoom) ctrl.playIntro(3000);
+        if (!propsRef.current.initialRoom) ctrl.playIntro();
         ctrlRef.current = ctrl;
         fps.current = { start: 0, frames: 0, reported: false };
         propsRef.current.onReady(ctrl);
