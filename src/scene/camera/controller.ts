@@ -9,7 +9,7 @@ import { CUT, P, ROOM_IDS, ROOMS, type RoomId } from "../config";
 import type { HouseModel } from "../build";
 import { EMPTY_INDICATORS, type IndicatorState } from "../indicators";
 import { applyEvening, lampIntensity } from "../lighting";
-import { choreView, ease, roomView, views, type View } from "./views";
+import { choreSideFor, choreView, ease, roomView, views, type ChoreSide, type View } from "./views";
 import type { ChoreKey } from "@/lib/chores";
 
 type Mode = "outside" | "inside";
@@ -171,7 +171,7 @@ export class HouseController {
     this.lastInteraction = performance.now();
   }
 
-  setHandlers(h: { onTapRoom?: (id: RoomId) => void; onTapOutside?: () => void; onTapPhoto?: (i: number) => void; onModeChange?: (mode: Mode) => void; onMovedChange?: (moved: boolean) => void; onCloseUpChange?: (kind: "jasmine" | "wall" | null) => void }) {
+  setHandlers(h: { onTapRoom?: (id: RoomId) => void; onTapOutside?: () => void; onTapPhoto?: (i: number) => void; onModeChange?: (mode: Mode) => void; onMovedChange?: (moved: boolean) => void; onCloseUpChange?: (kind: "jasmine" | "wall" | null) => void; onChoreSideChange?: (side: ChoreSide) => void }) {
     Object.assign(this, h);
   }
 
@@ -242,7 +242,7 @@ export class HouseController {
       this.setRoofWalls(true, true);
       this.selected = room;
       this.setHighlight(room, true, 1);
-      this.jump(room === "wash" ? choreView(w, h) : roomView(room, w, h));
+      this.jump(room === "wash" ? this.choreFrame(w, h) : roomView(room, w, h));
     } else {
       this.jump(views(w, h).ext);
     }
@@ -311,7 +311,7 @@ export class HouseController {
     this.setHighlight(id, true, 1);
     const { w, h } = this.size();
     // the wash area has no panel: the camera takes in the room and its chores
-    this.fly(id === "wash" ? choreView(w, h) : roomView(id, w, h), 950);
+    this.fly(id === "wash" ? this.choreFrame(w, h) : roomView(id, w, h), 950);
   }
 
   clearSelection(silent = false) {
@@ -327,7 +327,7 @@ export class HouseController {
   /** Re-aim the camera after a resize/rotation (keeps the room beside the panel). */
   reframe() {
     const { w, h } = this.size();
-    if (this.selected) this.fly(this.selected === "wash" ? choreView(w, h) : roomView(this.selected, w, h), 400);
+    if (this.selected) this.fly(this.selected === "wash" ? this.choreFrame(w, h) : roomView(this.selected, w, h), 400);
     else this.fly(this.mode === "inside" ? views(w, h).ins : views(w, h).ext, 400);
   }
 
@@ -514,6 +514,36 @@ export class HouseController {
     if (el) this.gaugeEls[key] = el;
     else delete this.gaugeEls[key];
   }
+  /** Which part of the chores view is framed (phones: the wash area or the kitchen; wider screens: both). */
+  choreSide: ChoreSide = "all";
+  private sideListeners = new Set<(side: ChoreSide) => void>();
+  onChoreSideChange?: (side: ChoreSide) => void;
+  /** Be told when the framed side changes (returns an unsubscribe). */
+  watchChoreSide(fn: (side: ChoreSide) => void) {
+    this.sideListeners.add(fn);
+    return () => {
+      this.sideListeners.delete(fn);
+    };
+  }
+  private emitSide() {
+    this.onChoreSideChange?.(this.choreSide);
+    this.sideListeners.forEach((f) => f(this.choreSide));
+  }
+  private choreFrame(w: number, h: number) {
+    const auto = choreSideFor(w, h);
+    // a wide screen always shows both; on a phone keep the side you picked
+    if (auto === "all") this.choreSide = "all";
+    else if (this.choreSide === "all") this.choreSide = "wash";
+    this.emitSide();
+    return choreView(w, h, this.choreSide);
+  }
+  showChoreSide(side: Exclude<ChoreSide, "all">) {
+    if (this.selected !== "wash") return;
+    this.choreSide = side;
+    this.emitSide();
+    const { w, h } = this.size();
+    this.fly(choreView(w, h, side), 800);
+  }
   setChoreLevels(levels: Partial<Record<ChoreKey, number>>) {
     this.model.chores.set(levels);
   }
@@ -527,6 +557,7 @@ export class HouseController {
     const { w, h } = this.size();
     const pos = this.gaugePos;
     pos.length = 0;
+    // each gauge stays pinned to its object (no shuffling them apart)
     for (const key of Object.keys(this.gaugeEls) as ChoreKey[]) {
       this.proj.copy(this.model.chores.anchors[key]).project(this.camera);
       pos.push({
@@ -536,19 +567,14 @@ export class HouseController {
         vis: show && this.proj.z < 1 && Math.abs(this.proj.x) < 1.02 && Math.abs(this.proj.y) < 1.02,
       });
     }
-    // gauges that would overlap step aside from each other (alternately left and right)
-    const gap = w < 720 ? 58 : 76;
-    pos.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < pos.length; i++)
-      for (let j = 0; j < i; j++)
-        if (Math.abs(pos[i].y - pos[j].y) < gap && Math.abs(pos[i].x - pos[j].x) < gap * 0.7) pos[i].x = pos[j].x + (i % 2 ? 1 : -1) * gap * 0.7;
     for (const p of pos) {
       const el = this.gaugeEls[p.key]!;
       el.style.opacity = p.vis ? "1" : "0";
       // hidden gauges can't be tabbed to or tapped
       el.style.visibility = p.vis ? "visible" : "hidden";
       el.style.pointerEvents = p.vis ? "auto" : "none";
-      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+      // the ring's centre sits on the object (the ✓ just above it)
+      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, calc(-100% + 25px))`;
     }
   }
 

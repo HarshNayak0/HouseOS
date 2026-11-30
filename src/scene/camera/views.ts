@@ -108,20 +108,23 @@ export function roomView(id: RoomId, w: number, h: number, fov = 42): View {
 
 /**
  * The chores view: the wash area with the kitchen behind it (fridge, bin, sink), from the angle Harsh
- * picked (from the hall side, looking toward the washing machine). On a tall phone screen the same scene
- * is seen from the front instead, so the whole length of the two rooms fits.
+ * picked (from the hall side, looking toward the washing machine), on every screen.
  */
-export function choreView(w: number, h: number, fov = 42): View {
-  const portrait = isPortrait(w, h);
+export type ChoreSide = "all" | "wash" | "kitchen";
+/** On a tall phone screen the two rooms don't both fit at a useful size: show one side at a time. */
+export const choreSideFor = (w: number, h: number): ChoreSide => (isPortrait(w, h) ? "wash" : "all");
+
+export function choreView(w: number, h: number, side: ChoreSide = choreSideFor(w, h), fov = 42): View {
   // the area to fit: wash area plus the kitchen's sink side, floor to fridge top
-  const x0 = 3.1,
+  const x0 = side === "kitchen" ? 5.6 : 3.1,
     x1 = 7,
-    z0 = -4.5,
-    z1 = 2.95;
+    z0 = side === "wash" ? -1.2 : -4.5,
+    z1 = side === "kitchen" ? -1.1 : 2.95;
   const yLo = P,
     yHi = P + 2.1;
   const c = new THREE.Vector3((x0 + x1) / 2, (yLo + yHi) / 2, (z0 + z1) / 2);
-  const dir = (portrait ? new THREE.Vector3(-0.12, 2.4, 0.5) : new THREE.Vector3(-2.5, 3.5, 0.45)).normalize();
+  // the same angle on every screen (from the hall side, toward the washing machine)
+  const dir = new THREE.Vector3(-2.5, 3.5, 0.45).normalize();
   const f = dir.clone().negate();
   const r = new THREE.Vector3().crossVectors(f, UP).normalize();
   const u = new THREE.Vector3().crossVectors(r, f).normalize();

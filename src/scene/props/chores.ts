@@ -446,15 +446,15 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
 
   // ================= where the gauges float =================
   const anchors: Record<ChoreKey, THREE.Vector3> = {
-    // staggered in and out from the wall, so neighbours don't sit on top of each other
-    laundry: new THREE.Vector3(6.05, P + 1.05, 1.0),
-    vacuum: new THREE.Vector3(6.3, P + 1.4, -0.4),
-    mop: new THREE.Vector3(6.85, P + 1.8, -0.95),
-    bathroom: new THREE.Vector3(6.3, P + 1.15, 2.45),
-    sheets: new THREE.Vector3(3.4, P + 0.95, 2.12),
-    trash: new THREE.Vector3(6.05, P + 0.9, -2.45),
-    fridge: new THREE.Vector3(5.95, P + 2.05, -1.55),
-    dishes: new THREE.Vector3(6.3, P + 1.4, -4.15),
+    // just above each object, so a gauge sits on what it's about
+    laundry: new THREE.Vector3(6.35, P + 0.85, 0.95),
+    vacuum: new THREE.Vector3(6.8, P + 1.32, -0.55),
+    mop: new THREE.Vector3(6.86, P + 1.5, -0.88),
+    bathroom: new THREE.Vector3(6.72, P + 0.95, 2.42),
+    sheets: new THREE.Vector3(3.32, P + 0.85, 2.12),
+    trash: new THREE.Vector3(6.62, P + 0.72, -2.32),
+    fridge: new THREE.Vector3(6.55, P + 2.0, -1.55),
+    dishes: new THREE.Vector3(6.6, P + 1.2, -4.15),
   };
 
   // ================= state =================
