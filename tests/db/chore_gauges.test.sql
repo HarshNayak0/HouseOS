@@ -25,6 +25,13 @@ do $$ begin
   assert (select interval_days from public.chore_gauges where key = 'laundry') = 7, 'laundry starts at a week';
 end $$;
 
+-- the first log follows the made-up halfway start: it doesn't learn
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select public.log_chore('laundry');
+reset role;
+do $$ begin
+  assert (select interval_days from public.chore_gauges where key = 'laundry') = 7, 'first log does not learn';
+end $$;
 -- laundry last done 5 days ago; logging it now learns: 7 * 0.7 + 5 * 0.3 = 6.4
 update public.chore_gauges set last_done_at = now() - interval '5 days' where key = 'laundry';
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
@@ -38,7 +45,7 @@ end $$;
 -- Prerna sees it, and undoes the mis-tap: back exactly as it was
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
 do $$ begin
-  assert (select count(*) from public.chore_gauge_logs) = 1, 'Prerna sees the log';
+  assert (select count(*) from public.chore_gauge_logs) = 2, 'Prerna sees the logs';
 end $$;
 select public.undo_chore_log((select id from t_log));
 reset role;
@@ -74,4 +81,5 @@ exception when insufficient_privilege then null;
 end $$;
 reset role;
 \i supabase/migrations/20261210000000_chore_gauges.sql
+\i supabase/migrations/20261211000000_chore_first_log.sql
 select 'chore gauges tests passed' as result;

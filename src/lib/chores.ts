@@ -72,3 +72,16 @@ export function rhythmText(every: number): string {
   const d = Math.round(every);
   return d <= 1 ? "about every day" : d === 7 ? "about once a week" : d === 14 ? "about every 2 weeks" : `about every ${d} days`;
 }
+
+/**
+ * The rhythm after logging now: the same rule as the database's log_chore(), so the gauge can show the
+ * final number straight away. Learns 30% toward the real gap, between half and double the starting
+ * rhythm; ignores the first log (no real gap yet), double taps and long gaps (over 2.5x).
+ */
+export function nextInterval(row: Pick<ChoreGaugeRow, "base_days" | "interval_days" | "last_done_at">, now: number, hasPriorLog: boolean): number {
+  const every = Number(row.interval_days),
+    base = Number(row.base_days);
+  const gap = (now - Date.parse(row.last_done_at)) / DAY;
+  if (!hasPriorLog || gap < every * 0.25 || gap > every * 2.5) return every;
+  return Math.round(Math.max(base * 0.5, Math.min(base * 2, every * 0.7 + gap * 0.3)) * 100) / 100;
+}

@@ -84,7 +84,8 @@ select public.seed_chore_gauges(id) from public.households;
 /**
  * Log a chore as done (from the house, or later an NFC tag). The rhythm learns: it moves 30% of the way
  * towards the real gap since last time, stays between half and double the starting rhythm, and ignores a
- * gap that's unusually short (a double tap) or long (more than 2.5x: away on a trip).
+ * gap that's unusually short (a double tap) or long (more than 2.5x: away on a trip). The first log of a
+ * chore doesn't learn: the gauges start at a made-up halfway point, so there's no real gap yet.
  */
 create or replace function public.log_chore(p_key text)
 returns uuid
@@ -106,7 +107,9 @@ begin
   if not found then raise exception 'unknown chore %', p_key using errcode = '22023'; end if;
   gap := extract(epoch from (now() - g.last_done_at)) / 86400;
   next_interval := g.interval_days;
-  if gap >= g.interval_days * 0.25 and gap <= g.interval_days * 2.5 then
+  -- only learn from a real gap: the first log follows the made-up halfway start, so it doesn't count
+  if exists (select 1 from public.chore_gauge_logs where household_id = hh and key = p_key and deleted_at is null)
+     and gap >= g.interval_days * 0.25 and gap <= g.interval_days * 2.5 then
     next_interval := greatest(g.base_days * 0.5, least(g.base_days * 2, g.interval_days * 0.7 + gap * 0.3));
   end if;
   insert into public.chore_gauge_logs (household_id, key, done_by, prev_done_at, prev_done_by, prev_interval)
