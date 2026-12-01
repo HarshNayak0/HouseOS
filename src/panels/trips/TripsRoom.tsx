@@ -145,7 +145,11 @@ function SharedFiles({ trips }: { trips: Trip[] }) {
           )}
         </>
       )}
-      <button type="button" className={linkBtn} onClick={() => (setFiles(null), setError(null))}>
+      <button
+        type="button"
+        className={`mt-2 ${linkBtn}`}
+        onClick={() => (setFiles(null), setError(null))}
+      >
         Dismiss
       </button>
     </div>

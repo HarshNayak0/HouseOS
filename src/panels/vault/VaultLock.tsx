@@ -62,7 +62,7 @@ export function VaultLock() {
     return (
       <Sec title="Home vault">
         <p className="text-sm text-urgent">{errMsg(error)}</p>
-        <button type="button" className={linkBtn} onClick={() => refetch()}>
+        <button type="button" className={`mt-2 ${linkBtn}`} onClick={() => refetch()}>
           Try again
         </button>
       </Sec>
@@ -267,7 +267,7 @@ function Unlock({ status, onForgot }: { status: VaultStatus; onForgot: () => voi
             {error}
           </p>
         )}
-        <button type="button" className={linkBtn} onClick={onForgot}>
+        <button type="button" className={`mt-3 ${linkBtn}`} onClick={onForgot}>
           Forgot your PIN?
         </button>
       </div>

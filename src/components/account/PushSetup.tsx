@@ -124,7 +124,11 @@ function IOSGuide() {
     return (
       <p className="text-sm text-ink-2">
         On iPhone, notifications work once Veedu is on your Home Screen.{" "}
-        <button type="button" className={`mt-1 ${smallBtn}`} onClick={() => setSeen(false)}>
+        <button
+          type="button"
+          className={`mt-2 flex w-fit ${smallBtn}`}
+          onClick={() => setSeen(false)}
+        >
           Show me how
         </button>
       </p>

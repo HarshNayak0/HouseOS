@@ -10,7 +10,7 @@ import { EXTRAS, TRANSPORTS, seasonGuess, tripLength, type Weather } from "@/lib
 import { torontoDayKey } from "@/lib/time";
 import { daysBetween, packedPct } from "@/lib/trips";
 import { fetchForecast, weatherIcon } from "@/lib/weather";
-import { linkBtn, dangerBtn, usePeople } from "../ui";
+import { linkBtn, usePeople, smallBtn, smallDangerBtn } from "../ui";
 import { Bookings } from "./Bookings";
 import { Budget } from "./Budget";
 import { AfterTrip, Packing } from "./Packing";
@@ -104,13 +104,13 @@ export function TripPage({
               </p>
             </>
           )}
-          <div className="flex flex-wrap gap-x-3">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {!editing && (
-              <button type="button" className={linkBtn} onClick={() => setEditing(true)}>
+              <button type="button" className={smallBtn} onClick={() => setEditing(true)}>
                 Edit trip
               </button>
             )}
-            <label className={`${linkBtn} flex cursor-pointer items-center`}>
+            <label className={smallBtn}>
               {busy ? "Uploading…" : cover ? "Change cover photo" : "Add a cover photo"}
               <input
                 type="file"
@@ -119,12 +119,12 @@ export function TripPage({
                 onChange={(e) => setCover(e.target.files?.[0])}
               />
             </label>
-            <button type="button" className={linkBtn} onClick={() => setAgain((v) => !v)}>
+            <button type="button" className={smallBtn} onClick={() => setAgain((v) => !v)}>
               Do this trip again
             </button>
             <button
               type="button"
-              className={dangerBtn}
+              className={smallDangerBtn}
               onClick={() => (m.remove(trip.id, `Removed “${trip.title}”`), onBack())}
             >
               Delete trip

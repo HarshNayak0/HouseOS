@@ -83,7 +83,7 @@ export function Security() {
         {changing ? (
           <>
             <NewPin onDone={() => setChanging(false)} />
-            <button type="button" className={linkBtn} onClick={() => setChanging(false)}>
+            <button type="button" className={`mt-2 ${linkBtn}`} onClick={() => setChanging(false)}>
               Cancel
             </button>
           </>

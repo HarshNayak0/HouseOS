@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRowMutation } from "@/lib/lists/rows";
-import { addBtn, inputCls, linkBtn, smallSelect, usePeople } from "../ui";
+import { addBtn, inputCls, smallSelect, usePeople, toggleBtn, Chevron } from "../ui";
 import { COST, DURATION, type DateIdea } from "./shared";
 
 export function AddIdea() {
@@ -53,11 +53,12 @@ export function AddIdea() {
       </div>
       <button
         type="button"
-        className={linkBtn}
+        className={`mt-1.5 ${toggleBtn}`}
         onClick={() => setMore((v) => !v)}
         aria-expanded={more}
       >
-        {more ? "Fewer details" : "Cost, time, place…"}
+        <Chevron />
+        Cost, time, place…
       </button>
       {more && (
         <div className="grid grid-cols-2 gap-1.5">

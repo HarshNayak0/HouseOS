@@ -22,6 +22,8 @@ import {
   dangerBtn,
   smallSelect,
   usePeople,
+  toggleBtn,
+  Chevron,
 } from "./ui";
 
 export interface Task extends BaseRow {
@@ -133,10 +135,11 @@ export function Tasks() {
           <div className="mt-3">
             <button
               type="button"
-              className={linkBtn}
+              className={toggleBtn}
               onClick={() => setShowDone((v) => !v)}
               aria-expanded={showDone}
             >
+              <Chevron />
               Done ({done.length})
             </button>
             {showDone &&
