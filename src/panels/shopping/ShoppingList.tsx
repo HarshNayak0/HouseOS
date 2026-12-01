@@ -17,6 +17,7 @@ import {
   inputCls,
   linkBtn,
   smallSelect,
+  smallBtn,
 } from "../ui";
 import { ItemRow } from "./ItemRow";
 import { StoreVisitBar } from "./StoreVisitBar";
@@ -202,7 +203,7 @@ export function ShoppingList() {
             <span className="text-[11px] font-bold text-callout-ink">Probably running low</span>
             <button
               type="button"
-              className="min-h-9 text-xs font-bold text-teak underline"
+              className={smallBtn}
               onClick={() => {
                 staples.forEach((x) => add(x.name, x.store));
                 toast(`Added ${staples.length} staple${staples.length > 1 ? "s" : ""}`);

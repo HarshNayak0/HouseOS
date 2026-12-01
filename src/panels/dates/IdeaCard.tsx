@@ -1,7 +1,7 @@
 "use client";
 
 import { dueLabel } from "@/lib/lists/dates";
-import { linkBtn, usePeople } from "../ui";
+import { smallBtn, smallDangerBtn, usePeople } from "../ui";
 import { COST, DURATION, type DateIdea } from "./shared";
 
 export function IdeaCardView({
@@ -63,19 +63,19 @@ export function IdeaCard({
           added by {byUser(d.created_by)!.display_name}
         </p>
       )}
-      <div className="mt-1 flex flex-wrap gap-3">
-        <button type="button" className={linkBtn} onClick={onPlan}>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button type="button" className={smallBtn} onClick={onPlan}>
           {d.status === "planned" ? "Reschedule" : "Schedule"}
         </button>
-        <button type="button" className={linkBtn} onClick={onDone}>
+        <button type="button" className={smallBtn} onClick={onDone}>
           We did it ✓
         </button>
         {onUnplan && (
-          <button type="button" className={linkBtn} onClick={onUnplan}>
+          <button type="button" className={smallBtn} onClick={onUnplan}>
             Back to wishlist
           </button>
         )}
-        <button type="button" className={`${linkBtn} text-urgent`} onClick={onDelete}>
+        <button type="button" className={smallDangerBtn} onClick={onDelete}>
           Delete
         </button>
       </div>

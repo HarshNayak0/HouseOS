@@ -1,5 +1,6 @@
 "use client";
 
+import { linkBtn } from "@/panels/ui";
 import { useState } from "react";
 import { HOME_TZ } from "@/lib/time";
 import { LIMITS, WARN_AT, formatBytes, useCheckUsageNow, useUsage } from "@/lib/usage";
@@ -69,7 +70,7 @@ export function UsageSettings() {
       )}
       <button
         type="button"
-        className="mt-2 min-h-11 text-sm font-bold text-teak underline"
+        className={`mt-2 ${linkBtn}`}
         disabled={busy}
         onClick={async () => {
           setBusy(true);

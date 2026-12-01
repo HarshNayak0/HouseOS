@@ -1,5 +1,6 @@
 "use client";
 
+import { smallBtn } from "@/panels/ui";
 import { useEffect, useState } from "react";
 import { disablePush, enablePush, getPushStatus, type PushStatus } from "@/lib/push";
 import { btnPrimary, btnSecondary } from "@/components/ui/Card";
@@ -123,11 +124,7 @@ function IOSGuide() {
     return (
       <p className="text-sm text-ink-2">
         On iPhone, notifications work once Veedu is on your Home Screen.{" "}
-        <button
-          type="button"
-          className="font-bold text-teak underline"
-          onClick={() => setSeen(false)}
-        >
+        <button type="button" className={`mt-1 ${smallBtn}`} onClick={() => setSeen(false)}>
           Show me how
         </button>
       </p>

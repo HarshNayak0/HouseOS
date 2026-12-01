@@ -14,7 +14,7 @@ import {
   type RecipeStep,
 } from "@/lib/recipes";
 import { type ShoppingItem } from "../ShoppingList";
-import { Stars, addBtn, linkBtn, usePeople } from "../ui";
+import { Stars, addBtn, linkBtn, dangerBtn, usePeople } from "../ui";
 import { Thumb } from "./RecipeBox";
 
 export function RecipeDetail({
@@ -249,7 +249,7 @@ export function RecipeDetail({
         <button type="button" className={linkBtn} onClick={onEdit}>
           Edit recipe
         </button>
-        <button type="button" className={`${linkBtn} text-urgent`} onClick={remove}>
+        <button type="button" className={dangerBtn} onClick={remove}>
           Delete recipe
         </button>
       </div>

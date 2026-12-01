@@ -1,5 +1,6 @@
 "use client";
 
+import { linkBtn } from "@/panels/ui";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -324,11 +325,7 @@ export function HouseApp() {
             >
               Back to the rooms
             </button>
-            <button
-              type="button"
-              className="min-h-11 px-2 text-sm font-bold text-teak underline"
-              onClick={() => ctrl?.endCloseUp()}
-            >
+            <button type="button" className={linkBtn} onClick={() => ctrl?.endCloseUp()}>
               Keep looking
             </button>
           </div>
@@ -357,11 +354,7 @@ export function HouseApp() {
             >
               Back to the house
             </button>
-            <button
-              type="button"
-              className="min-h-11 px-2 text-sm font-bold text-teak underline"
-              onClick={() => ctrl?.endCloseUp()}
-            >
+            <button type="button" className={linkBtn} onClick={() => ctrl?.endCloseUp()}>
               Keep looking
             </button>
           </div>

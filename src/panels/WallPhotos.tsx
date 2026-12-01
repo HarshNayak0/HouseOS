@@ -9,7 +9,7 @@ import { useHomeyState, useWallPhotoUrls } from "@/lib/homey";
 import { live, useRows } from "@/lib/lists/rows";
 import { toast } from "@/lib/lists/toast";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { linkBtn } from "./ui";
+import { linkBtn, dangerBtn } from "./ui";
 
 interface Memory {
   id: string;
@@ -108,11 +108,7 @@ export function WallPhotos() {
               />
             </label>
             {current[picking] && (
-              <button
-                type="button"
-                className={`${linkBtn} text-urgent`}
-                onClick={() => save(picking, null)}
-              >
+              <button type="button" className={dangerBtn} onClick={() => save(picking, null)}>
                 Take it down
               </button>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { dangerBtn } from "@/panels/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -184,11 +185,7 @@ function Household({
       </div>
       <div className="mt-4">
         {!confirmLeave ? (
-          <button
-            type="button"
-            className="min-h-11 text-sm font-bold text-urgent underline"
-            onClick={() => setConfirmLeave(true)}
-          >
+          <button type="button" className={dangerBtn} onClick={() => setConfirmLeave(true)}>
             Leave the household…
           </button>
         ) : (

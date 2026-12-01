@@ -246,7 +246,29 @@ export const inputCls =
 export const smallSelect = "min-h-11 rounded-lg border border-line-strong bg-card px-2 text-sm";
 export const addBtn =
   "min-h-11 flex-none rounded-lg bg-red-oxide px-3 text-sm font-bold text-white disabled:opacity-50";
-export const linkBtn = "min-h-11 text-xs font-bold text-teak underline";
+/**
+ * Secondary buttons (design B, "soft filled"): warm tan, no border, so the red main button stays the
+ * main action. linkBtn kept its name from when these were underlined text.
+ */
+const softBase =
+  "inline-flex flex-none cursor-pointer items-center justify-center gap-1 rounded-lg font-extrabold whitespace-nowrap transition-[filter,transform] duration-150 hover:brightness-[0.96] active:translate-y-px disabled:cursor-default disabled:opacity-50";
+export const linkBtn = `${softBase} min-h-10 bg-sunken px-3 text-[13px] text-teak`;
+/** Delete, Remove, Take down… */
+export const dangerBtn = `${softBase} min-h-10 bg-alert px-3 text-[13px] text-urgent`;
+/** Slightly smaller, for rows of actions on cards (date ideas). */
+export const smallBtn = `${softBase} min-h-9 bg-sunken px-2.5 text-xs text-teak`;
+export const smallDangerBtn = `${softBase} min-h-9 bg-alert px-2.5 text-xs text-urgent`;
+/** Show / hide toggles ("Recently deleted", "Past trips"): plain, with an arrow that turns. */
+export const toggleBtn =
+  "group inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-[13px] font-extrabold text-ink-2 hover:bg-sunken";
+export const Chevron = () => (
+  <span
+    aria-hidden="true"
+    className="inline-block text-[10px] transition-transform duration-200 group-aria-expanded:rotate-90 group-open:rotate-90"
+  >
+    ▶
+  </span>
+);
 
 /** "Recently deleted" (7-day trash) with Restore. */
 export function Trash<T extends { id: string; deleted_at: string | null }>({
@@ -264,10 +286,11 @@ export function Trash<T extends { id: string; deleted_at: string | null }>({
     <div className="mt-3">
       <button
         type="button"
-        className={linkBtn}
+        className={toggleBtn}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
+        <Chevron />
         Recently deleted ({rows.length})
       </button>
       {open && (
@@ -306,7 +329,7 @@ export function Toaster() {
           {t.action && (
             <button
               type="button"
-              className="min-h-9 font-bold text-brass-light underline"
+              className="min-h-9 rounded-full bg-[rgba(251,248,242,0.14)] px-3 font-extrabold text-brass-light hover:bg-[rgba(251,248,242,0.22)]"
               onClick={() => {
                 t.action!.run();
                 dismiss(t.id);

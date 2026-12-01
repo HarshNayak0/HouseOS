@@ -1,5 +1,6 @@
 "use client";
 
+import { dangerBtn } from "@/panels/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { btnPrimary, btnSecondary, input } from "@/components/ui/Card";
@@ -247,7 +248,7 @@ export function MilestoneSettings() {
           )}
           <button
             type="button"
-            className="min-h-11 px-2 text-xs font-bold text-urgent underline"
+            className={dangerBtn}
             onClick={() => m.remove(ms.id, `Removed ${ms.title}`)}
           >
             Remove

@@ -10,7 +10,7 @@ import { EXTRAS, TRANSPORTS, seasonGuess, tripLength, type Weather } from "@/lib
 import { torontoDayKey } from "@/lib/time";
 import { daysBetween, packedPct } from "@/lib/trips";
 import { fetchForecast, weatherIcon } from "@/lib/weather";
-import { linkBtn, usePeople } from "../ui";
+import { linkBtn, dangerBtn, usePeople } from "../ui";
 import { Bookings } from "./Bookings";
 import { Budget } from "./Budget";
 import { AfterTrip, Packing } from "./Packing";
@@ -124,7 +124,7 @@ export function TripPage({
             </button>
             <button
               type="button"
-              className={`${linkBtn} text-urgent`}
+              className={dangerBtn}
               onClick={() => (m.remove(trip.id, `Removed “${trip.title}”`), onBack())}
             >
               Delete trip

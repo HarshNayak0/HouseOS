@@ -16,7 +16,7 @@ import {
   torontoToUtc,
   weekdayMon,
 } from "@/lib/time";
-import { Sec, WhoChip, addBtn, inputCls, linkBtn, smallSelect, usePeople } from "./ui";
+import { Sec, WhoChip, addBtn, inputCls, linkBtn, dangerBtn, smallSelect, usePeople } from "./ui";
 
 type View = "day" | "week" | "month";
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -311,7 +311,7 @@ function ItemRow({ i }: { i: CalItem }) {
               </a>
             )}
             {canEdit && (
-              <button type="button" className={`${linkBtn} text-urgent`} onClick={del}>
+              <button type="button" className={dangerBtn} onClick={del}>
                 Delete event
               </button>
             )}

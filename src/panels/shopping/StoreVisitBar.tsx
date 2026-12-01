@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRowMutation, useRows } from "@/lib/lists/rows";
 import { toast } from "@/lib/lists/toast";
 import { useNow } from "@/lib/lists/useNow";
-import { usePeople, addBtn, inputCls, linkBtn } from "../ui";
+import { usePeople, addBtn, inputCls, linkBtn, smallBtn } from "../ui";
 import { type StoreVisit, activeVisits } from "./ShoppingList";
 
 export function StoreVisitBar({ stores }: { stores: string[] }) {
@@ -46,11 +46,7 @@ export function StoreVisitBar({ stores }: { stores: string[] }) {
             🛒 You&apos;re at <b>{mine.store}</b>. New items from your partner come to you as
             notifications.
           </span>
-          <button
-            type="button"
-            className="min-h-9 flex-none text-xs font-bold text-teak underline"
-            onClick={() => end(mine.id)}
-          >
+          <button type="button" className={smallBtn} onClick={() => end(mine.id)}>
             Done shopping
           </button>
         </div>

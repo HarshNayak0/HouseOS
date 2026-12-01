@@ -7,7 +7,7 @@ import { toast } from "@/lib/lists/toast";
 import { VIBES, tripLength } from "@/lib/packing";
 import { torontoDayKey } from "@/lib/time";
 import { daysBetween, packedPct } from "@/lib/trips";
-import { EmptyState, Sec, Trash, addBtn, linkBtn } from "../ui";
+import { EmptyState, Sec, Trash, addBtn, linkBtn, toggleBtn, Chevron } from "../ui";
 import { Ideas } from "./Ideas";
 import { NewTrip } from "./TripForms";
 import { TripPage } from "./TripPage";
@@ -56,8 +56,9 @@ export function TripsRoom() {
           <TripCard key={t.id} t={t} today={today} onOpen={() => setOpen(t.id)} />
         ))}
         {past.length > 0 && (
-          <details className="mt-3">
-            <summary className="min-h-11 cursor-pointer text-xs font-bold text-ink-2">
+          <details className="group mt-3">
+            <summary className={`${toggleBtn} list-none [&::-webkit-details-marker]:hidden`}>
+              <Chevron />
               Past trips ({past.length})
             </summary>
             {past.map((t) => (

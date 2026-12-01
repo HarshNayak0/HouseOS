@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "@/lib/lists/toast";
 import { HOME_TZ } from "@/lib/time";
 import { addPasskey, callVault, deviceName, passkeysSupported, vaultStatus } from "@/lib/vault";
-import { Sec, addBtn, linkBtn } from "../ui";
+import { Sec, addBtn, linkBtn, dangerBtn } from "../ui";
 import { STATUS_KEY, errMsg } from "./ClosetVault";
 import { NewPin } from "./VaultLock";
 
@@ -56,7 +56,7 @@ export function Security() {
           </span>
           <button
             type="button"
-            className={`${linkBtn} text-urgent`}
+            className={dangerBtn}
             onClick={async () => {
               if (!window.confirm(`Remove the passkey “${p.name}”?`)) return;
               await callVault("passkey/delete", { id: p.id }).catch((e) =>

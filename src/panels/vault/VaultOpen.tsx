@@ -25,7 +25,19 @@ import {
   type FieldDef,
   type VaultSection,
 } from "../../../supabase/functions/_shared/vault";
-import { EmptyState, Sec, addBtn, inputCls, linkBtn, smallSelect, usePeople } from "../ui";
+import {
+  EmptyState,
+  Sec,
+  addBtn,
+  inputCls,
+  linkBtn,
+  dangerBtn,
+  smallSelect,
+  usePeople,
+  smallBtn,
+  toggleBtn,
+  Chevron,
+} from "../ui";
 import { errMsg } from "./ClosetVault";
 import { Security } from "./Security";
 import { useCountdown } from "./VaultLock";
@@ -95,7 +107,7 @@ export function VaultOpen() {
               right={
                 <button
                   type="button"
-                  className="min-h-9 text-xs font-bold text-teak normal-case underline"
+                  className={`${smallBtn} normal-case tracking-normal`}
                   onClick={() => setEditing({ section: sec })}
                 >
                   + Add
@@ -115,8 +127,9 @@ export function VaultOpen() {
           );
         })}
       {trash.length > 0 && (
-        <details className="mb-3">
-          <summary className="min-h-11 cursor-pointer text-xs font-bold text-ink-2">
+        <details className="group mb-3">
+          <summary className={`${toggleBtn} list-none [&::-webkit-details-marker]:hidden`}>
+            <Chevron />
             Recently deleted ({trash.length})
           </summary>
           {trash.map((i) => (
@@ -213,7 +226,7 @@ function ItemCard({
             </button>
             <button
               type="button"
-              className={`${linkBtn} text-urgent`}
+              className={dangerBtn}
               onClick={async () => {
                 try {
                   await deleteItem(item.id);
@@ -323,12 +336,12 @@ function Attachment({ item, onChanged }: { item: VaultItem; onChanged: () => voi
   };
   return (
     <div className="flex items-center gap-3 py-1.5 text-sm">
-      <button type="button" className="font-bold underline" onClick={openFile}>
+      <button type="button" className={smallBtn} onClick={openFile}>
         📄 {item.attachment_name ?? "Attachment"}
       </button>
       <button
         type="button"
-        className={`${linkBtn} text-urgent`}
+        className={dangerBtn}
         onClick={async () => {
           if (!window.confirm("Remove this file from the vault?")) return;
           await removeFile(item.id).catch((e) => toast(errMsg(e), { tone: "error" }));

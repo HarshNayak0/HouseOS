@@ -18,7 +18,7 @@ import {
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { torontoDayKey } from "@/lib/time";
 import { daysBetween, packedPct } from "@/lib/trips";
-import { Sec, addBtn, inputCls, linkBtn, smallSelect, usePeople } from "../ui";
+import { Sec, addBtn, inputCls, linkBtn, smallSelect, usePeople, smallBtn } from "../ui";
 import { type PackingItem, type ProfileRow, type Trip, chip } from "./shared";
 
 // ======================================================================
@@ -393,22 +393,20 @@ export function Packing({ trip, weather }: { trip: Trip; weather: Weather }) {
               );
             })}
             {hidden.length > 0 && (
-              <p className="m-0 mt-1 text-[11px] text-ink-2">
-                Removed:{" "}
-                {hidden.map((p, i) => (
-                  <span key={p.id}>
-                    {i > 0 && ", "}
-                    <button
-                      type="button"
-                      className="underline"
-                      onClick={() => m.update(p.id, { qty: p.suggested_qty || 1, edited: false })}
-                      aria-label={`Put back ${p.title}`}
-                    >
-                      {p.title}
-                    </button>
-                  </span>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-2">
+                Removed:
+                {hidden.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={smallBtn}
+                    onClick={() => m.update(p.id, { qty: p.suggested_qty || 1, edited: false })}
+                    aria-label={`Put back ${p.title}`}
+                  >
+                    ↺ {p.title}
+                  </button>
                 ))}
-              </p>
+              </div>
             )}
             {g.id && g.id !== me?.id && (
               <p className="m-0 mt-1 text-[11px] text-ink-2">

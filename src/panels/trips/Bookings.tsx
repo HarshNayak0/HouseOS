@@ -6,7 +6,17 @@ import { live, trashed, useRowMutation, useRows } from "@/lib/lists/rows";
 import { toast } from "@/lib/lists/toast";
 import { formatToronto, torontoToUtc } from "@/lib/time";
 import { parseAmount } from "@/lib/trips";
-import { IconButton, Sec, Trash, TrashIcon, addBtn, inputCls, linkBtn, smallSelect } from "../ui";
+import {
+  IconButton,
+  Sec,
+  Trash,
+  TrashIcon,
+  addBtn,
+  inputCls,
+  linkBtn,
+  smallSelect,
+  smallBtn,
+} from "../ui";
 import { type Booking, type BookingKind, KIND_ICON, type Trip, money } from "./shared";
 
 export function Bookings({ trip }: { trip: Trip }) {
@@ -84,12 +94,7 @@ function BookingCard({ b, trip, onDelete }: { b: Booking; trip: Trip; onDelete: 
             <p className="m-0 text-xs text-ink-2">{money(b.cost, trip.currency)}</p>
           )}
           {url && (
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-bold underline"
-            >
+            <a href={url} target="_blank" rel="noopener noreferrer" className={`mt-1 ${smallBtn}`}>
               📄 {b.attachment_name ?? "Attachment"}
             </a>
           )}

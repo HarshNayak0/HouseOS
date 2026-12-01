@@ -19,6 +19,7 @@ import {
   addBtn,
   inputCls,
   linkBtn,
+  dangerBtn,
   smallSelect,
   usePeople,
 } from "./ui";
@@ -438,7 +439,7 @@ function TaskDetails({
       </div>
       <button
         type="button"
-        className={`${linkBtn} text-urgent`}
+        className={dangerBtn}
         onClick={() => m.remove(t.id, `Deleted “${t.title}”`)}
       >
         Delete task
