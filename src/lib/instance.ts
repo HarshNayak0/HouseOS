@@ -3,7 +3,8 @@
  * environment variables, set per copy by the couples workflow (see instances/README.md). Without them,
  * the defaults are the original copy's: Toronto.
  */
-const num = (v: string | undefined, fallback: number) => (v && Number.isFinite(Number(v)) ? Number(v) : fallback);
+const num = (v: string | undefined, fallback: number) =>
+  v && Number.isFinite(Number(v)) ? Number(v) : fallback;
 
 export const INSTANCE = {
   /** IANA time zone everything is shown in (times are always stored in UTC). */

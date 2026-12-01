@@ -28,20 +28,34 @@ function clip(poly: XZ[], a: number, b: number, c: number): XZ[] {
   }
   return out;
 }
-const clipAll = (poly: XZ[], planes: [number, number, number][]) => planes.reduce((acc, [a, b, c]) => (acc.length ? clip(acc, a, b, c) : acc), poly);
+const clipAll = (poly: XZ[], planes: [number, number, number][]) =>
+  planes.reduce((acc, [a, b, c]) => (acc.length ? clip(acc, a, b, c) : acc), poly);
 
 /** The opening above the nadumuttam: both roof tiers are cut here, and an inner roof slopes down into it. */
 const HOLE = { x0: COURT.x0 - 0.55, x1: COURT.x1 + 0.55, z0: COURT.z0 - 0.55, z1: 2.02 } as const;
 /** Inner eave over the courtyard (just inside the pillars) and its height (on the courtyard beams). */
-const INNER = { x0: COURT.x0 + 0.1, x1: COURT.x1 - 0.1, z0: COURT.z0 + 0.1, z1: COURT.z1 - 0.1 } as const;
+const INNER = {
+  x0: COURT.x0 + 0.1,
+  x1: COURT.x1 - 0.1,
+  z0: COURT.z0 + 0.1,
+  z1: COURT.z1 - 0.1,
+} as const;
 const INNER_EAVE = 3.0;
 const INNER_SLOPE = 0.8;
 /** Pieces of the plan that lie outside the opening (each convex). */
 const OUTSIDE_HOLE: [number, number, number][][] = [
   [[1, 0, HOLE.x0]],
   [[-1, 0, -HOLE.x1]],
-  [[-1, 0, -HOLE.x0], [1, 0, HOLE.x1], [0, -1, -HOLE.z1]],
-  [[-1, 0, -HOLE.x0], [1, 0, HOLE.x1], [0, 1, HOLE.z0]],
+  [
+    [-1, 0, -HOLE.x0],
+    [1, 0, HOLE.x1],
+    [0, -1, -HOLE.z1],
+  ],
+  [
+    [-1, 0, -HOLE.x0],
+    [1, 0, HOLE.x1],
+    [0, 1, HOLE.z0],
+  ],
 ];
 /** Inner roof height: rises from the inner eave, the same pitch all round (an inverted hip). */
 const innerY = (x: number, z: number) =>
@@ -63,7 +77,13 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
   const R = { tile: rm(M.roof), wood: rm(M.teak), lat: rm(M.lattice), brass: rm(M.brass) };
 
   /** Upward-facing triangles from a convex plan polygon, lifted by y(x,z), with uv(x,z). */
-  function fan(poly: XZ[], y: (x: number, z: number) => number, uvOf: (x: number, z: number) => [number, number], pos: number[], uv: number[]) {
+  function fan(
+    poly: XZ[],
+    y: (x: number, z: number) => number,
+    uvOf: (x: number, z: number) => [number, number],
+    pos: number[],
+    uv: number[],
+  ) {
     for (let i = 1; i + 1 < poly.length; i++) {
       let tri = [poly[0], poly[i], poly[i + 1]];
       const [a, b2, c] = tri;
@@ -76,7 +96,15 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
     }
   }
 
-  function hipRoof(x0: number, x1: number, z0: number, z1: number, yE: number, rise: number, e: MatEntry) {
+  function hipRoof(
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    yE: number,
+    rise: number,
+    e: MatEntry,
+  ) {
     const hd = (z1 - z0) / 2,
       zc = (z0 + z1) / 2,
       yR = yE + rise,
@@ -90,7 +118,11 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
       R1: XZ = [x0 + hd, zc],
       R2: XZ = [x1 - hd, zc];
     // the four faces in plan, each with its height and texture mapping
-    const faces: [XZ[], (x: number, z: number) => number, (x: number, z: number) => [number, number]][] = [
+    const faces: [
+      XZ[],
+      (x: number, z: number) => number,
+      (x: number, z: number) => [number, number],
+    ][] = [
       [[A, B, R2, R1], (_x, z) => yE + s * (z1 - z), (x, z) => [x / t, ((z1 - z) * sl) / t]],
       [[C, D, R1, R2], (_x, z) => yE + s * (z - z0), (x, z) => [-x / t, ((z - z0) * sl) / t]],
       [[B, C, R2], (x) => yE + s * (x1 - x), (x, z) => [-z / t, ((x1 - x) * sl) / t]],
@@ -98,7 +130,8 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
     ];
     const pos: number[] = [],
       uv: number[] = [];
-    for (const [poly, y, uvOf] of faces) for (const piece of OUTSIDE_HOLE) fan(clipAll(poly, piece), y, uvOf, pos, uv);
+    for (const [poly, y, uvOf] of faces)
+      for (const piece of OUTSIDE_HOLE) fan(clipAll(poly, piece), y, uvOf, pos, uv);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
@@ -110,7 +143,16 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
     b.box(R.wood, W + 0.1, 0.2, 0.07, (x0 + x1) / 2, yE - 0.2, z0, roof);
     b.box(R.wood, 0.07, 0.2, Dd, x0, yE - 0.2, zc, roof);
     b.box(R.wood, 0.07, 0.2, Dd, x1, yE - 0.2, zc, roof);
-    b.box(R.tile, Math.max(0.1, x1 - hd - (x0 + hd)) + 0.2, 0.16, 0.2, (x0 + x1) / 2, yR - 0.06, zc, roof);
+    b.box(
+      R.tile,
+      Math.max(0.1, x1 - hd - (x0 + hd)) + 0.2,
+      0.16,
+      0.2,
+      (x0 + x1) / 2,
+      yR - 0.06,
+      zc,
+      roof,
+    );
     return (x: number, z: number) => yE + s * Math.max(0, Math.min(x - x0, x1 - x, z - z0, z1 - z));
   }
 
@@ -127,10 +169,38 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
     const { x0: ix0, x1: ix1, z0: iz0, z1: iz1 } = INNER;
     // each face is where its side is the nearest inner eave (45° hips at the corners)
     const faces: [[number, number, number][], (x: number, z: number) => [number, number]][] = [
-      [[[1, -1, ix1 - iz1], [-1, -1, -ix0 - iz1], [0, -1, -iz1]], (x, z) => [x / t, ((z - iz1) * sl) / t]], // front
-      [[[1, 1, ix1 + iz0], [-1, 1, -ix0 + iz0], [0, 1, iz0]], (x, z) => [-x / t, ((iz0 - z) * sl) / t]], // back
-      [[[-1, 1, -ix1 + iz1], [-1, -1, -ix1 - iz0], [-1, 0, -ix1]], (x, z) => [-z / t, ((x - ix1) * sl) / t]], // right
-      [[[1, 1, ix0 + iz1], [1, -1, ix0 - iz0], [1, 0, ix0]], (x, z) => [z / t, ((ix0 - x) * sl) / t]], // left
+      [
+        [
+          [1, -1, ix1 - iz1],
+          [-1, -1, -ix0 - iz1],
+          [0, -1, -iz1],
+        ],
+        (x, z) => [x / t, ((z - iz1) * sl) / t],
+      ], // front
+      [
+        [
+          [1, 1, ix1 + iz0],
+          [-1, 1, -ix0 + iz0],
+          [0, 1, iz0],
+        ],
+        (x, z) => [-x / t, ((iz0 - z) * sl) / t],
+      ], // back
+      [
+        [
+          [-1, 1, -ix1 + iz1],
+          [-1, -1, -ix1 - iz0],
+          [-1, 0, -ix1],
+        ],
+        (x, z) => [-z / t, ((x - ix1) * sl) / t],
+      ], // right
+      [
+        [
+          [1, 1, ix0 + iz1],
+          [1, -1, ix0 - iz0],
+          [1, 0, ix0],
+        ],
+        (x, z) => [z / t, ((ix0 - x) * sl) / t],
+      ], // left
     ];
     const pos: number[] = [],
       uv: number[] = [];
@@ -153,7 +223,10 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
       const [ax, az] = H[e],
         [bx, bz] = H[(e + 1) % 4];
       for (let i = 0; i < N; i++) {
-        const p = (k: number): [number, number] => [ax + ((bx - ax) * k) / N, az + ((bz - az) * k) / N];
+        const p = (k: number): [number, number] => [
+          ax + ((bx - ax) * k) / N,
+          az + ((bz - az) * k) / N,
+        ];
         const [x1, z1] = p(i),
           [x2, z2] = p(i + 1);
         const v = (x: number, y: number, z: number) => {
@@ -175,7 +248,8 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
     wg.computeVertexNormals();
     b.mesh(wg, R.lat.m, roof); // carved jaali sides: a timber light-well, like the gable
     // corner posts and a teak frame along the top of the light-well
-    for (const [x, z] of H) b.box(R.wood, 0.12, upperY(x, z) - innerY(x, z), 0.12, x, innerY(x, z), z, roof);
+    for (const [x, z] of H)
+      b.box(R.wood, 0.12, upperY(x, z) - innerY(x, z), 0.12, x, innerY(x, z), z, roof);
     for (let e = 0; e < 4; e++) {
       const [ax, az] = H[e],
         [bx, bz] = H[(e + 1) % 4];
@@ -202,11 +276,29 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
       slant = Math.hypot(half, rise),
       ang = Math.atan2(rise, half);
     for (const s of [-1, 1]) {
-      const p = b.box(R.tile, slant + 0.25, 0.08, z1 - z0, (s * half) / 2, y0 + rise / 2 - 0.04, (z0 + z1) / 2, roof);
+      const p = b.box(
+        R.tile,
+        slant + 0.25,
+        0.08,
+        z1 - z0,
+        (s * half) / 2,
+        y0 + rise / 2 - 0.04,
+        (z0 + z1) / 2,
+        roof,
+      );
       p.rotation.z = -s * ang;
     }
     for (const s of [-1, 1]) {
-      const bb = b.box(R.wood, slant + 0.25, 0.22, 0.1, (s * half) / 2, y0 + rise / 2 - 0.2, z1 + 0.02, roof);
+      const bb = b.box(
+        R.wood,
+        slant + 0.25,
+        0.22,
+        0.1,
+        (s * half) / 2,
+        y0 + rise / 2 - 0.2,
+        z1 + 0.02,
+        roof,
+      );
       bb.rotation.z = -s * ang;
     }
     const sh = new THREE.Shape();
@@ -216,7 +308,8 @@ export function buildRoof(ctx: BuildCtx): RoofRefs {
     sh.closePath();
     const g = new THREE.ShapeGeometry(sh);
     const uv = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / R.lat.tile!, uv.getY(i) / R.lat.tile!);
+    for (let i = 0; i < uv.count; i++)
+      uv.setXY(i, uv.getX(i) / R.lat.tile!, uv.getY(i) / R.lat.tile!);
     const tri = b.mesh(g, R.lat.m, roof);
     tri.position.set(0, y0, z1 - 0.05);
     // close the back of the gable (seen through the opening)

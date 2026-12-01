@@ -24,7 +24,12 @@ export interface Staple {
 
 const DAY = 86_400_000;
 
-export function dueStaples(rows: FrequencyRow[] | undefined, onList: Set<string>, now = Date.now(), max = 8): Staple[] {
+export function dueStaples(
+  rows: FrequencyRow[] | undefined,
+  onList: Set<string>,
+  now = Date.now(),
+  max = 8,
+): Staple[] {
   const out: (Staple & { ratio: number })[] = [];
   for (const r of rows ?? []) {
     if (r.times_added < 3 || onList.has(r.normalized_name)) continue; // needs a few purchases to have a rhythm
@@ -35,10 +40,26 @@ export function dueStaples(rows: FrequencyRow[] | undefined, onList: Set<string>
     const ratio = since / every;
     if (ratio < 0.9) continue; // not due yet
     if (ratio > 4) continue; // long gone from the rotation
-    out.push({ name: r.display_name, key: r.normalized_name, store: r.last_store, everyDays: Math.round(every / DAY), sinceDays: Math.floor(since / DAY), ratio });
+    out.push({
+      name: r.display_name,
+      key: r.normalized_name,
+      store: r.last_store,
+      everyDays: Math.round(every / DAY),
+      sinceDays: Math.floor(since / DAY),
+      ratio,
+    });
   }
   return out
     .sort((a, b) => b.ratio - a.ratio)
     .slice(0, max)
-    .map((s) => ({ name: s.name, key: s.key, store: s.store, everyDays: s.everyDays, sinceDays: s.sinceDays }));
+    .map((s) => ({
+      name: s.name,
+      key: s.key,
+      store: s.store,
+      everyDays: s.everyDays,
+      sinceDays: s.sinceDays,
+    }));
 }
+
+/** How shopping items are compared: trimmed, single spaces, lower case. */
+export const normalizeItem = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();

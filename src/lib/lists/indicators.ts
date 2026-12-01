@@ -35,14 +35,23 @@ export function useIndicatorState(): IndicatorState {
   return {
     ...EMPTY_INDICATORS,
     shoppingOpen: live(shopping).filter((i) => !i.checked_at).length,
-    choresOpen: due,
-    choresOverdue: due,
-    newNoteFromPartner: visibleNotes(notes, nowMs).some((n) => n.created_by !== data.user?.id && Date.parse(n.created_at) > dayAgo),
+    choresDue: due,
+    newNoteFromPartner: visibleNotes(notes, nowMs).some(
+      (n) => n.created_by !== data.user?.id && Date.parse(n.created_at) > dayAgo,
+    ),
     // the boat lantern: a trip starts within 30 days (or is under way)
     tripSoon: live(trips).some((t) => tripIsSoon(t, today)),
     // the bedroom lamp: a date planned for this Mon–Sun week
     // the brass bell on the closet door: a lease or insurance renewal within 30 days
-    renewalSoon: live(vault).some((v) => !!v.renewal_date && v.renewal_date >= today && daysBetween(today, v.renewal_date) <= 30),
-    dateThisWeek: live(dates).some((d) => d.status === "planned" && !!d.planned_for && inWeek(torontoDayKey(d.planned_for), weekStart)),
+    renewalSoon: live(vault).some(
+      (v) =>
+        !!v.renewal_date && v.renewal_date >= today && daysBetween(today, v.renewal_date) <= 30,
+    ),
+    dateThisWeek: live(dates).some(
+      (d) =>
+        d.status === "planned" &&
+        !!d.planned_for &&
+        inWeek(torontoDayKey(d.planned_for), weekStart),
+    ),
   };
 }

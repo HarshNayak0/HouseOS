@@ -19,7 +19,6 @@ export type ListTable =
   | "item_frequency"
   | "tasks"
   | "subtasks"
-  | "chores"
   | "chore_completions"
   | "notes"
   | "activity_log"
@@ -40,7 +39,6 @@ export type ListTable =
   | "trip_bookings"
   | "trip_expenses"
   | "packing_items"
-  | "packing_templates"
   | "vault_items"
   | "store_visits"
   | "packing_profiles"
@@ -80,7 +78,8 @@ const ORDER: Partial<Record<ListTable, { column: string; ascending: boolean; lim
 
 /** Tables whose secret columns the app may not read. */
 const SELECT: Partial<Record<ListTable, string>> = {
-  calendar_accounts: "id, household_id, member_id, google_email, status, last_error, created_at, updated_at, deleted_at",
+  calendar_accounts:
+    "id, household_id, member_id, google_email, status, last_error, created_at, updated_at, deleted_at",
   calendar_sources:
     "id, household_id, account_id, member_id, google_calendar_id, summary, color, access_role, is_primary, is_us_calendar, visible, last_synced_at, created_at, updated_at, deleted_at",
 };
@@ -97,7 +96,10 @@ export function useRows<T extends object>(table: ListTable) {
     queryFn: async () => {
       const sb = supabaseBrowser()!;
       const o = ORDER[table] ?? { column: "created_at", ascending: true };
-      let q = sb.from(table).select(SELECT[table] ?? "*").order(o.column, { ascending: o.ascending });
+      let q = sb
+        .from(table)
+        .select(SELECT[table] ?? "*")
+        .order(o.column, { ascending: o.ascending });
       if (o.limit) q = q.limit(o.limit);
       const { data, error } = await q;
       if (error) throw error;
@@ -110,7 +112,12 @@ export function useRows<T extends object>(table: ListTable) {
  * Insert a row; if it already exists (unique key), update just the `editable` fields instead. An upsert
  * would also try to rewrite the key columns, which the app isn't allowed to change.
  */
-export async function insertOrUpdate(table: string, row: Record<string, unknown>, match: Record<string, unknown>, editable: string[]) {
+export async function insertOrUpdate(
+  table: string,
+  row: Record<string, unknown>,
+  match: Record<string, unknown>,
+  editable: string[],
+) {
   const sb = supabaseBrowser()!;
   const { error } = await sb.from(table).insert(row);
   if (error?.code === "23505") {
@@ -122,18 +129,30 @@ export async function insertOrUpdate(table: string, row: Record<string, unknown>
 }
 
 /** Non-deleted rows only. */
-export const live = <T extends { deleted_at: string | null }>(rows: T[] | undefined) => (rows ?? []).filter((r) => !r.deleted_at);
+export const live = <T extends { deleted_at: string | null }>(rows: T[] | undefined) =>
+  (rows ?? []).filter((r) => !r.deleted_at);
 /** Deleted in the last 7 days (the trash). */
 export const trashed = <T extends { deleted_at: string | null }>(rows: T[] | undefined) =>
-  (rows ?? []).filter((r) => r.deleted_at && Date.now() - Date.parse(r.deleted_at) < 7 * 86_400_000);
+  (rows ?? []).filter(
+    (r) => r.deleted_at && Date.now() - Date.parse(r.deleted_at) < 7 * 86_400_000,
+  );
 
-type Change<T> = { op: "insert"; row: Partial<T> & { id: string } } | { op: "update"; id: string; patch: Partial<T> };
+type Change<T> =
+  | { op: "insert"; row: Partial<T> & { id: string } }
+  | { op: "update"; id: string; patch: Partial<T> };
 
-function applyOptimistic<T extends { id: string }>(qc: QueryClient, table: ListTable, c: Change<T>) {
+function applyOptimistic<T extends { id: string }>(
+  qc: QueryClient,
+  table: ListTable,
+  c: Change<T>,
+) {
   qc.setQueryData<T[]>(rowsKey(table), (old = []) => {
     if (c.op === "insert") {
       const now = new Date().toISOString();
-      return [...old, { created_at: now, updated_at: now, deleted_at: null, ...c.row } as unknown as T];
+      return [
+        ...old,
+        { created_at: now, updated_at: now, deleted_at: null, ...c.row } as unknown as T,
+      ];
     }
     return old.map((r) => (r.id === c.id ? { ...r, ...c.patch } : r));
   });
@@ -148,7 +167,10 @@ export function useRowMutation<T extends { id: string }>(table: ListTable) {
       const { error } =
         c.op === "insert"
           ? await sb.from(table).insert(c.row as Record<string, unknown>)
-          : await sb.from(table).update(c.patch as Record<string, unknown>).eq("id", c.id);
+          : await sb
+              .from(table)
+              .update(c.patch as Record<string, unknown>)
+              .eq("id", c.id);
       if (error) throw error;
     },
     onMutate: async (c) => {
@@ -159,7 +181,9 @@ export function useRowMutation<T extends { id: string }>(table: ListTable) {
     },
     onError: (err, _c, ctx) => {
       if (ctx?.prev) qc.setQueryData(rowsKey(table), ctx.prev);
-      toast(`Couldn't save: ${(err as { message?: string }).message ?? "unknown error"}`, { tone: "error" });
+      toast(`Couldn't save: ${(err as { message?: string }).message ?? "unknown error"}`, {
+        tone: "error",
+      });
     },
     onSettled: () => qc.invalidateQueries({ queryKey: rowsKey(table) }),
   });
@@ -173,10 +197,21 @@ export function useRowMutation<T extends { id: string }>(table: ListTable) {
     /** Soft delete with an Undo toast. */
     remove: (id: string, label = "Deleted") => {
       buzz("delete");
-      m.mutate({ op: "update", id, patch: { deleted_at: new Date().toISOString() } as unknown as Partial<T> });
-      toast(label, { action: { label: "Undo", run: () => m.mutate({ op: "update", id, patch: { deleted_at: null } as unknown as Partial<T> }) } });
+      m.mutate({
+        op: "update",
+        id,
+        patch: { deleted_at: new Date().toISOString() } as unknown as Partial<T>,
+      });
+      toast(label, {
+        action: {
+          label: "Undo",
+          run: () =>
+            m.mutate({ op: "update", id, patch: { deleted_at: null } as unknown as Partial<T> }),
+        },
+      });
     },
-    restore: (id: string) => m.mutate({ op: "update", id, patch: { deleted_at: null } as unknown as Partial<T> }),
+    restore: (id: string) =>
+      m.mutate({ op: "update", id, patch: { deleted_at: null } as unknown as Partial<T> }),
   };
 }
 
@@ -184,8 +219,6 @@ const LIVE_TABLES: ListTable[] = [
   "shopping_items",
   "tasks",
   "subtasks",
-  "chores",
-  "chore_completions",
   "notes",
   "activity_log",
   "calendar_accounts",
@@ -205,7 +238,6 @@ const LIVE_TABLES: ListTable[] = [
   "trip_bookings",
   "trip_expenses",
   "packing_items",
-  "packing_templates",
   "vault_items",
   "store_visits",
   "packing_profiles",
@@ -245,18 +277,22 @@ export function useListsRealtime() {
     };
     let ch = sb.channel(topic);
     for (const table of LIVE_TABLES) {
-      ch = ch.on("postgres_changes", { event: "*", schema: "public", table, filter: `household_id=eq.${householdId}` }, (payload) => {
-        const row = (payload.new ?? {}) as Partial<BaseRow>;
-        const by = row.updated_by ?? row.created_by;
-        if (row.id && by && by !== myUserId) markPartnerEdit(row.id);
-        refresh(table);
-        if (table === "chore_completions") refresh("chores");
-        if (table === "shopping_items") refresh("item_frequency");
-      });
+      ch = ch.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table, filter: `household_id=eq.${householdId}` },
+        (payload) => {
+          const row = (payload.new ?? {}) as Partial<BaseRow>;
+          const by = row.updated_by ?? row.created_by;
+          if (row.id && by && by !== myUserId) markPartnerEdit(row.id);
+          refresh(table);
+          if (table === "shopping_items") refresh("item_frequency");
+        },
+      );
     }
     ch.subscribe((status) => {
       // after a reconnect, catch up on anything missed
-      if (status === "SUBSCRIBED") LIVE_TABLES.forEach((t) => qc.invalidateQueries({ queryKey: rowsKey(t) }));
+      if (status === "SUBSCRIBED")
+        LIVE_TABLES.forEach((t) => qc.invalidateQueries({ queryKey: rowsKey(t) }));
     });
     return () => {
       if (timer) clearTimeout(timer);

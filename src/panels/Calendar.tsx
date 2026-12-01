@@ -7,7 +7,15 @@ import { callCalendar, useCalendarItems, type CalItem, type CalendarSource } fro
 import { rowsKey } from "@/lib/lists/rows";
 import { toast } from "@/lib/lists/toast";
 import { useNow } from "@/lib/lists/useNow";
-import { addDays, addMonths, formatDay, formatToronto, torontoDayKey, torontoToUtc, weekdayMon } from "@/lib/time";
+import {
+  addDays,
+  addMonths,
+  formatDay,
+  formatToronto,
+  torontoDayKey,
+  torontoToUtc,
+  weekdayMon,
+} from "@/lib/time";
 import { Sec, WhoChip, addBtn, inputCls, linkBtn, smallSelect, usePeople } from "./ui";
 
 type View = "day" | "week" | "month";
@@ -34,15 +42,24 @@ export function CalendarView() {
     const m = new Map<string, CalItem[]>();
     for (const i of items) {
       // multi-day all-day events appear on each day they cover
-      const last = i.allDay && (i.kind === "event" || i.kind === "trip") ? addDays(torontoDayKey(new Date(i.end.getTime() - 1)), 0) : i.day;
-      for (let d = i.day, n = 0; d <= last && n < 60; d = addDays(d, 1), n++) m.set(d, [...(m.get(d) ?? []), i]);
+      const last =
+        i.allDay && (i.kind === "event" || i.kind === "trip")
+          ? addDays(torontoDayKey(new Date(i.end.getTime() - 1)), 0)
+          : i.day;
+      for (let d = i.day, n = 0; d <= last && n < 60; d = addDays(d, 1), n++)
+        m.set(d, [...(m.get(d) ?? []), i]);
     }
     return m;
   }, [items]);
 
   const connected = sources.length > 0;
   const step = (dir: number) => {
-    const n = view === "day" ? addDays(cursor, dir) : view === "week" ? addDays(cursor, 7 * dir) : addMonths(cursor, dir);
+    const n =
+      view === "day"
+        ? addDays(cursor, dir)
+        : view === "week"
+          ? addDays(cursor, 7 * dir)
+          : addMonths(cursor, dir);
     setCursor(n);
     setSelected(n);
   };
@@ -58,7 +75,12 @@ export function CalendarView() {
     <Sec
       title="Calendar"
       right={
-        <button type="button" className={`${linkBtn} normal-case tracking-normal`} onClick={() => setAdding((v) => !v)} disabled={!connected}>
+        <button
+          type="button"
+          className={`${linkBtn} normal-case tracking-normal`}
+          onClick={() => setAdding((v) => !v)}
+          disabled={!connected}
+        >
           {adding ? "Close" : "+ Event"}
         </button>
       }
@@ -66,26 +88,48 @@ export function CalendarView() {
       {!connected && !loading && (
         <div className="mb-2 rounded-lg border border-dashed border-line-strong bg-card-warm p-3 text-sm">
           <p className="m-0 font-bold">Connect Google Calendar</p>
-          <p className="mt-1 mb-2 text-ink-2">See both your calendars here, colour-coded, and add events from the house.</p>
+          <p className="mt-1 mb-2 text-ink-2">
+            See both your calendars here, colour-coded, and add events from the house.
+          </p>
           <Link href="/settings#calendars" className={`${addBtn} inline-flex items-center`}>
             Connect in Settings
           </Link>
         </div>
       )}
-      {adding && <AddEvent sources={sources} defaultDay={selected} onDone={() => setAdding(false)} />}
+      {adding && (
+        <AddEvent sources={sources} defaultDay={selected} onDone={() => setAdding(false)} />
+      )}
 
       <div className="mb-2 flex items-center gap-1">
-        <button type="button" aria-label="Previous" className="h-11 w-9 rounded-lg text-lg" onClick={() => step(-1)}>
+        <button
+          type="button"
+          aria-label="Previous"
+          className="h-11 w-9 rounded-lg text-lg"
+          onClick={() => step(-1)}
+        >
           ‹
         </button>
-        <button type="button" className="min-h-9 rounded-full border border-line-strong bg-card px-2.5 text-xs font-bold" onClick={() => (setCursor(today), setSelected(today))}>
+        <button
+          type="button"
+          className="min-h-9 rounded-full border border-line-strong bg-card px-2.5 text-xs font-bold"
+          onClick={() => (setCursor(today), setSelected(today))}
+        >
           Today
         </button>
-        <button type="button" aria-label="Next" className="h-11 w-9 rounded-lg text-lg" onClick={() => step(1)}>
+        <button
+          type="button"
+          aria-label="Next"
+          className="h-11 w-9 rounded-lg text-lg"
+          onClick={() => step(1)}
+        >
           ›
         </button>
         <span className="grow text-sm font-bold">{title}</span>
-        <div className="flex rounded-full border border-line-strong bg-card p-0.5" role="group" aria-label="Calendar view">
+        <div
+          className="flex rounded-full border border-line-strong bg-card p-0.5"
+          role="group"
+          aria-label="Calendar view"
+        >
           {(["day", "week", "month"] as View[]).map((v) => (
             <button
               key={v}
@@ -102,12 +146,20 @@ export function CalendarView() {
 
       {view === "month" && (
         <>
-          <MonthGrid cursor={cursor} today={today} selected={selected} byDay={byDay} onPick={setSelected} />
+          <MonthGrid
+            cursor={cursor}
+            today={today}
+            selected={selected}
+            byDay={byDay}
+            onPick={setSelected}
+          />
           <DayList day={selected} items={byDay.get(selected) ?? []} today={today} />
         </>
       )}
       {view === "week" &&
-        Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => <DayList key={d} day={d} items={byDay.get(d) ?? []} today={today} compact />)}
+        Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => (
+          <DayList key={d} day={d} items={byDay.get(d) ?? []} today={today} compact />
+        ))}
       {view === "day" && <DayList day={cursor} items={byDay.get(cursor) ?? []} today={today} />}
     </Sec>
   );
@@ -152,7 +204,11 @@ function MonthGrid({
             <b className={d === today ? "text-red-oxide" : ""}>{Number(d.slice(8))}</b>
             <span className="mt-0.5 flex min-h-[6px] flex-wrap justify-center gap-[2px] px-0.5">
               {list.slice(0, 4).map((i) => (
-                <i key={i.key} className="block h-[6px] w-[6px] rounded-full" style={{ background: i.color }} />
+                <i
+                  key={i.key}
+                  className="block h-[6px] w-[6px] rounded-full"
+                  style={{ background: i.color }}
+                />
               ))}
             </span>
           </button>
@@ -162,18 +218,26 @@ function MonthGrid({
   );
 }
 
-function DayList({ day, items, today, compact }: { day: string; items: CalItem[]; today: string; compact?: boolean }) {
+function DayList({
+  day,
+  items,
+  today,
+  compact,
+}: {
+  day: string;
+  items: CalItem[];
+  today: string;
+  compact?: boolean;
+}) {
   return (
     <div className={compact ? "border-b border-dashed border-line py-1.5 last:border-b-0" : "mt-3"}>
       <div className={`text-xs font-bold ${day === today ? "text-red-oxide" : "text-ink-2"}`}>
         {day === today ? "Today · " : ""}
         {label(day, { weekday: "long", month: "short", day: "numeric" })}
       </div>
-      {items.length === 0 ? (
-        !compact && <p className="m-0 py-2 text-sm text-ink-2">Nothing planned.</p>
-      ) : (
-        items.map((i) => <ItemRow key={i.key} i={i} />)
-      )}
+      {items.length === 0
+        ? !compact && <p className="m-0 py-2 text-sm text-ink-2">Nothing planned.</p>
+        : items.map((i) => <ItemRow key={i.key} i={i} />)}
     </div>
   );
 }
@@ -183,12 +247,21 @@ function ItemRow({ i }: { i: CalItem }) {
   const qc = useQueryClient();
   const { byId } = usePeople();
   const calName = (src: CalendarSource) =>
-    src.is_us_calendar ? "Us" : src.is_primary ? `${byId(src.member_id)?.display_name ?? "Their"}'s calendar` : src.summary;
-  const canEdit = i.kind === "event" && i.source && ["owner", "writer"].includes(i.source.access_role);
+    src.is_us_calendar
+      ? "Us"
+      : src.is_primary
+        ? `${byId(src.member_id)?.display_name ?? "Their"}'s calendar`
+        : src.summary;
+  const canEdit =
+    i.kind === "event" && i.source && ["owner", "writer"].includes(i.source.access_role);
   const del = async () => {
     if (!i.event || !i.source) return;
     try {
-      await callCalendar("event", { op: "delete", source_id: i.source.id, event_id: i.event.google_event_id });
+      await callCalendar("event", {
+        op: "delete",
+        source_id: i.source.id,
+        event_id: i.event.google_event_id,
+      });
       toast("Event deleted");
       qc.invalidateQueries({ queryKey: rowsKey("calendar_event_cache") });
     } catch (e) {
@@ -197,14 +270,25 @@ function ItemRow({ i }: { i: CalItem }) {
   };
   return (
     <div>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex min-h-11 w-full items-center gap-2 py-1 text-left text-sm">
-        <span className="h-8 w-1 flex-none rounded-full" style={{ background: i.color }} aria-hidden="true" />
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center gap-2 py-1 text-left text-sm"
+      >
+        <span
+          className="h-8 w-1 flex-none rounded-full"
+          style={{ background: i.color }}
+          aria-hidden="true"
+        />
         <span className="w-[74px] flex-none text-xs text-ink-2">{timeRange(i)}</span>
         <span className="min-w-0 grow">
           {i.kind === "milestone" && "🎉 "}
           {i.title}
           {(i.sub || i.source) && (
-            <span className="block truncate text-[11px] text-ink-2">{i.sub || (i.source ? calName(i.source) : "")}</span>
+            <span className="block truncate text-[11px] text-ink-2">
+              {i.sub || (i.source ? calName(i.source) : "")}
+            </span>
           )}
         </span>
         {i.kind !== "milestone" && <WhoChip memberId={i.who} small />}
@@ -212,10 +296,17 @@ function ItemRow({ i }: { i: CalItem }) {
       {open && i.event && (
         <div className="mb-2 ml-3 rounded-lg bg-card-warm p-2 text-sm">
           {i.event.location && <p className="m-0">📍 {i.event.location}</p>}
-          {i.event.description && <p className="m-0 mt-1 line-clamp-3 text-ink-2">{i.event.description}</p>}
+          {i.event.description && (
+            <p className="m-0 mt-1 line-clamp-3 text-ink-2">{i.event.description}</p>
+          )}
           <div className="mt-1 flex flex-wrap gap-3">
             {i.event.html_link && (
-              <a href={i.event.html_link} target="_blank" rel="noopener noreferrer" className={linkBtn}>
+              <a
+                href={i.event.html_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkBtn}
+              >
                 Open in Google Calendar
               </a>
             )}
@@ -231,19 +322,35 @@ function ItemRow({ i }: { i: CalItem }) {
   );
 }
 
-function sourceName(s: CalendarSource, me: { id: string; display_name: string } | null, partner: { id: string; display_name: string } | null) {
+function sourceName(
+  s: CalendarSource,
+  me: { id: string; display_name: string } | null,
+  partner: { id: string; display_name: string } | null,
+) {
   if (s.is_us_calendar) return "Us (shared)";
   const owner = s.member_id === me?.id ? "My" : `${partner?.display_name ?? "Partner"}'s`;
   return s.is_primary ? `${owner} calendar` : `${owner}: ${s.summary}`;
 }
 
-function AddEvent({ sources, defaultDay, onDone }: { sources: CalendarSource[]; defaultDay: string; onDone: () => void }) {
+function AddEvent({
+  sources,
+  defaultDay,
+  onDone,
+}: {
+  sources: CalendarSource[];
+  defaultDay: string;
+  onDone: () => void;
+}) {
   const { me, partner } = usePeople();
   const qc = useQueryClient();
   const writable = sources
     .filter((s) => s.visible && ["owner", "writer"].includes(s.access_role))
     .filter((s, idx, arr) => !s.is_us_calendar || arr.findIndex((x) => x.is_us_calendar) === idx)
-    .sort((a, b) => Number(b.is_us_calendar) - Number(a.is_us_calendar) || Number(b.member_id === me?.id) - Number(a.member_id === me?.id));
+    .sort(
+      (a, b) =>
+        Number(b.is_us_calendar) - Number(a.is_us_calendar) ||
+        Number(b.member_id === me?.id) - Number(a.member_id === me?.id),
+    );
   const [title, setTitle] = useState("");
   const [allDay, setAllDay] = useState(false);
   const [date, setDate] = useState(defaultDay);
@@ -258,14 +365,27 @@ function AddEvent({ sources, defaultDay, onDone }: { sources: CalendarSource[]; 
     if (!title.trim() || !target) return;
     const [y, m, d] = date.split("-").map(Number);
     let event;
-    if (allDay) event = { summary: title, location, all_day: true, start: date, end: addDays(endDate < date ? date : endDate, 1) };
+    if (allDay)
+      event = {
+        summary: title,
+        location,
+        all_day: true,
+        start: date,
+        end: addDays(endDate < date ? date : endDate, 1),
+      };
     else {
       const [sh, sm] = start.split(":").map(Number);
       const [eh, em] = end.split(":").map(Number);
       const s = torontoToUtc(y, m, d, sh, sm);
       let t = torontoToUtc(y, m, d, eh, em);
       if (t <= s) t = new Date(s.getTime() + 3_600_000);
-      event = { summary: title, location, all_day: false, start: s.toISOString(), end: t.toISOString() };
+      event = {
+        summary: title,
+        location,
+        all_day: false,
+        start: s.toISOString(),
+        end: t.toISOString(),
+      };
     }
     setBusy(true);
     try {
@@ -278,33 +398,87 @@ function AddEvent({ sources, defaultDay, onDone }: { sources: CalendarSource[]; 
     }
     setBusy(false);
   };
-  if (!writable.length) return <p className="text-sm text-ink-2">None of the shown calendars can be written to.</p>;
+  if (!writable.length)
+    return <p className="text-sm text-ink-2">None of the shown calendars can be written to.</p>;
   return (
     <form onSubmit={submit} className="mb-3 space-y-1.5 rounded-lg bg-card-warm p-2">
-      <input className={`${inputCls} w-full`} placeholder="Event title" aria-label="Event title" value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} autoFocus />
+      <input
+        className={`${inputCls} w-full`}
+        placeholder="Event title"
+        aria-label="Event title"
+        value={title}
+        maxLength={300}
+        onChange={(e) => setTitle(e.target.value)}
+        autoFocus
+      />
       <div className="flex flex-wrap gap-1.5">
-        <input type="date" aria-label="Date" className={smallSelect} value={date} onChange={(e) => (setDate(e.target.value), endDate < e.target.value && setEndDate(e.target.value))} />
+        <input
+          type="date"
+          aria-label="Date"
+          className={smallSelect}
+          value={date}
+          onChange={(e) => (
+            setDate(e.target.value),
+            endDate < e.target.value && setEndDate(e.target.value)
+          )}
+        />
         {allDay ? (
-          <input type="date" aria-label="Last day" className={smallSelect} value={endDate} min={date} onChange={(e) => setEndDate(e.target.value)} />
+          <input
+            type="date"
+            aria-label="Last day"
+            className={smallSelect}
+            value={endDate}
+            min={date}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
         ) : (
           <>
-            <input type="time" aria-label="Starts" className={smallSelect} value={start} onChange={(e) => setStart(e.target.value)} />
-            <input type="time" aria-label="Ends" className={smallSelect} value={end} onChange={(e) => setEnd(e.target.value)} />
+            <input
+              type="time"
+              aria-label="Starts"
+              className={smallSelect}
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+            <input
+              type="time"
+              aria-label="Ends"
+              className={smallSelect}
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
           </>
         )}
       </div>
       <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} className="h-[18px] w-[18px] accent-red-oxide" />
+        <input
+          type="checkbox"
+          checked={allDay}
+          onChange={(e) => setAllDay(e.target.checked)}
+          className="h-[18px] w-[18px] accent-red-oxide"
+        />
         All day
       </label>
-      <select aria-label="Calendar" className={`${smallSelect} w-full`} value={target} onChange={(e) => setTarget(e.target.value)}>
+      <select
+        aria-label="Calendar"
+        className={`${smallSelect} w-full`}
+        value={target}
+        onChange={(e) => setTarget(e.target.value)}
+      >
         {writable.map((s) => (
           <option key={s.id} value={s.id}>
             {sourceName(s, me, partner)}
           </option>
         ))}
       </select>
-      <input className={`${inputCls} w-full`} placeholder="Location (optional)" aria-label="Location" value={location} maxLength={300} onChange={(e) => setLocation(e.target.value)} />
+      <input
+        className={`${inputCls} w-full`}
+        placeholder="Location (optional)"
+        aria-label="Location"
+        value={location}
+        maxLength={300}
+        onChange={(e) => setLocation(e.target.value)}
+      />
       <button type="submit" className={`${addBtn} w-full`} disabled={busy || !title.trim()}>
         {busy ? "Adding…" : "Add event"}
       </button>

@@ -7,12 +7,28 @@ import { createPortal } from "react-dom";
  * Full-screen photo viewer: pinch or double-tap to zoom, drag to look around when zoomed,
  * swipe (or the arrows / arrow keys) for the other photos, Esc or ✕ to close.
  */
-export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: number; onClose: () => void }) {
+export function PhotoViewer({
+  urls,
+  start,
+  onClose,
+}: {
+  urls: string[];
+  start: number;
+  onClose: () => void;
+}) {
   const [i, setI] = useState(Math.min(start, urls.length - 1));
   const [z, setZ] = useState({ s: 1, x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const pts = useRef(new Map<number, { x: number; y: number }>());
-  const gesture = useRef<{ d0: number; s0: number; x0: number; y0: number; px: number; py: number; swipe: number } | null>(null);
+  const gesture = useRef<{
+    d0: number;
+    s0: number;
+    x0: number;
+    y0: number;
+    px: number;
+    py: number;
+    swipe: number;
+  } | null>(null);
   const lastTap = useRef(0);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const n = urls.length;
@@ -42,7 +58,10 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
 
   const centre = () => {
     const p = [...pts.current.values()];
-    return { x: p.reduce((a, q) => a + q.x, 0) / p.length, y: p.reduce((a, q) => a + q.y, 0) / p.length };
+    return {
+      x: p.reduce((a, q) => a + q.x, 0) / p.length,
+      y: p.reduce((a, q) => a + q.y, 0) / p.length,
+    };
   };
   const dist = () => {
     const [a, b] = [...pts.current.values()];
@@ -93,7 +112,12 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
 
   // rendered at the top of the page: the room panel's transform would otherwise trap a fixed overlay
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Photo ${i + 1} of ${n}`} className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(20,13,9,0.94)]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photo ${i + 1} of ${n}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(20,13,9,0.94)]"
+    >
       <div
         className="absolute inset-0 flex touch-none items-center justify-center overflow-hidden select-none"
         onPointerDown={onDown}
@@ -107,7 +131,10 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
           alt={`Photo ${i + 1} on the living-room wall`}
           draggable={false}
           className="max-h-[88dvh] max-w-[94vw] rounded-md object-contain shadow-[0_10px_40px_rgba(0,0,0,0.5)]"
-          style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})`, transition: dragging ? "none" : "transform 180ms ease-out" }}
+          style={{
+            transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})`,
+            transition: dragging ? "none" : "transform 180ms ease-out",
+          }}
         />
       </div>
       <button
@@ -121,13 +148,26 @@ export function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: n
       </button>
       {n > 1 && (
         <>
-          <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(251,248,242,0.85)] text-xl text-[#3b2418]">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous photo"
+            className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(251,248,242,0.85)] text-xl text-[#3b2418]"
+          >
             ‹
           </button>
-          <button type="button" onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(251,248,242,0.85)] text-xl text-[#3b2418]">
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next photo"
+            className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(251,248,242,0.85)] text-xl text-[#3b2418]"
+          >
             ›
           </button>
-          <p className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] m-0 text-sm text-[#fbf8f2]" aria-hidden="true">
+          <p
+            className="absolute bottom-[max(14px,env(safe-area-inset-bottom))] m-0 text-sm text-[#fbf8f2]"
+            aria-hidden="true"
+          >
             {i + 1} / {n}
           </p>
         </>

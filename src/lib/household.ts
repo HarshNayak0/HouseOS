@@ -50,7 +50,15 @@ export const householdKey = ["household"] as const;
 
 async function loadHousehold(): Promise<HouseholdState> {
   const sb = supabaseBrowser();
-  const empty: HouseholdState = { user: null, me: null, partner: null, members: [], settings: null, householdName: null, togetherSince: null };
+  const empty: HouseholdState = {
+    user: null,
+    me: null,
+    partner: null,
+    members: [],
+    settings: null,
+    householdName: null,
+    togetherSince: null,
+  };
   if (!sb) return empty;
   const {
     data: { user },
@@ -58,9 +66,16 @@ async function loadHousehold(): Promise<HouseholdState> {
   if (!user) return empty;
   // (falls back to the older columns if the newest migration hasn't been run yet)
   const cols = "id, household_id, user_id, display_name, role, color";
-  let { data: members, error } = await sb.from("members").select(`${cols}, last_seen_on`).is("deleted_at", null);
+  let { data: members, error } = await sb
+    .from("members")
+    .select(`${cols}, last_seen_on`)
+    .is("deleted_at", null);
   // (last_seen_on:color is only a stand-in of the right shape: never a date, so no chappals)
-  if (error?.code === "42703") ({ data: members, error } = await sb.from("members").select(`${cols}, last_seen_on:color`).is("deleted_at", null));
+  if (error?.code === "42703")
+    ({ data: members, error } = await sb
+      .from("members")
+      .select(`${cols}, last_seen_on:color`)
+      .is("deleted_at", null));
   if (error) throw error;
   const me = (members as Member[]).find((m) => m.user_id === user.id) ?? null;
   if (!me) return { ...empty, user };
@@ -70,7 +85,15 @@ async function loadHousehold(): Promise<HouseholdState> {
       .select("household_id, room_labels, both_color, nameplate, wall_photos, decor_off")
       .eq("household_id", me.household_id)
       .maybeSingle()
-      .then((r) => (r.error?.code === "42703" ? sb.from("household_settings").select("household_id, room_labels, both_color").eq("household_id", me.household_id).maybeSingle() : r)),
+      .then((r) =>
+        r.error?.code === "42703"
+          ? sb
+              .from("household_settings")
+              .select("household_id, room_labels, both_color")
+              .eq("household_id", me.household_id)
+              .maybeSingle()
+          : r,
+      ),
     sb.from("households").select("name, together_since").eq("id", me.household_id).maybeSingle(),
   ]);
   return {
@@ -85,7 +108,12 @@ async function loadHousehold(): Promise<HouseholdState> {
 }
 
 export function useHousehold() {
-  return useQuery({ queryKey: householdKey, queryFn: loadHousehold, enabled: authEnabled, staleTime: 60_000 });
+  return useQuery({
+    queryKey: householdKey,
+    queryFn: loadHousehold,
+    enabled: authEnabled,
+    staleTime: 60_000,
+  });
 }
 
 /**
@@ -108,8 +136,26 @@ export function useHouseholdRealtime() {
     const refresh = () => qc.invalidateQueries({ queryKey: householdKey });
     const ch = sb
       .channel(topic)
-      .on("postgres_changes", { event: "*", schema: "public", table: "members", filter: `household_id=eq.${householdId}` }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "household_settings", filter: `household_id=eq.${householdId}` }, refresh)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "members",
+          filter: `household_id=eq.${householdId}`,
+        },
+        refresh,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "household_settings",
+          filter: `household_id=eq.${householdId}`,
+        },
+        refresh,
+      )
       .subscribe();
     return () => {
       sb.removeChannel(ch);

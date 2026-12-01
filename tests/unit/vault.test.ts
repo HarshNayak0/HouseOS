@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { pinProblem, validateVaultItem } from "../../supabase/functions/_shared/vault";
-import { b64, decryptItem, encryptItem, hashPin, lockoutMs, newSalt, signedInRecently, verifyPin } from "../../supabase/functions/vault/logic";
+import {
+  b64,
+  decryptItem,
+  encryptItem,
+  hashPin,
+  lockoutMs,
+  newSalt,
+  signedInRecently,
+  verifyPin,
+} from "../../supabase/functions/vault/logic";
 
 const MASTER = b64(crypto.getRandomValues(new Uint8Array(32)));
 const ID = "0f8c2b3e-1111-4222-8333-944455556666";
@@ -22,7 +31,9 @@ describe("vault envelope encryption", () => {
   it("fails with the wrong master key, a different item id, or tampered data", async () => {
     const sealed = await encryptItem(ID, { x: "1" }, MASTER);
     await expect(decryptItem(ID, sealed, b64(new Uint8Array(32).fill(7)))).rejects.toThrow();
-    await expect(decryptItem("0f8c2b3e-1111-4222-8333-000000000000", sealed, MASTER)).rejects.toThrow();
+    await expect(
+      decryptItem("0f8c2b3e-1111-4222-8333-000000000000", sealed, MASTER),
+    ).rejects.toThrow();
     const bytes = Uint8Array.from(atob(sealed.ciphertext), (c) => c.charCodeAt(0));
     bytes[bytes.length - 1] ^= 1;
     await expect(decryptItem(ID, { ...sealed, ciphertext: b64(bytes) }, MASTER)).rejects.toThrow();
@@ -50,29 +61,65 @@ describe("PINs", () => {
     expect(pinProblem("482913")).toBeNull();
   });
   it("pauses after 5, 10 and 15 wrong tries", () => {
-    expect([1, 4, 5, 6, 10, 11, 15, 16].map(lockoutMs)).toEqual([0, 0, 900_000, 0, 3_600_000, 0, 86_400_000, 86_400_000]);
+    expect([1, 4, 5, 6, 10, 11, 15, 16].map(lockoutMs)).toEqual([
+      0, 0, 900_000, 0, 3_600_000, 0, 86_400_000, 86_400_000,
+    ]);
   });
   it("needs a recent sign-in to set up or reset", () => {
     const now = 1_800_000_000;
     expect(signedInRecently({ amr: [{ method: "oauth", timestamp: now - 60 }] }, now)).toBe(true);
-    expect(signedInRecently({ amr: [{ method: "oauth", timestamp: now - 3600 }] }, now)).toBe(false);
+    expect(signedInRecently({ amr: [{ method: "oauth", timestamp: now - 3600 }] }, now)).toBe(
+      false,
+    );
     expect(signedInRecently({}, now)).toBe(false);
   });
 });
 
 describe("vault item validation", () => {
   it("keeps known fields, drops unknown ones and trims", () => {
-    const v = validateVaultItem({ section: "wifi", label: " Home Wi-Fi ", fields: { network: " Veedu ", password: "p", evil: "x" } });
-    expect(v).toEqual({ id: undefined, section: "wifi", label: "Home Wi-Fi", renewal_date: null, fields: { network: "Veedu", password: "p" } });
+    const v = validateVaultItem({
+      section: "wifi",
+      label: " Home Wi-Fi ",
+      fields: { network: " Veedu ", password: "p", evil: "x" },
+    });
+    expect(v).toEqual({
+      id: undefined,
+      section: "wifi",
+      label: "Home Wi-Fi",
+      renewal_date: null,
+      fields: { network: "Veedu", password: "p" },
+    });
   });
   it("only lease and insurance keep a renewal date", () => {
-    expect((validateVaultItem({ section: "insurance", label: "Tenant", renewal_date: "2027-03-01", fields: {} }) as { renewal_date: string }).renewal_date).toBe("2027-03-01");
-    expect((validateVaultItem({ section: "wifi", label: "W", renewal_date: "2027-03-01", fields: {} }) as { renewal_date: null }).renewal_date).toBeNull();
+    expect(
+      (
+        validateVaultItem({
+          section: "insurance",
+          label: "Tenant",
+          renewal_date: "2027-03-01",
+          fields: {},
+        }) as { renewal_date: string }
+      ).renewal_date,
+    ).toBe("2027-03-01");
+    expect(
+      (
+        validateVaultItem({
+          section: "wifi",
+          label: "W",
+          renewal_date: "2027-03-01",
+          fields: {},
+        }) as { renewal_date: null }
+      ).renewal_date,
+    ).toBeNull();
   });
   it("rejects bad input", () => {
     expect(validateVaultItem({ section: "bank", label: "x" })).toBe("Unknown section");
     expect(validateVaultItem({ section: "wifi", label: "" })).toMatch(/Give it/);
-    expect(validateVaultItem({ section: "account", label: "x", fields: { url: "javascript:alert(1)" } })).toMatch(/https/);
-    expect(validateVaultItem({ section: "wifi", label: "x", fields: { password: "a".repeat(501) } })).toMatch(/too long/);
+    expect(
+      validateVaultItem({ section: "account", label: "x", fields: { url: "javascript:alert(1)" } }),
+    ).toMatch(/https/);
+    expect(
+      validateVaultItem({ section: "wifi", label: "x", fields: { password: "a".repeat(501) } }),
+    ).toMatch(/too long/);
   });
 });

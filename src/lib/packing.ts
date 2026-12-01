@@ -10,7 +10,10 @@ export type Vibe = "city" | "beach" | "cottage" | "event";
 export type Transport = "drive" | "fly" | "train";
 export type Extra = "swimming" | "hiking" | "dressy" | "photo" | "laundry";
 
-export const VIBES: Record<Vibe, { icon: string; label: string; hint: string; dressyShare: number }> = {
+export const VIBES: Record<
+  Vibe,
+  { icon: string; label: string; hint: string; dressyShare: number }
+> = {
   city: { icon: "🏙️", label: "City", hint: "sightseeing, dinners, photos", dressyShare: 0.55 },
   beach: { icon: "🏖️", label: "Beach", hint: "sun, swimming, slow days", dressyShare: 0.4 },
   cottage: { icon: "🌲", label: "Cottage", hint: "cozy, outdoors, relaxed", dressyShare: 0.2 },
@@ -112,7 +115,12 @@ export function tripLength(starts_on: string, ends_on: string) {
  * Everything to pack for this trip: one list per person in `people`, plus the shared list (owner null).
  * Each item says why ("4 days, cottage = mostly cozy") so the list can explain itself.
  */
-export function suggestPacking(trip: TripInput, people: string[], profiles: PackingProfile[], weather: Weather): SuggestedItem[] {
+export function suggestPacking(
+  trip: TripInput,
+  people: string[],
+  profiles: PackingProfile[],
+  weather: Weather,
+): SuggestedItem[] {
   const out: SuggestedItem[] = [];
   const { nights, days } = tripLength(trip.starts_on, trip.ends_on);
   const v = VIBES[trip.vibe];
@@ -129,8 +137,13 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
     const profile = profiles.find((p) => p.member_id === person);
     const learned = profile?.vibes?.[trip.vibe] ?? {};
     const labels = { ...DEFAULT_LABELS, ...profile?.labels };
-    const add = (key: string, title: string, qty: number, reason: string, category: SuggestedItem["category"]) =>
-      out.push({ owner: person, key, title, qty, reason, category });
+    const add = (
+      key: string,
+      title: string,
+      qty: number,
+      reason: string,
+      category: SuggestedItem["category"],
+    ) => out.push({ owner: person, key, title, qty, reason, category });
 
     // day outfits, split between the two kinds by the vibe (or what this person has taught it)
     const share = learned.share ?? v.dressyShare;
@@ -148,10 +161,32 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
     add("outfit_casual", `${labels.casual} outfits`, casual, splitWhy, "clothes");
     if (has("dressy")) add("dinner_outfit", "Dinner outfit", 1, "for the dressy dinner", "clothes");
 
-    if (nights > 0) add("nightwear", "Nightwear", Math.max(1, nights - 1), `${plural(nights, "night")}: one fewer than nights`, "clothes");
-    add("underwear", "Underwear", Math.min(clothesDays, 7) + 1, `one per day, plus a spare${laundryNote}`, "clothes");
-    const socks = (trip.vibe === "beach" ? Math.ceil(clothesDays / 2) : clothesDays) + (has("hiking") ? 1 : 0);
-    add("socks", "Socks", socks, trip.vibe === "beach" ? "beach days: fewer socks" : `one pair a day${has("hiking") ? ", +1 for hiking" : ""}`, "clothes");
+    if (nights > 0)
+      add(
+        "nightwear",
+        "Nightwear",
+        Math.max(1, nights - 1),
+        `${plural(nights, "night")}: one fewer than nights`,
+        "clothes",
+      );
+    add(
+      "underwear",
+      "Underwear",
+      Math.min(clothesDays, 7) + 1,
+      `one per day, plus a spare${laundryNote}`,
+      "clothes",
+    );
+    const socks =
+      (trip.vibe === "beach" ? Math.ceil(clothesDays / 2) : clothesDays) + (has("hiking") ? 1 : 0);
+    add(
+      "socks",
+      "Socks",
+      socks,
+      trip.vibe === "beach"
+        ? "beach days: fewer socks"
+        : `one pair a day${has("hiking") ? ", +1 for hiking" : ""}`,
+      "clothes",
+    );
 
     // shoes
     const shoes: Record<Vibe, [string, string]> = {
@@ -161,18 +196,54 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
       event: ["Dress shoes", "for the event"],
     };
     add("shoes_main", shoes[trip.vibe][0], 1, shoes[trip.vibe][1], "shoes");
-    if (trip.vibe === "event" || has("dressy")) add("shoes_everyday", "Everyday shoes", 1, "for the rest of the trip", "shoes");
+    if (trip.vibe === "event" || has("dressy"))
+      add("shoes_everyday", "Everyday shoes", 1, "for the rest of the trip", "shoes");
     if (has("hiking")) add("hiking_shoes", "Hiking shoes", 1, "for hiking", "shoes");
 
     // weather
     if (cold) {
-      add("warm_jacket", "Warm jacket", 1, `cold nights (${weather.minC} °C, ${wxSource})`, "clothes");
+      add(
+        "warm_jacket",
+        "Warm jacket",
+        1,
+        `cold nights (${weather.minC} °C, ${wxSource})`,
+        "clothes",
+      );
       add("hat_gloves", "Toque and gloves", 1, `below 5 °C (${wxSource})`, "clothes");
-    } else if (cool) add("layer", "Hoodie or fleece", 1, `cool evenings (${weather.minC} °C, ${wxSource})`, "clothes");
-    if (trip.vibe === "cottage" && !cold) add("cozy_layer", "Cozy sweater", 1, "cottage evenings", "clothes");
-    if (weather.rainyDays > 0) add("rain_jacket", "Rain jacket", 1, `${plural(weather.rainyDays, "rainy day")} in the forecast`, "clothes");
-    if (hot || trip.vibe === "beach") add("sunglasses", "Sunglasses", 1, hot ? `up to ${weather.maxC} °C (${wxSource})` : "beach", "gear");
-    if (has("swimming") || trip.vibe === "beach") add("swimwear", "Swimwear", trip.vibe === "beach" ? 2 : 1, trip.vibe === "beach" ? "one to wear, one drying" : "for swimming", "clothes");
+    } else if (cool)
+      add(
+        "layer",
+        "Hoodie or fleece",
+        1,
+        `cool evenings (${weather.minC} °C, ${wxSource})`,
+        "clothes",
+      );
+    if (trip.vibe === "cottage" && !cold)
+      add("cozy_layer", "Cozy sweater", 1, "cottage evenings", "clothes");
+    if (weather.rainyDays > 0)
+      add(
+        "rain_jacket",
+        "Rain jacket",
+        1,
+        `${plural(weather.rainyDays, "rainy day")} in the forecast`,
+        "clothes",
+      );
+    if (hot || trip.vibe === "beach")
+      add(
+        "sunglasses",
+        "Sunglasses",
+        1,
+        hot ? `up to ${weather.maxC} °C (${wxSource})` : "beach",
+        "gear",
+      );
+    if (has("swimming") || trip.vibe === "beach")
+      add(
+        "swimwear",
+        "Swimwear",
+        trip.vibe === "beach" ? 2 : 1,
+        trip.vibe === "beach" ? "one to wear, one drying" : "for swimming",
+        "clothes",
+      );
 
     // personal bits
     add("toiletry_kit", "Toothbrush and personal toiletries", 1, "every trip", "toiletries");
@@ -182,7 +253,8 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
       add("id_passport", "Passport / ID", 1, "flying", "documents");
       add("neck_pillow", "Neck pillow", 1, "flying", "gear");
     } else add("id_card", "Driver's licence / ID", 1, "every trip", "documents");
-    if (trip.vibe === "cottage") add("cozy_socks", "Cozy socks / slippers", 1, "cottage", "clothes");
+    if (trip.vibe === "cottage")
+      add("cozy_socks", "Cozy socks / slippers", 1, "cottage", "clothes");
 
     // this person's learned changes for this vibe
     const drop = new Set(learned.drop ?? []);
@@ -195,21 +267,41 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
         item.reason += ` (${d > 0 ? "+" : ""}${d}: your usual)`;
       }
     }
-    for (const title of learned.add ?? []) add(`custom:${slug(title)}`, title, 1, `you always bring this on ${v.label.toLowerCase()} trips`, "custom");
+    for (const title of learned.add ?? [])
+      add(
+        `custom:${slug(title)}`,
+        title,
+        1,
+        `you always bring this on ${v.label.toLowerCase()} trips`,
+        "custom",
+      );
   }
 
   // the shared list
-  const shared = (key: string, title: string, qty: number, reason: string, category: SuggestedItem["category"]) =>
-    out.push({ owner: null, key, title, qty, reason, category });
-  shared("toiletries", "Shared toiletries (shampoo, toothpaste, deodorant)", 1, "every trip", "toiletries");
+  const shared = (
+    key: string,
+    title: string,
+    qty: number,
+    reason: string,
+    category: SuggestedItem["category"],
+  ) => out.push({ owner: null, key, title, qty, reason, category });
+  shared(
+    "toiletries",
+    "Shared toiletries (shampoo, toothpaste, deodorant)",
+    1,
+    "every trip",
+    "toiletries",
+  );
   shared("first_aid", "First aid kit (painkillers, plasters)", 1, "every trip", "toiletries");
   shared("power_bank", "Power bank", 1, "every trip", "gear");
   if (trip.transport === "drive") {
     shared("road_snacks", "Snacks for the road", 1, "driving", "food");
     shared("car_charger", "Car charger / cable", 1, "driving", "gear");
   }
-  if (trip.transport === "fly") shared("liquids_bag", "Clear liquids bag", 1, "flying: carry-on liquids", "toiletries");
-  if (trip.transport === "train") shared("train_snacks", "Snacks and water for the train", 1, "train ride", "food");
+  if (trip.transport === "fly")
+    shared("liquids_bag", "Clear liquids bag", 1, "flying: carry-on liquids", "toiletries");
+  if (trip.transport === "train")
+    shared("train_snacks", "Snacks and water for the train", 1, "train ride", "food");
   if (trip.vibe === "cottage") {
     shared("bug_spray", "Bug spray", 1, "cottage", "gear");
     shared("flashlight", "Flashlight", 1, "cottage: dark nights", "gear");
@@ -219,7 +311,8 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
     shared("beach_towels", "Beach towels", 2, "one each", "gear");
     shared("beach_bag", "Beach bag", 1, "beach", "gear");
   }
-  if (trip.vibe === "beach" || hot) shared("sunscreen", "Sunscreen", 1, hot ? `up to ${weather.maxC} °C` : "beach", "toiletries");
+  if (trip.vibe === "beach" || hot)
+    shared("sunscreen", "Sunscreen", 1, hot ? `up to ${weather.maxC} °C` : "beach", "toiletries");
   if (trip.vibe === "city") shared("day_bag", "Day bag", 1, "out all day", "gear");
   if (trip.vibe === "event") {
     shared("gift", "Gift / card", 1, "for the event", "gear");
@@ -229,7 +322,8 @@ export function suggestPacking(trip: TripInput, people: string[], profiles: Pack
     shared("water_bottles", "Water bottles", 2, "hiking", "gear");
     shared("trail_snacks", "Trail snacks", 1, "hiking", "food");
   }
-  if (has("laundry") && days > 7) shared("laundry_kit", "Laundry bag and detergent pods", 1, "washing halfway", "gear");
+  if (has("laundry") && days > 7)
+    shared("laundry_kit", "Laundry bag and detergent pods", 1, "washing halfway", "gear");
   if (weather.rainyDays > 0) shared("umbrella", "Umbrella", 1, "rain in the forecast", "gear");
 
   return out;
@@ -252,7 +346,16 @@ export interface ExistingItem {
 
 export interface PackingSync {
   insert: SuggestedItem[];
-  update: { id: string; patch: { title?: string; qty?: number; suggested_qty?: number; reason?: string; packed_count?: number } }[];
+  update: {
+    id: string;
+    patch: {
+      title?: string;
+      qty?: number;
+      suggested_qty?: number;
+      reason?: string;
+      packed_count?: number;
+    };
+  }[];
   remove: string[];
 }
 
@@ -279,7 +382,8 @@ export function planPackingSync(suggested: SuggestedItem[], existing: ExistingIt
       continue;
     }
     if (e.edited) {
-      if (e.suggested_qty !== s.qty) plan.update.push({ id: e.id, patch: { suggested_qty: s.qty } });
+      if (e.suggested_qty !== s.qty)
+        plan.update.push({ id: e.id, patch: { suggested_qty: s.qty } });
       continue;
     }
     const patch: PackingSync["update"][number]["patch"] = {};
@@ -292,12 +396,23 @@ export function planPackingSync(suggested: SuggestedItem[], existing: ExistingIt
     if (e.reason !== s.reason) patch.reason = s.reason;
     if (Object.keys(patch).length) plan.update.push({ id: e.id, patch });
   }
-  for (const e of live) if (!wanted.has(keyOf(e.owner_id, e.rule_key!)) && !e.edited && e.packed_count === 0) plan.remove.push(e.id);
+  for (const e of live)
+    if (!wanted.has(keyOf(e.owner_id, e.rule_key!)) && !e.edited && e.packed_count === 0)
+      plan.remove.push(e.id);
   return plan;
 }
 
 /** Share of a trip's packing that's done, counting quantities ("2 of 3 outfits" = 2 of 3), or null when empty. */
-export function packedShare(items: { trip_id: string; qty?: number | null; packed_count?: number | null; packed: boolean; deleted_at: string | null }[], tripId: string): number | null {
+export function packedShare(
+  items: {
+    trip_id: string;
+    qty?: number | null;
+    packed_count?: number | null;
+    packed: boolean;
+    deleted_at: string | null;
+  }[],
+  tripId: string,
+): number | null {
   let need = 0,
     done = 0;
   for (const i of items) {
@@ -316,8 +431,16 @@ export function learnFromEdit(
   item: { rule_key: string; qty: number; suggested_qty: number },
   outfits?: { dressy: number; casual: number },
 ): VibeLearning {
-  const next: VibeLearning = { ...learning, delta: { ...learning.delta }, drop: [...(learning.drop ?? [])] };
-  if ((item.rule_key === "outfit_dressy" || item.rule_key === "outfit_casual") && outfits && outfits.dressy + outfits.casual > 0) {
+  const next: VibeLearning = {
+    ...learning,
+    delta: { ...learning.delta },
+    drop: [...(learning.drop ?? [])],
+  };
+  if (
+    (item.rule_key === "outfit_dressy" || item.rule_key === "outfit_casual") &&
+    outfits &&
+    outfits.dressy + outfits.casual > 0
+  ) {
     next.share = Math.round((outfits.dressy / (outfits.dressy + outfits.casual)) * 100) / 100;
     return next;
   }
@@ -333,8 +456,17 @@ export function learnFromEdit(
 }
 
 /** After a trip: things you didn't use come down next time, things you wished you had are always added. */
-export function learnFromTrip(learning: VibeLearning, unused: { rule_key: string; count: number; qty: number }[], wished: string[]): VibeLearning {
-  const next: VibeLearning = { ...learning, delta: { ...learning.delta }, drop: [...(learning.drop ?? [])], add: [...(learning.add ?? [])] };
+export function learnFromTrip(
+  learning: VibeLearning,
+  unused: { rule_key: string; count: number; qty: number }[],
+  wished: string[],
+): VibeLearning {
+  const next: VibeLearning = {
+    ...learning,
+    delta: { ...learning.delta },
+    drop: [...(learning.drop ?? [])],
+    add: [...(learning.add ?? [])],
+  };
   for (const u of unused) {
     if (u.count <= 0) continue;
     if (u.rule_key.startsWith("custom:")) continue;
@@ -342,9 +474,13 @@ export function learnFromTrip(learning: VibeLearning, unused: { rule_key: string
       if (!next.drop!.includes(u.rule_key)) next.drop!.push(u.rule_key);
     } else next.delta![u.rule_key] = (next.delta![u.rule_key] ?? 0) - u.count;
   }
-  for (const w of wished.map((x) => x.trim()).filter(Boolean)) if (!next.add!.some((a) => a.toLowerCase() === w.toLowerCase())) next.add!.push(w.slice(0, 80));
+  for (const w of wished.map((x) => x.trim()).filter(Boolean))
+    if (!next.add!.some((a) => a.toLowerCase() === w.toLowerCase())) next.add!.push(w.slice(0, 80));
   return next;
 }
 
 /** The days of a trip, as day keys. */
-export const tripDays = (starts_on: string, ends_on: string) => Array.from({ length: Math.min(60, Math.max(0, daysBetween(starts_on, ends_on))) + 1 }, (_, i) => addDays(starts_on, i));
+export const tripDays = (starts_on: string, ends_on: string) =>
+  Array.from({ length: Math.min(60, Math.max(0, daysBetween(starts_on, ends_on))) + 1 }, (_, i) =>
+    addDays(starts_on, i),
+  );

@@ -16,17 +16,24 @@ export type PushStatus =
 
 export function isIOS(): boolean {
   if (typeof navigator === "undefined") return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
 }
 
 export function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
-  return window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as unknown as { standalone?: boolean }).standalone === true
+  );
 }
 
 export async function getPushStatus(): Promise<PushStatus> {
   if (isIOS() && !isStandalone()) return "ios-needs-home-screen";
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "unsupported";
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window))
+    return "unsupported";
   if (!VAPID_PUBLIC_KEY) return "not-configured";
   if (Notification.permission === "denied") return "denied";
   const reg = await navigator.serviceWorker.getRegistration();
@@ -44,11 +51,16 @@ function urlBase64ToUint8Array(base64: string) {
 export async function enablePush(householdId: string, memberId: string): Promise<PushStatus> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "off";
-  const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register("/sw.js"));
+  const reg =
+    (await navigator.serviceWorker.getRegistration()) ??
+    (await navigator.serviceWorker.register("/sw.js"));
   await navigator.serviceWorker.ready;
   const sub =
     (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) }));
+    (await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    }));
   const parsed = pushSubscriptionSchema.parse(sub.toJSON());
   const sb = supabaseBrowser();
   if (!sb) return "not-configured";
@@ -61,7 +73,11 @@ export async function enablePush(householdId: string, memberId: string): Promise
     user_agent: navigator.userAgent.slice(0, 200),
   };
   // if this device is already registered, refresh its keys instead
-  await insertOrUpdate("push_subscriptions", row, { endpoint: row.endpoint }, ["p256dh", "auth", "user_agent"]);
+  await insertOrUpdate("push_subscriptions", row, { endpoint: row.endpoint }, [
+    "p256dh",
+    "auth",
+    "user_agent",
+  ]);
   return "on";
 }
 

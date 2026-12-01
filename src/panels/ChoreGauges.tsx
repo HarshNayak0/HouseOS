@@ -16,7 +16,14 @@ export function GaugeRing({ g, size = 50 }: { g: Gauge; size?: number }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 40 40" className="absolute inset-[3px]">
-        <circle cx="20" cy="20" r={R} fill="none" stroke="rgba(184,137,59,0.22)" strokeWidth="3.2" />
+        <circle
+          cx="20"
+          cy="20"
+          r={R}
+          fill="none"
+          stroke="rgba(184,137,59,0.22)"
+          strokeWidth="3.2"
+        />
         <circle
           cx="20"
           cy="20"
@@ -32,7 +39,9 @@ export function GaugeRing({ g, size = 50 }: { g: Gauge; size?: number }) {
       </svg>
       <b className="text-center text-[13px] leading-none text-ink">
         {g.due ? "!" : g.daysLeft}
-        <small className="mt-px block text-[8.5px] font-bold text-ink-2">{g.due ? "today" : g.daysLeft === 1 ? "day" : "days"}</small>
+        <small className="mt-px block text-[8.5px] font-bold text-ink-2">
+          {g.due ? "today" : g.daysLeft === 1 ? "day" : "days"}
+        </small>
       </b>
     </span>
   );
@@ -63,13 +72,24 @@ export function ChoreGaugeList() {
   const sorted = [...gauges].sort((a, b) => b.level - a.level);
   return (
     <Sec title="Chores">
-      {ready && !gauges.length && <EmptyState title="Setting up the chores" hint="The eight gauges appear once the latest update to the database has been run." />}
-      <p className="m-0 mb-2 text-xs text-ink-2">No schedules: each gauge runs down until the chore needs doing again, and learns how often you really do it.</p>
+      {ready && !gauges.length && (
+        <EmptyState
+          title="Setting up the chores"
+          hint="The eight gauges appear once the latest update to the database has been run."
+        />
+      )}
+      <p className="m-0 mb-2 text-xs text-ink-2">
+        No schedules: each gauge runs down until the chore needs doing again, and learns how often
+        you really do it.
+      </p>
       {sorted.map((g) => {
         const row = rows.find((r) => r.key === g.key)!;
         const by = byId(row.last_done_by);
         return (
-          <div key={g.key} className="flex min-h-14 items-center gap-3 border-b border-dashed border-line py-1.5 last:border-b-0">
+          <div
+            key={g.key}
+            className="flex min-h-14 items-center gap-3 border-b border-dashed border-line py-1.5 last:border-b-0"
+          >
             <GaugeRing g={g} size={44} />
             <div className="min-w-0 grow text-sm">
               <b>
@@ -77,7 +97,9 @@ export function ChoreGaugeList() {
               </b>
               <span className="block text-xs text-ink-2">
                 {g.due ? "Due now" : `${g.text} left`} · {rhythmText(g.every)}
-                {by ? ` · last by ${by.display_name}, ${formatToronto(row.last_done_at, { month: "short", day: "numeric" })}` : ""}
+                {by
+                  ? ` · last by ${by.display_name}, ${formatToronto(row.last_done_at, { month: "short", day: "numeric" })}`
+                  : ""}
               </span>
             </div>
             <LogButton g={g} onLog={() => log(g.key)} />
@@ -94,9 +116,19 @@ export function GaugeCapsule({ g, onLog }: { g: Gauge; onLog: () => void }) {
     C = 2 * Math.PI * R;
   return (
     <span className="flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-brass bg-paper/95 py-0 pr-1 pl-1 whitespace-nowrap shadow-[0_2px_8px_rgba(59,36,24,0.25)]">
-      <span className="relative flex h-7 w-7 flex-none items-center justify-center text-[10.5px] font-extrabold text-ink" aria-hidden="true">
+      <span
+        className="relative flex h-7 w-7 flex-none items-center justify-center text-[10.5px] font-extrabold text-ink"
+        aria-hidden="true"
+      >
         <svg viewBox="0 0 40 40" className="absolute inset-0">
-          <circle cx="20" cy="20" r={R} fill="none" stroke="rgba(184,137,59,0.22)" strokeWidth="3.6" />
+          <circle
+            cx="20"
+            cy="20"
+            r={R}
+            fill="none"
+            stroke="rgba(184,137,59,0.22)"
+            strokeWidth="3.6"
+          />
           <circle
             cx="20"
             cy="20"
@@ -114,7 +146,9 @@ export function GaugeCapsule({ g, onLog }: { g: Gauge; onLog: () => void }) {
       </span>
       <span className="text-[12.5px] leading-tight font-extrabold text-ink">
         {CHORES[g.key].short}
-        <small className="block text-[9.5px] font-bold text-ink-2">{g.due ? "due today" : `${g.text} left`}</small>
+        <small className="block text-[9.5px] font-bold text-ink-2">
+          {g.due ? "due today" : `${g.text} left`}
+        </small>
       </span>
       <button
         type="button"

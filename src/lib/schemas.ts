@@ -2,10 +2,17 @@ import { z } from "zod";
 import { PERSON_COLOR_NAMES } from "./colors";
 import { ROOM_IDS } from "@/scene/config";
 
-export const displayNameSchema = z.string().trim().min(1, "Enter a name").max(40, "40 characters at most");
+export const displayNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter a name")
+  .max(40, "40 characters at most");
 export const personColorSchema = z.enum(PERSON_COLOR_NAMES as [string, ...string[]]);
 
-export const memberProfileSchema = z.object({ display_name: displayNameSchema, color: personColorSchema });
+export const memberProfileSchema = z.object({
+  display_name: displayNameSchema,
+  color: personColorSchema,
+});
 
 const labelSchema = z.object({
   name: z.string().trim().min(1, "Enter a name").max(30),

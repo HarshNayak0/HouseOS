@@ -12,7 +12,10 @@ export const PERSON_COLORS = {
 export function textOn(hex: string): string {
   const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const n = parseInt(hex.slice(1), 16);
-  const L = 0.2126 * lin(((n >> 16) & 255) / 255) + 0.7152 * lin(((n >> 8) & 255) / 255) + 0.0722 * lin((n & 255) / 255);
+  const L =
+    0.2126 * lin(((n >> 16) & 255) / 255) +
+    0.7152 * lin(((n >> 8) & 255) / 255) +
+    0.0722 * lin((n & 255) / 255);
   return 1.05 / (L + 0.05) >= 4.5 ? "#ffffff" : "#2a1a12";
 }
 

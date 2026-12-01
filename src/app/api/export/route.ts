@@ -48,12 +48,17 @@ export async function GET() {
   const { data: claims } = await sb.auth.getClaims();
   if (!claims?.claims?.sub) return Response.json({ error: "Not signed in" }, { status: 401 });
 
-  const out: Record<string, unknown> = { exported_at: new Date().toISOString(), app: "veedu", version: 1 };
+  const out: Record<string, unknown> = {
+    exported_at: new Date().toISOString(),
+    app: "veedu",
+    version: 1,
+  };
   for (const t of TABLES) {
     const cols: Partial<Record<string, string>> = {
       invites: "id, household_id, expires_at, used_at, created_at",
       calendar_accounts: "id, household_id, member_id, google_email, status, created_at",
-      calendar_sources: "id, household_id, member_id, google_calendar_id, summary, is_primary, is_us_calendar, visible",
+      calendar_sources:
+        "id, household_id, member_id, google_calendar_id, summary, is_primary, is_us_calendar, visible",
     };
     const { data, error } = await sb.from(t).select(cols[t] ?? "*");
     if (error) return Response.json({ error: `Couldn't read ${t}` }, { status: 500 });

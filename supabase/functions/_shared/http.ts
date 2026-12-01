@@ -4,7 +4,11 @@
  * The live app, this copy's own Vercel previews (`previewPattern`: a regex for their origins, the
  * PREVIEW_ORIGIN_REGEX function secret; none if unset), and localhost for development.
  */
-export function allowedOrigin(origin: string | null, appUrl: string, previewPattern = ""): string | null {
+export function allowedOrigin(
+  origin: string | null,
+  appUrl: string,
+  previewPattern = "",
+): string | null {
   if (!origin) return null;
   if (origin === appUrl) return origin;
   if (previewPattern && safeRegex(previewPattern)?.test(origin)) return origin;
@@ -21,7 +25,12 @@ function safeRegex(p: string): RegExp | null {
 }
 
 /** CORS headers for an allowed origin (none for anything else, so browsers block the response). */
-export function corsHeaders(origin: string | null, appUrl: string, extraHeaders = "", previewPattern = ""): Record<string, string> {
+export function corsHeaders(
+  origin: string | null,
+  appUrl: string,
+  extraHeaders = "",
+  previewPattern = "",
+): Record<string, string> {
   const ok = allowedOrigin(origin, appUrl, previewPattern);
   return ok
     ? {

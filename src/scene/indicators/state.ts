@@ -2,10 +2,8 @@
 export interface IndicatorState {
   /** Unchecked shopping items → fridge badge */
   shoppingOpen: number;
-  /** Open chores → laundry heap size */
-  choresOpen: number;
-  /** Overdue chores → laundry badge */
-  choresOverdue: number;
+  /** Chores whose gauge has run out → the badge over the washing machine */
+  choresDue: number;
   /** A note from the other person in the last 24 h → nilavilakku brightens */
   newNoteFromPartner: boolean;
   /** A trip departs within 30 days → boat lantern lit */
@@ -18,11 +16,9 @@ export interface IndicatorState {
 
 export const EMPTY_INDICATORS: IndicatorState = {
   shoppingOpen: 0,
-  choresOpen: 0,
-  choresOverdue: 0,
+  choresDue: 0,
   newNoteFromPartner: false,
   tripSoon: false,
   renewalSoon: false,
   dateThisWeek: false,
 };
-

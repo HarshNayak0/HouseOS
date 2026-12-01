@@ -25,7 +25,10 @@ export function createPlants(ctx: BuildCtx) {
     return g;
   })();
   const frondMat = std({ map: T.frond, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 });
-  const nutMats = [color({ color: 0x8a6a2a, roughness: 0.7 }).m, color({ color: 0x6e7b2c, roughness: 0.7 }).m];
+  const nutMats = [
+    color({ color: 0x8a6a2a, roughness: 0.7 }).m,
+    color({ color: 0x6e7b2c, roughness: 0.7 }).m,
+  ];
 
   function palm(x: number, z: number, h: number, lean: number, dir: number) {
     const g = new THREE.Group();
@@ -160,10 +163,17 @@ export function buildBackyard(ctx: BuildCtx): BackyardRefs {
       c.rotation.z = -s * (Math.PI / 2);
       c.position.set(s * 1.35, 0.12, 0);
     }
-    const can = b.mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.3, 16, 1, true, 0, Math.PI), M.thatch.m, boat);
+    const can = b.mesh(
+      new THREE.CylinderGeometry(0.42, 0.42, 1.3, 16, 1, true, 0, Math.PI),
+      M.thatch.m,
+      boat,
+    );
     can.rotation.z = Math.PI / 2;
     can.position.y = 0.23;
-    lantern = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc25a }));
+    lantern = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffc25a }),
+    );
     lantern.position.set(0.95, 0.55, 0);
     boat.add(lantern);
     b.cyl(M.teak, 0.01, 0.01, 0.35, 0.95, 0.23, 0, boat, 4);
@@ -188,7 +198,10 @@ export function buildBackyard(ctx: BuildCtx): BackyardRefs {
     const top = b.mesh(new THREE.TorusGeometry(0.8, 0.09, 8, 28), M.laterite.m);
     top.rotation.x = Math.PI / 2;
     top.position.set(x, 0.8, z);
-    const wv = b.mesh(new THREE.CircleGeometry(0.76, 24), color({ color: 0x18303a, roughness: 0.2 }).m);
+    const wv = b.mesh(
+      new THREE.CircleGeometry(0.76, 24),
+      color({ color: 0x18303a, roughness: 0.2 }).m,
+    );
     wv.rotation.x = -Math.PI / 2;
     wv.position.set(x, 0.45, z);
     for (const dx of [-0.85, 0.85]) b.box(M.teak, 0.12, 1.9, 0.12, x + dx, 0, z);

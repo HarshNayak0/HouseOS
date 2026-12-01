@@ -88,7 +88,10 @@ export function buildCoast(ctx: BuildCtx): Coast {
       const rise = Math.min(1, Math.max(0, (r - 48) / 60));
       let h = Math.max(0, fbm(x * 0.025 + 10, z * 0.025) - 0.4) * 10 * rise;
       // headlands either side of the bay, and higher ground inland (in front of the house)
-      const sideHill = Math.pow(Math.min(1, Math.abs(ww) / 260), 1.6) * 70 * Math.min(1, Math.max(0, (r - 120) / 200));
+      const sideHill =
+        Math.pow(Math.min(1, Math.abs(ww) / 260), 1.6) *
+        70 *
+        Math.min(1, Math.max(0, (r - 120) / 200));
       const inland = Math.min(1, Math.max(0, (vv - 60) / 260)) * 55;
       h += (sideHill + inland) * (0.6 + 0.8 * fbm(x * 0.008, z * 0.008 + 3));
       const shore = -82 + 9 * Math.sin(ww / 34) + 5 * Math.sin(ww / 13);
@@ -135,7 +138,10 @@ export function buildCoast(ctx: BuildCtx): Coast {
   landMat.vertexColors = true;
   landMat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute float grassy;\nvarying float vGrassy;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nattribute float grassy;\nvarying float vGrassy;",
+      )
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGrassy = grassy;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vGrassy;")
@@ -175,7 +181,15 @@ export function buildCoast(ctx: BuildCtx): Coast {
   seaTex.repeat.set(220, 220);
   seaTex.anisotropy = 4;
   const sea = keepSeparate(
-    new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0x1d6f86, map: seaTex, roughness: 0.28, metalness: 0.12 })),
+    new THREE.Mesh(
+      new THREE.PlaneGeometry(4000, 4000),
+      new THREE.MeshStandardMaterial({
+        color: 0x1d6f86,
+        map: seaTex,
+        roughness: 0.28,
+        metalness: 0.12,
+      }),
+    ),
   );
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = SEA_LEVEL;
@@ -187,7 +201,11 @@ export function buildCoast(ctx: BuildCtx): Coast {
   // ---------------- intro clouds (hidden except while the camera dives through them) ----------------
   // two versions of the same puffs: soft for daylight, denser for dusk (so the peach isn't muddied
   // by the dark sky showing through)
-  const puffs = Array.from({ length: 30 }, () => ({ px: 46 + rnd() * 164, py: 96 + rnd() * 80, pr: 26 + rnd() * 56 }));
+  const puffs = Array.from({ length: 30 }, () => ({
+    px: 46 + rnd() * 164,
+    py: 96 + rnd() * 80,
+    pr: 26 + rnd() * 56,
+  }));
   const drawClouds = (dense: boolean) => {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 256;
@@ -215,7 +233,14 @@ export function buildCoast(ctx: BuildCtx): Coast {
   const clouds = keepSeparate(new THREE.Group());
   clouds.name = "intro-clouds";
   // not tone-mapped: the colour is used exactly as given (tone mapping greys out the peach)
-  const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.92, toneMapped: false });
+  const cloudMat = new THREE.SpriteMaterial({
+    map: cloudTex,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    opacity: 0.92,
+    toneMapped: false,
+  });
   for (let i = 0; i < 46; i++) {
     const sp = new THREE.Sprite(cloudMat);
     const a = rnd() * Math.PI * 2,

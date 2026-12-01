@@ -23,7 +23,12 @@ export function useUsage() {
     queryKey: usageKey,
     staleTime: 60 * 60_000,
     queryFn: async () => {
-      const { data } = (await supabaseBrowser()?.from("usage_snapshots").select("taken_at, db_bytes, storage_bytes, storage_files, largest_tables").order("taken_at", { ascending: false }).limit(1).maybeSingle()) ?? { data: null };
+      const { data } = (await supabaseBrowser()
+        ?.from("usage_snapshots")
+        .select("taken_at, db_bytes, storage_bytes, storage_files, largest_tables")
+        .order("taken_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()) ?? { data: null };
       return (data as UsageSnapshot | null) ?? null;
     },
   });
@@ -39,7 +44,9 @@ export function useCheckUsageNow() {
 }
 
 /** Which limits are at or above the warning level, as shares (0–1). */
-export function usageWarnings(u: Pick<UsageSnapshot, "db_bytes" | "storage_bytes"> | null | undefined) {
+export function usageWarnings(
+  u: Pick<UsageSnapshot, "db_bytes" | "storage_bytes"> | null | undefined,
+) {
   if (!u) return [];
   const out: { what: "database" | "file storage"; share: number }[] = [];
   const db = u.db_bytes / LIMITS.db,
@@ -51,6 +58,7 @@ export function usageWarnings(u: Pick<UsageSnapshot, "db_bytes" | "storage_bytes
 
 export function formatBytes(n: number) {
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
-  if (n < 1024 * 1024 * 1024) return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+  if (n < 1024 * 1024 * 1024)
+    return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
   return `${(n / 1024 / 1024 / 1024).toFixed(2)} GB`;
 }

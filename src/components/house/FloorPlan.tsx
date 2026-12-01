@@ -71,12 +71,35 @@ export function FloorPlan({
                 />
                 {id === "living" && <rect {...rect(HALL)} fill={on ? "#c2573f" : "#9c3b2a"} />}
                 {id === "living" && (
-                  <rect x={COURT.x0} y={COURT.z0} width={COURT.x1 - COURT.x0} height={COURT.z1 - COURT.z0} fill="#a89c87" stroke="#5e554b" strokeWidth={0.06} />
+                  <rect
+                    x={COURT.x0}
+                    y={COURT.z0}
+                    width={COURT.x1 - COURT.x0}
+                    height={COURT.z1 - COURT.z0}
+                    fill="#a89c87"
+                    stroke="#5e554b"
+                    strokeWidth={0.06}
+                  />
                 )}
                 {isYard && (
                   <>
-                    <ellipse cx={2.6} cy={-11.6} rx={3.3} ry={2.3} fill="#2f6b73" stroke="#a5552f" strokeWidth={0.15} />
-                    <circle cx={-4.6} cy={-10.2} r={0.85} fill="#18303a" stroke="#a5552f" strokeWidth={0.15} />
+                    <ellipse
+                      cx={2.6}
+                      cy={-11.6}
+                      rx={3.3}
+                      ry={2.3}
+                      fill="#2f6b73"
+                      stroke="#a5552f"
+                      strokeWidth={0.15}
+                    />
+                    <circle
+                      cx={-4.6}
+                      cy={-10.2}
+                      r={0.85}
+                      fill="#18303a"
+                      stroke="#a5552f"
+                      strokeWidth={0.15}
+                    />
                   </>
                 )}
               </Link>
@@ -88,18 +111,42 @@ export function FloorPlan({
               const label = labels[id];
               const [x0, x1, z0, z1] = ROOMS[id].bounds;
               // in 2D the backyard label sits below the pond so it doesn't cover it
-              const [lx, lz] = isYardLabel(id) ? [0.25, -8.4] : (ROOMS[id].labelAt ?? [(x0 + x1) / 2, (z0 + z1) / 2]);
+              const [lx, lz] = isYardLabel(id)
+                ? [0.25, -8.4]
+                : (ROOMS[id].labelAt ?? [(x0 + x1) / 2, (z0 + z1) / 2]);
               return (
                 <g key={id} transform={`translate(${lx} ${lz})`}>
-                      <rect x={-1.55} y={label.ml ? -0.62 : -0.4} width={3.1} height={label.ml ? 1.2 : 0.78} rx={0.39} fill="#fbf8f2" stroke="#B8893B" strokeWidth={0.05} />
-                      <text y={label.ml ? -0.07 : 0.14} textAnchor="middle" fontSize={0.4} fontWeight={700} fill="#3b2418">
-                        {label.name}
-                      </text>
-                      {label.ml && (
-                        <text y={0.4} textAnchor="middle" fontSize={0.32} fill="#7a6250" fontFamily="var(--font-manjari)" lang="ml">
-                          {label.ml}
-                        </text>
-                      )}
+                  <rect
+                    x={-1.55}
+                    y={label.ml ? -0.62 : -0.4}
+                    width={3.1}
+                    height={label.ml ? 1.2 : 0.78}
+                    rx={0.39}
+                    fill="#fbf8f2"
+                    stroke="#B8893B"
+                    strokeWidth={0.05}
+                  />
+                  <text
+                    y={label.ml ? -0.07 : 0.14}
+                    textAnchor="middle"
+                    fontSize={0.4}
+                    fontWeight={700}
+                    fill="#3b2418"
+                  >
+                    {label.name}
+                  </text>
+                  {label.ml && (
+                    <text
+                      y={0.4}
+                      textAnchor="middle"
+                      fontSize={0.32}
+                      fill="#7a6250"
+                      fontFamily="var(--font-manjari)"
+                      lang="ml"
+                    >
+                      {label.ml}
+                    </text>
+                  )}
                 </g>
               );
             })}

@@ -20,7 +20,9 @@ function badgeSprite(root: THREE.Object3D, fontFamily: string): Badge {
   c.width = c.height = 128;
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  const s = keepSeparate(new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })));
+  const s = keepSeparate(
+    new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })),
+  );
   s.scale.set(0.55, 0.55, 1);
   s.renderOrder = 10;
   root.add(s);
@@ -74,7 +76,12 @@ export function buildIndicators(ctx: BuildCtx, fontFamily: string): Indicators {
   ctx.b.cyl(ctx.M.brass, 0.006, 0.006, 0.18, 0, 0, 0, bell, 4);
   const cup = ctx.b.mesh(
     new THREE.SphereGeometry(0.07, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0xc8963e, metalness: 0.85, roughness: 0.28, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({
+      color: 0xc8963e,
+      metalness: 0.85,
+      roughness: 0.28,
+      side: THREE.DoubleSide,
+    }),
     bell,
   );
   cup.position.y = -0.05;

@@ -5,7 +5,15 @@
 // Screenshots (up to 4): read by Gemini; they're not stored.
 // Only recipe content is ever sent to Gemini. Limits: 20 imports a day, 60 a month per household.
 import { corsHeaders } from "../_shared/http.ts";
-import { APP_URL, PREVIEW_ORIGIN, caller, db, env, errorResponse, HttpError } from "../_shared/server.ts";
+import {
+  APP_URL,
+  PREVIEW_ORIGIN,
+  caller,
+  db,
+  env,
+  errorResponse,
+  HttpError,
+} from "../_shared/server.ts";
 import {
   captionByRules,
   extractJsonLdRecipe,
@@ -20,20 +28,40 @@ import {
 
 async function checkLimits(household: string) {
   const since = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
-  const day = await db.from("recipe_import_jobs").select("id", { count: "exact", head: true }).eq("household_id", household).gte("created_at", since(24));
-  if ((day.count ?? 0) >= 20) throw new HttpError(429, "That's 20 imports today, the daily limit. Try again tomorrow.");
-  const month = await db.from("recipe_import_jobs").select("id", { count: "exact", head: true }).eq("household_id", household).gte("created_at", since(24 * 30));
-  if ((month.count ?? 0) >= 60) throw new HttpError(429, "That's 60 imports this month, the monthly limit.");
+  const day = await db
+    .from("recipe_import_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("household_id", household)
+    .gte("created_at", since(24));
+  if ((day.count ?? 0) >= 20)
+    throw new HttpError(429, "That's 20 imports today, the daily limit. Try again tomorrow.");
+  const month = await db
+    .from("recipe_import_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("household_id", household)
+    .gte("created_at", since(24 * 30));
+  if ((month.count ?? 0) >= 60)
+    throw new HttpError(429, "That's 60 imports this month, the monthly limit.");
 }
 
-async function fetchLimited(url: string, maxBytes: number, accept: string): Promise<{ body: Uint8Array; type: string; finalUrl: string }> {
+async function fetchLimited(
+  url: string,
+  maxBytes: number,
+  accept: string,
+): Promise<{ body: Uint8Array; type: string; finalUrl: string }> {
   const res = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; VeeduRecipeImporter/1.0)", Accept: accept, "Accept-Language": "en-CA,en;q=0.9" },
+    headers: {
+      "User-Agent": "Mozilla/5.0 (compatible; VeeduRecipeImporter/1.0)",
+      Accept: accept,
+      "Accept-Language": "en-CA,en;q=0.9",
+    },
     redirect: "follow",
     signal: AbortSignal.timeout(12_000),
   });
-  if (!isSafePublicUrl(res.url || url)) throw new HttpError(400, "That link redirects somewhere we can't open");
-  if (!res.ok) throw new HttpError(422, `The site answered ${res.status}. Paste the recipe text instead.`);
+  if (!isSafePublicUrl(res.url || url))
+    throw new HttpError(400, "That link redirects somewhere we can't open");
+  if (!res.ok)
+    throw new HttpError(422, `The site answered ${res.status}. Paste the recipe text instead.`);
   const reader = res.body?.getReader();
   if (!reader) throw new HttpError(422, "Empty page");
   const chunks: Uint8Array[] = [];
@@ -83,7 +111,12 @@ const GEMINI_SCHEMA = {
     steps: { type: "ARRAY", items: { type: "STRING" } },
     confidence: {
       type: "OBJECT",
-      properties: { title: { type: "NUMBER" }, servings: { type: "NUMBER" }, times: { type: "NUMBER" }, steps: { type: "NUMBER" } },
+      properties: {
+        title: { type: "NUMBER" },
+        servings: { type: "NUMBER" },
+        times: { type: "NUMBER" },
+        steps: { type: "NUMBER" },
+      },
       required: ["title", "servings", "times", "steps"],
     },
   },
@@ -105,12 +138,26 @@ Rules:
 /** Why Gemini didn't give a recipe, in words the app can show. */
 class GeminiError extends Error {}
 
-async function gemini(text: string, sourceUrl: string | null, images: InlineImage[] = []): Promise<RecipeDraft | null> {
+async function gemini(
+  text: string,
+  sourceUrl: string | null,
+  images: InlineImage[] = [],
+): Promise<RecipeDraft | null> {
   const key = env("GEMINI_API_KEY");
   if (!key) return null;
   // Google retires model names over time: try the configured one, then the current aliases.
   // Busy (503/500) or missing (404) models fall through to the next one; the free tier is often busy at peak times.
-  const models = [...new Set([env("GEMINI_MODEL"), "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"].filter(Boolean))];
+  const models = [
+    ...new Set(
+      [
+        env("GEMINI_MODEL"),
+        "gemini-2.5-flash",
+        "gemini-flash-latest",
+        "gemini-2.5-flash-lite",
+        "gemini-flash-lite-latest",
+      ].filter(Boolean),
+    ),
+  ];
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: PROMPT }] },
     contents: [
@@ -122,7 +169,11 @@ async function gemini(text: string, sourceUrl: string | null, images: InlineImag
         ],
       },
     ],
-    generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA, temperature: 0.1 },
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: GEMINI_SCHEMA,
+      temperature: 0.1,
+    },
   });
   let lastError = "";
   const started = Date.now();
@@ -131,12 +182,15 @@ async function gemini(text: string, sourceUrl: string | null, images: InlineImag
     for (let attempt = 0; attempt < 2; attempt++) {
       if (Date.now() - started > 75_000) break; // stay well inside the function's time limit
       try {
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: AbortSignal.timeout(40_000),
-          body,
-        });
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: AbortSignal.timeout(40_000),
+            body,
+          },
+        );
       } catch {
         res = null; // timeout / network: retry, then try the next model
       }
@@ -154,19 +208,33 @@ async function gemini(text: string, sourceUrl: string | null, images: InlineImag
         lastError = `model ${model} not found`;
         continue; // try the next model name
       }
-      if (res.status === 429) throw new GeminiError("Gemini's free limit is used up for now. Try again in a minute (or tomorrow).");
-      if (res.status === 400 && /API key|API_KEY/i.test(detail)) throw new GeminiError("The Gemini key was refused. Check the GEMINI_API_KEY secret.");
-      if (res.status === 403) throw new GeminiError("The Gemini key isn't allowed to use the API. Check the key's project in Google AI Studio.");
+      if (res.status === 429)
+        throw new GeminiError(
+          "Gemini's free limit is used up for now. Try again in a minute (or tomorrow).",
+        );
+      if (res.status === 400 && /API key|API_KEY/i.test(detail))
+        throw new GeminiError("The Gemini key was refused. Check the GEMINI_API_KEY secret.");
+      if (res.status === 403)
+        throw new GeminiError(
+          "The Gemini key isn't allowed to use the API. Check the key's project in Google AI Studio.",
+        );
       throw new GeminiError(`Gemini returned an error (${res.status}). Try again in a moment.`);
     }
     const j = await res.json();
     const cand = j?.candidates?.[0];
     if (!cand) {
       const why = j?.promptFeedback?.blockReason;
-      throw new GeminiError(why ? `Gemini declined to read that (${why}).` : "Gemini sent back an empty answer. Try again.");
+      throw new GeminiError(
+        why
+          ? `Gemini declined to read that (${why}).`
+          : "Gemini sent back an empty answer. Try again.",
+      );
     }
     // join every text part (newer models can split an answer)
-    const out = (cand.content?.parts ?? []).filter((p: { text?: string; thought?: boolean }) => p.text && !p.thought).map((p: { text: string }) => p.text).join("");
+    const out = (cand.content?.parts ?? [])
+      .filter((p: { text?: string; thought?: boolean }) => p.text && !p.thought)
+      .map((p: { text: string }) => p.text)
+      .join("");
     let parsed: unknown;
     try {
       parsed = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, ""));
@@ -179,26 +247,47 @@ async function gemini(text: string, sourceUrl: string | null, images: InlineImag
   throw new GeminiError(`Gemini is busy right now (${lastError}). Try again in a few minutes.`);
 }
 
-async function importRecipe(m: { id: string; household_id: string; user_id: string }, body: Record<string, unknown>) {
+async function importRecipe(
+  m: { id: string; household_id: string; user_id: string },
+  body: Record<string, unknown>,
+) {
   const url = typeof body.url === "string" ? body.url.trim() : "";
   const caption = typeof body.caption === "string" ? body.caption.trim().slice(0, 10_000) : "";
-  const sourceUrl = typeof body.source_url === "string" && /^https?:\/\//.test(body.source_url) ? body.source_url.slice(0, 500) : url || null;
+  const sourceUrl =
+    typeof body.source_url === "string" && /^https?:\/\//.test(body.source_url)
+      ? body.source_url.slice(0, 500)
+      : url || null;
   const images = validateScreenshots(body.images);
   if (typeof images === "string") throw new HttpError(400, images);
-  if (!url && !caption && !images.length) throw new HttpError(400, "Paste a link or the recipe text, or add screenshots");
-  if (images.length && !env("GEMINI_API_KEY")) throw new HttpError(503, "Reading screenshots needs the Gemini key to be set up");
+  if (!url && !caption && !images.length)
+    throw new HttpError(400, "Paste a link or the recipe text, or add screenshots");
+  if (images.length && !env("GEMINI_API_KEY"))
+    throw new HttpError(503, "Reading screenshots needs the Gemini key to be set up");
   if (url && !caption && !images.length && isInstagram(url))
-    throw new HttpError(400, "Instagram links can't be read. Add screenshots of the post, or paste its caption.");
-  if (url && !isSafePublicUrl(url)) throw new HttpError(400, "That doesn't look like a public web link");
+    throw new HttpError(
+      400,
+      "Instagram links can't be read. Add screenshots of the post, or paste its caption.",
+    );
+  if (url && !isSafePublicUrl(url))
+    throw new HttpError(400, "That doesn't look like a public web link");
   await checkLimits(m.household_id);
 
   const { data: job } = await db
     .from("recipe_import_jobs")
-    .insert({ household_id: m.household_id, kind: images.length ? "screenshots" : caption ? "caption" : "url", source_url: sourceUrl, status: "reading", created_by: m.user_id })
+    .insert({
+      household_id: m.household_id,
+      kind: images.length ? "screenshots" : caption ? "caption" : "url",
+      source_url: sourceUrl,
+      status: "reading",
+      created_by: m.user_id,
+    })
     .select("id")
     .single();
   const fail = async (status: number, msg: string): Promise<never> => {
-    await db.from("recipe_import_jobs").update({ status: "failed", error: msg.slice(0, 300) }).eq("id", job!.id);
+    await db
+      .from("recipe_import_jobs")
+      .update({ status: "failed", error: msg.slice(0, 300) })
+      .eq("id", job!.id);
     throw new HttpError(status, msg);
   };
 
@@ -211,7 +300,10 @@ async function importRecipe(m: { id: string; household_id: string; user_id: stri
       return fail(502, (e as Error).message);
     }
     if (!draft)
-      return fail(422, "Gemini looked at the screenshots but didn't find a recipe in them. Make sure the caption (tap “more”) or the ingredient list is visible.");
+      return fail(
+        422,
+        "Gemini looked at the screenshots but didn't find a recipe in them. Make sure the caption (tap “more”) or the ingredient list is visible.",
+      );
   } else if (caption) {
     await db.from("recipe_import_jobs").update({ status: "structuring" }).eq("id", job!.id);
     draft = await gemini(caption, sourceUrl).catch(() => null);
@@ -221,7 +313,12 @@ async function importRecipe(m: { id: string; household_id: string; user_id: stri
     try {
       page = await fetchLimited(url, 4_000_000, "text/html,application/xhtml+xml");
     } catch (e) {
-      return fail(e instanceof HttpError ? e.status : 422, e instanceof HttpError ? e.message : "Couldn't open that page. Paste the recipe text instead.");
+      return fail(
+        e instanceof HttpError ? e.status : 422,
+        e instanceof HttpError
+          ? e.message
+          : "Couldn't open that page. Paste the recipe text instead.",
+      );
     }
     const html = new TextDecoder().decode(page.body);
     draft = extractJsonLdRecipe(html, page.finalUrl);
@@ -229,14 +326,21 @@ async function importRecipe(m: { id: string; household_id: string; user_id: stri
       await db.from("recipe_import_jobs").update({ status: "structuring" }).eq("id", job!.id);
       draft = await gemini(htmlToText(html), page.finalUrl).catch(() => null);
       if (draft) {
-        const og = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+        const og = html.match(
+          /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+        )?.[1];
         if (og && /^https?:\/\//.test(og)) draft.image_url = og;
       }
     }
-    if (!draft) return fail(422, "Couldn't find a recipe on that page. Paste the recipe text instead.");
+    if (!draft)
+      return fail(422, "Couldn't find a recipe on that page. Paste the recipe text instead.");
   }
-  if (!draft.ingredients.length && !draft.steps.length) return fail(422, "That doesn't look like a recipe. Check the text and try again.");
-  await db.from("recipe_import_jobs").update({ status: "ready", method: draft.method === "json-ld" ? "json-ld" : "gemini", draft }).eq("id", job!.id);
+  if (!draft.ingredients.length && !draft.steps.length)
+    return fail(422, "That doesn't look like a recipe. Check the text and try again.");
+  await db
+    .from("recipe_import_jobs")
+    .update({ status: "ready", method: draft.method === "json-ld" ? "json-ld" : "gemini", draft })
+    .eq("id", job!.id);
   return { job_id: job!.id, draft };
 }
 
@@ -244,9 +348,11 @@ async function fetchImage(body: Record<string, unknown>) {
   const url = typeof body.url === "string" ? body.url : "";
   if (!isSafePublicUrl(url)) throw new HttpError(400, "Bad image link");
   const img = await fetchLimited(url, 6_000_000, "image/*");
-  if (!/^image\/(jpeg|png|webp|gif|avif)/.test(img.type)) throw new HttpError(415, "That link isn't an image");
+  if (!/^image\/(jpeg|png|webp|gif|avif)/.test(img.type))
+    throw new HttpError(415, "That link isn't an image");
   let bin = "";
-  for (let i = 0; i < img.body.length; i += 0x8000) bin += String.fromCharCode(...img.body.subarray(i, i + 0x8000));
+  for (let i = 0; i < img.body.length; i += 0x8000)
+    bin += String.fromCharCode(...img.body.subarray(i, i + 0x8000));
   return { mime: img.type.split(";")[0], data: btoa(bin) };
 }
 

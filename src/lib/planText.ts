@@ -55,8 +55,18 @@ export function parsePlanText(text: string, days: string[]): ParsedPlan {
   // day
   const dayN = rest.match(/\s(?:on\s)?day\s?(\d{1,2})(?=\s)/i);
   const firstLast = rest.match(/\s(?:on\s)?(?:the\s)?(first|last)\sday(?=\s)/i);
-  const monthDay = rest.match(new RegExp(`\\s(?:on\\s)?(${MONTHS.join("|")})[a-z]*\\.?\\s(\\d{1,2})(?:st|nd|rd|th)?(?=\\s)`, "i"));
-  const dayMonth = rest.match(new RegExp(`\\s(?:on\\s)?(\\d{1,2})(?:st|nd|rd|th)?\\s(${MONTHS.join("|")})[a-z]*\\.?(?=\\s)`, "i"));
+  const monthDay = rest.match(
+    new RegExp(
+      `\\s(?:on\\s)?(${MONTHS.join("|")})[a-z]*\\.?\\s(\\d{1,2})(?:st|nd|rd|th)?(?=\\s)`,
+      "i",
+    ),
+  );
+  const dayMonth = rest.match(
+    new RegExp(
+      `\\s(?:on\\s)?(\\d{1,2})(?:st|nd|rd|th)?\\s(${MONTHS.join("|")})[a-z]*\\.?(?=\\s)`,
+      "i",
+    ),
+  );
   if (dayN && days[Number(dayN[1]) - 1]) {
     day = days[Number(dayN[1]) - 1];
     cut(new RegExp(dayN[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -64,7 +74,9 @@ export function parsePlanText(text: string, days: string[]): ParsedPlan {
     day = firstLast[1].toLowerCase() === "first" ? days[0] : days[days.length - 1];
     cut(new RegExp(firstLast[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
   } else if (monthDay || dayMonth) {
-    const [mon, dd] = monthDay ? [monthDay[1], monthDay[2]] : [dayMatch(dayMonth!)[1], dayMatch(dayMonth!)[0]];
+    const [mon, dd] = monthDay
+      ? [monthDay[1], monthDay[2]]
+      : [dayMatch(dayMonth!)[1], dayMatch(dayMonth!)[0]];
     const m = MONTHS.indexOf(mon.slice(0, 3).toLowerCase()) + 1;
     const hit = days.find((k) => Number(k.slice(5, 7)) === m && Number(k.slice(8)) === Number(dd));
     if (hit) {
@@ -85,7 +97,10 @@ export function parsePlanText(text: string, days: string[]): ParsedPlan {
     }
   }
 
-  let title = rest.replace(/\s+/g, " ").trim().replace(/^(at|on|-|,)\s+/i, "");
+  let title = rest
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(at|on|-|,)\s+/i, "");
   title = title ? title[0].toUpperCase() + title.slice(1) : "";
   return { day, time, title: title.slice(0, 160) };
 }

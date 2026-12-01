@@ -2,7 +2,13 @@
 import * as THREE from "three";
 import type { MatEntry } from "./materials";
 
-export function scaleBoxUV(geo: THREE.BufferGeometry, w: number, h: number, d: number, tile: number) {
+export function scaleBoxUV(
+  geo: THREE.BufferGeometry,
+  w: number,
+  h: number,
+  d: number,
+  tile: number,
+) {
   const uv = geo.attributes.uv as THREE.BufferAttribute;
   const dims = [
     [d, h],
@@ -30,7 +36,16 @@ export class Builder {
     return m;
   }
 
-  box(e: MatEntry, w: number, h: number, d: number, x: number, y: number, z: number, parent?: THREE.Object3D) {
+  box(
+    e: MatEntry,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    parent?: THREE.Object3D,
+  ) {
     const geo = new THREE.BoxGeometry(w, h, d);
     if (e.tile) scaleBoxUV(geo, w, h, d, e.tile);
     const m = this.mesh(geo, e.m, parent);
@@ -50,17 +65,30 @@ export class Builder {
     seg?: number,
     open?: boolean,
   ) {
-    const m = this.mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 20, 1, !!open), e.m, parent ?? undefined);
+    const m = this.mesh(
+      new THREE.CylinderGeometry(rt, rb, h, seg || 20, 1, !!open),
+      e.m,
+      parent ?? undefined,
+    );
     m.position.set(x, y + h / 2, z);
     return m;
   }
 
-  flat(e: MatEntry, x0: number, x1: number, z0: number, z1: number, y: number, parent?: THREE.Object3D) {
+  flat(
+    e: MatEntry,
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    y: number,
+    parent?: THREE.Object3D,
+  ) {
     const w = x1 - x0,
       d = z1 - z0;
     const g = new THREE.PlaneGeometry(w, d);
     const uv = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / e.tile!, (uv.getY(i) * d) / e.tile!);
+    for (let i = 0; i < uv.count; i++)
+      uv.setXY(i, (uv.getX(i) * w) / e.tile!, (uv.getY(i) * d) / e.tile!);
     const m = this.mesh(g, e.m, parent);
     m.rotation.x = -Math.PI / 2;
     m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);

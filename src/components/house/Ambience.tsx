@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FEEL_CHANGED, RAIN_CODES, primeAudio, setAmbience, soundsOn, type Ambience } from "@/lib/feel";
+import {
+  FEEL_CHANGED,
+  RAIN_CODES,
+  primeAudio,
+  setAmbience,
+  soundsOn,
+  type Ambience,
+} from "@/lib/feel";
 import { INSTANCE } from "@/lib/instance";
 import { lookPhase } from "@/lib/look";
 import { useNow } from "@/lib/lists/useNow";
@@ -42,10 +49,15 @@ export function AmbienceController() {
     if (!on) return;
     let stop = false;
     const check = () =>
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${INSTANCE.lat}&longitude=${INSTANCE.lng}&current=weather_code,precipitation`)
+      fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${INSTANCE.lat}&longitude=${INSTANCE.lng}&current=weather_code,precipitation`,
+      )
         .then((r) => (r.ok ? r.json() : null))
         .then((j: { current?: { weather_code?: number; precipitation?: number } } | null) => {
-          if (!stop && j?.current) setRaining(RAIN_CODES.has(j.current.weather_code ?? -1) || (j.current.precipitation ?? 0) > 0.1);
+          if (!stop && j?.current)
+            setRaining(
+              RAIN_CODES.has(j.current.weather_code ?? -1) || (j.current.precipitation ?? 0) > 0.1,
+            );
         })
         .catch(() => {});
     check();

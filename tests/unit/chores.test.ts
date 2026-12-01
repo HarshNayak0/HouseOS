@@ -3,11 +3,21 @@ import { gaugeFor, nextInterval, rhythmText } from "@/lib/chores";
 
 const DAY = 86_400_000;
 const now = Date.parse("2026-11-30T12:00:00Z");
-const row = (daysAgo: number, every = 7) => ({ key: "laundry" as const, interval_days: every, last_done_at: new Date(now - daysAgo * DAY).toISOString() });
+const row = (daysAgo: number, every = 7) => ({
+  key: "laundry" as const,
+  interval_days: every,
+  last_done_at: new Date(now - daysAgo * DAY).toISOString(),
+});
 
 describe("chore gauges", () => {
   it("runs down from full to due", () => {
-    expect(gaugeFor(row(0), now)).toMatchObject({ level: 0, left: 1, daysLeft: 7, text: "7 days", due: false });
+    expect(gaugeFor(row(0), now)).toMatchObject({
+      level: 0,
+      left: 1,
+      daysLeft: 7,
+      text: "7 days",
+      due: false,
+    });
     const half = gaugeFor(row(3.5), now);
     expect(half.left).toBeCloseTo(0.5);
     expect(half.text).toBe("3 days");
@@ -27,7 +37,11 @@ describe("chore gauges", () => {
 });
 
 describe("learning (mirrors log_chore)", () => {
-  const r = (daysAgo: number, every = 7) => ({ base_days: 7, interval_days: every, last_done_at: new Date(now - daysAgo * DAY).toISOString() });
+  const r = (daysAgo: number, every = 7) => ({
+    base_days: 7,
+    interval_days: every,
+    last_done_at: new Date(now - daysAgo * DAY).toISOString(),
+  });
   it("doesn't learn from the first log", () => {
     expect(nextInterval(r(3.5), now, false)).toBe(7);
   });

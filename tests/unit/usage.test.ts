@@ -4,8 +4,14 @@ import { LIMITS, formatBytes, usageWarnings } from "@/lib/usage";
 describe("usage monitor", () => {
   it("warns at 70% of either limit", () => {
     expect(usageWarnings({ db_bytes: LIMITS.db * 0.69, storage_bytes: 0 })).toEqual([]);
-    expect(usageWarnings({ db_bytes: LIMITS.db * 0.7, storage_bytes: 0 }).map((w) => w.what)).toEqual(["database"]);
-    expect(usageWarnings({ db_bytes: LIMITS.db * 0.9, storage_bytes: LIMITS.storage * 0.75 }).map((w) => w.what)).toEqual(["database", "file storage"]);
+    expect(
+      usageWarnings({ db_bytes: LIMITS.db * 0.7, storage_bytes: 0 }).map((w) => w.what),
+    ).toEqual(["database"]);
+    expect(
+      usageWarnings({ db_bytes: LIMITS.db * 0.9, storage_bytes: LIMITS.storage * 0.75 }).map(
+        (w) => w.what,
+      ),
+    ).toEqual(["database", "file storage"]);
     expect(usageWarnings(null)).toEqual([]);
   });
   it("formats sizes", () => {

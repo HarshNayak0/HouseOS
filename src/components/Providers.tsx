@@ -9,7 +9,10 @@ import { Toaster } from "@/panels/ui";
 import { LookController } from "./LookController";
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } }));
+  const [client] = useState(
+    () =>
+      new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } }),
+  );
   // Service worker: needed for push notifications and "Add to Home Screen".
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {

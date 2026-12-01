@@ -19,7 +19,11 @@ import { createTextures } from "./textures";
 
 export async function renderLogo(size: number, background: string | null): Promise<string> {
   THREE.ColorManagement.enabled = false;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    preserveDrawingBuffer: true,
+  });
   renderer.setPixelRatio(1);
   renderer.setSize(size, size);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -71,14 +75,24 @@ export async function renderLogo(size: number, background: string | null): Promi
   sun.shadow.mapSize.set(4096, 4096);
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.02;
-  Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 80 });
+  Object.assign(sun.shadow.camera, {
+    left: -20,
+    right: 20,
+    top: 20,
+    bottom: -20,
+    near: 1,
+    far: 80,
+  });
   scene.add(sun);
   const rim = new THREE.DirectionalLight(0xc9d8ff, 0.35 * LEGACY_SCALE);
   rim.position.set(14, 8, -10);
   scene.add(rim);
 
   // soft contact shadow on an invisible floor
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  const catcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.ShadowMaterial({ opacity: 0.16 }),
+  );
   catcher.rotation.x = -Math.PI / 2;
   catcher.position.y = -ISLAND_DEPTH;
   catcher.receiveShadow = true;
@@ -106,14 +120,22 @@ function buildGarden(ctx: BuildCtx) {
   // grass top
   const top = new THREE.CircleGeometry(ISLAND_R, 72);
   const uv = top.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * ISLAND_R * 2) / M.grass.tile, (uv.getY(i) * ISLAND_R * 2) / M.grass.tile);
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(
+      i,
+      (uv.getX(i) * ISLAND_R * 2) / M.grass.tile,
+      (uv.getY(i) * ISLAND_R * 2) / M.grass.tile,
+    );
   const grass = b.mesh(top, M.grass.m);
   grass.rotation.x = -Math.PI / 2;
   grass.castShadow = false;
   // laterite soil edge
   const sideMat = (M.laterite.m as THREE.MeshStandardMaterial).clone();
   sideMat.side = THREE.DoubleSide;
-  const side = b.mesh(new THREE.CylinderGeometry(ISLAND_R, ISLAND_R * 0.97, ISLAND_DEPTH, 72, 1, true), sideMat);
+  const side = b.mesh(
+    new THREE.CylinderGeometry(ISLAND_R, ISLAND_R * 0.97, ISLAND_DEPTH, 72, 1, true),
+    sideMat,
+  );
   side.position.y = -ISLAND_DEPTH / 2;
   // swept sand courtyard and laterite path at the front
   b.flat(M.sand, -8, 9, 6.2, 10.2, 0.012);

@@ -8,23 +8,48 @@
  * secrets. The database holds ciphertext and wrapped keys, never a usable key.
  */
 
-import { aesKey, b64, b64url, dec, enc, hmacSha256, keyBytes, open, seal, timingSafeEqual, unb64 } from "../_shared/crypto.ts";
+import {
+  aesKey,
+  b64,
+  b64url,
+  dec,
+  enc,
+  hmacSha256,
+  keyBytes,
+  open,
+  seal,
+  timingSafeEqual,
+  unb64,
+} from "../_shared/crypto.ts";
 export { b64, b64url, unb64, unb64url } from "../_shared/crypto.ts";
 
 const masterBytes = (masterB64: string) => keyBytes(masterB64, "VAULT_MASTER_KEY");
-const sealB64 = async (key: CryptoKey, plain: Uint8Array, aad: string) => b64(await seal(key, plain, aad));
+const sealB64 = async (key: CryptoKey, plain: Uint8Array, aad: string) =>
+  b64(await seal(key, plain, aad));
 const openB64 = (key: CryptoKey, sealed: string, aad: string) => open(key, unb64(sealed), aad);
 
 /** Encrypt an item's fields. Returns the wrapped data key and the ciphertext (both base64). */
-export async function encryptItem(itemId: string, fields: Record<string, string>, masterB64: string) {
+export async function encryptItem(
+  itemId: string,
+  fields: Record<string, string>,
+  masterB64: string,
+) {
   const dek = crypto.getRandomValues(new Uint8Array(32));
-  const ciphertext = await sealB64(await aesKey(dek), enc.encode(JSON.stringify(fields)), `item:${itemId}`);
+  const ciphertext = await sealB64(
+    await aesKey(dek),
+    enc.encode(JSON.stringify(fields)),
+    `item:${itemId}`,
+  );
   const wrapped_dek = await sealB64(await aesKey(masterBytes(masterB64)), dek, `dek:${itemId}`);
   dek.fill(0);
   return { wrapped_dek, ciphertext, key_version: 1 };
 }
 
-export async function decryptItem(itemId: string, row: { wrapped_dek: string; ciphertext: string }, masterB64: string): Promise<Record<string, string>> {
+export async function decryptItem(
+  itemId: string,
+  row: { wrapped_dek: string; ciphertext: string },
+  masterB64: string,
+): Promise<Record<string, string>> {
   const dek = await openB64(await aesKey(masterBytes(masterB64)), row.wrapped_dek, `dek:${itemId}`);
   const plain = await openB64(await aesKey(dek), row.ciphertext, `item:${itemId}`);
   dek.fill(0);
@@ -36,10 +61,21 @@ export async function decryptItem(itemId: string, row: { wrapped_dek: string; ci
  * master key, so a copy of the database alone can't be brute-forced (a 6-digit PIN has only a million
  * possibilities).
  */
-export async function hashPin(pin: string, saltB64: string, masterB64: string, iterations = 150_000) {
+export async function hashPin(
+  pin: string,
+  saltB64: string,
+  masterB64: string,
+  iterations = 150_000,
+) {
   const peppered = await hmacSha256(masterBytes(masterB64), `veedu-pin:${pin}`);
-  const base = await crypto.subtle.importKey("raw", peppered as BufferSource, "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unb64(saltB64) as BufferSource, iterations }, base, 256);
+  const base = await crypto.subtle.importKey("raw", peppered as BufferSource, "PBKDF2", false, [
+    "deriveBits",
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: unb64(saltB64) as BufferSource, iterations },
+    base,
+    256,
+  );
   return `p1:${iterations}:${b64(new Uint8Array(bits))}`;
 }
 
@@ -60,7 +96,11 @@ export function lockoutMs(n: number): number {
 }
 
 /** True when the person signed in (with Google) within the last `maxAgeSec` seconds. */
-export function signedInRecently(payload: Record<string, unknown>, nowSec: number, maxAgeSec = 15 * 60): boolean {
+export function signedInRecently(
+  payload: Record<string, unknown>,
+  nowSec: number,
+  maxAgeSec = 15 * 60,
+): boolean {
   const amr = Array.isArray(payload.amr) ? (payload.amr as { timestamp?: number }[]) : [];
   const latest = Math.max(0, ...amr.map((a) => Number(a?.timestamp) || 0));
   return latest > 0 && nowSec - latest <= maxAgeSec;

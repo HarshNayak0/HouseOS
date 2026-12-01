@@ -6,7 +6,8 @@ export function buildCompound({ b, M }: BuildCtx) {
   {
     const g = new THREE.PlaneGeometry(90, 90);
     const uv = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * 90) / M.grass.tile, (uv.getY(i) * 90) / M.grass.tile);
+    for (let i = 0; i < uv.count; i++)
+      uv.setXY(i, (uv.getX(i) * 90) / M.grass.tile, (uv.getY(i) * 90) / M.grass.tile);
     const m = b.mesh(g, M.grass.m);
     m.rotation.x = -Math.PI / 2;
     m.castShadow = false;

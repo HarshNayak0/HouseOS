@@ -126,26 +126,82 @@ html {
  * defaults above), dusk and night. The colours are registered properties so a change fades smoothly
  * (about a minute when the sun moves it, a moment when you pick a look in Settings).
  */
-@property --color-plaster { syntax: "<color>"; inherits: true; initial-value: #f6f1e7; }
-@property --color-paper { syntax: "<color>"; inherits: true; initial-value: #fbf8f2; }
-@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #3b2418; }
-@property --color-ink-2 { syntax: "<color>"; inherits: true; initial-value: #7a6250; }
-@property --color-ink-3 { syntax: "<color>"; inherits: true; initial-value: #7a6b5d; }
-@property --color-brass { syntax: "<color>"; inherits: true; initial-value: #b8893b; }
-@property --color-card { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-@property --color-card-warm { syntax: "<color>"; inherits: true; initial-value: #fffdf8; }
-@property --color-sunken { syntax: "<color>"; inherits: true; initial-value: #f3ead9; }
-@property --color-track { syntax: "<color>"; inherits: true; initial-value: #efe4cf; }
-@property --color-line { syntax: "<color>"; inherits: true; initial-value: #e6d9c2; }
-@property --color-line-strong { syntax: "<color>"; inherits: true; initial-value: #dccdb2; }
-@property --color-callout { syntax: "<color>"; inherits: true; initial-value: #fff8e6; }
-@property --color-backdrop { syntax: "<color>"; inherits: true; initial-value: #efe6d6; }
+@property --color-plaster {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6f1e7;
+}
+@property --color-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbf8f2;
+}
+@property --color-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3b2418;
+}
+@property --color-ink-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7a6250;
+}
+@property --color-ink-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7a6b5d;
+}
+@property --color-brass {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b8893b;
+}
+@property --color-card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --color-card-warm {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fffdf8;
+}
+@property --color-sunken {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3ead9;
+}
+@property --color-track {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #efe4cf;
+}
+@property --color-line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6d9c2;
+}
+@property --color-line-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #dccdb2;
+}
+@property --color-callout {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff8e6;
+}
+@property --color-backdrop {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #efe6d6;
+}
 
 html {
   transition-property:
-    --color-plaster, --color-paper, --color-ink, --color-ink-2, --color-ink-3, --color-brass, --color-card,
-    --color-card-warm, --color-sunken, --color-track, --color-line, --color-line-strong, --color-callout,
-    --color-backdrop;
+    --color-plaster, --color-paper, --color-ink, --color-ink-2, --color-ink-3, --color-brass,
+    --color-card, --color-card-warm, --color-sunken, --color-track, --color-line,
+    --color-line-strong, --color-callout, --color-backdrop;
   transition-duration: var(--look-fade, 0s);
   transition-timing-function: ease;
 }
@@ -211,42 +267,79 @@ html[data-look="night"] {
   --color-backdrop: #1f1611;
 }
 /* colours used as text that would be too dark on the night panels */
-html[data-look="night"] .text-teak { color: #e6b98e; }
-html[data-look="night"] .text-red-oxide { color: #f2a593; }
-html[data-look="night"] .text-urgent { color: #f5aa9b; }
-html[data-look="night"] .text-leaf { color: #a6d38d; }
-html[data-look="night"] .text-brass { color: #e2c27a; }
-html[data-look="night"] .text-terracotta { color: #f0ae8c; }
+html[data-look="night"] .text-teak {
+  color: #e6b98e;
+}
+html[data-look="night"] .text-red-oxide {
+  color: #f2a593;
+}
+html[data-look="night"] .text-urgent {
+  color: #f5aa9b;
+}
+html[data-look="night"] .text-leaf {
+  color: #a6d38d;
+}
+html[data-look="night"] .text-brass {
+  color: #e2c27a;
+}
+html[data-look="night"] .text-terracotta {
+  color: #f0ae8c;
+}
 
 /* ---------- small moments (a plain fade with reduce motion, via the rule above) ---------- */
 @keyframes basket-bounce {
-  0%, 100% { transform: none; }
-  30% { transform: translateY(3px) scaleY(0.88) scaleX(1.08); }
-  60% { transform: translateY(-3px) scaleY(1.06); }
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(3px) scaleY(0.88) scaleX(1.08);
+  }
+  60% {
+    transform: translateY(-3px) scaleY(1.06);
+  }
 }
 .moment-bounce {
   animation: basket-bounce 420ms ease-out;
 }
 @keyframes pin-in {
-  0% { transform: translateY(-14px) rotate(-3deg) scale(0.92); opacity: 0; }
-  60% { transform: translateY(2px) rotate(0.6deg) scale(1.02); opacity: 1; }
-  100% { transform: none; }
+  0% {
+    transform: translateY(-14px) rotate(-3deg) scale(0.92);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(2px) rotate(0.6deg) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
 }
 .moment-pin {
   animation: pin-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes ink-draw {
-  from { stroke-dashoffset: 24; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 .moment-ink {
   stroke-dasharray: 24;
   animation: ink-draw 300ms ease-out forwards;
 }
 @keyframes row-settle {
-  0% { transform: translateX(0); }
-  40% { transform: translateX(3px); }
-  100% { transform: none; }
+  0% {
+    transform: translateX(0);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: none;
+  }
 }
 .moment-settle {
   animation: row-settle 320ms ease-out;
@@ -254,11 +347,32 @@ html[data-look="night"] .text-terracotta { color: #f0ae8c; }
 
 /* reduce motion: the moments become a plain fade (instead of disappearing entirely) */
 @media (prefers-reduced-motion: reduce) {
-  .moment-pin, .moment-settle, .moment-bounce { animation: moment-fade-in 300ms ease both !important; }
-  .moment-ink { animation: none !important; stroke-dashoffset: 0; }
+  .moment-pin,
+  .moment-settle,
+  .moment-bounce {
+    animation: moment-fade-in 300ms ease both !important;
+  }
+  .moment-ink {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
 }
-@keyframes moment-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes moment-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes moment-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes moment-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 
 /* notes are always paper-coloured, whatever the look: keep their small text dark */
 .note-card .text-brass {

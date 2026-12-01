@@ -110,7 +110,14 @@ export const SECTIONS: Record<VaultSection, SectionDef> = {
   },
 };
 
-export const SECTION_ORDER: VaultSection[] = ["wifi", "contact", "lease", "insurance", "appliance", "account"];
+export const SECTION_ORDER: VaultSection[] = [
+  "wifi",
+  "contact",
+  "lease",
+  "insurance",
+  "appliance",
+  "account",
+];
 
 export interface VaultItemInput {
   id?: string;
@@ -127,13 +134,15 @@ export function validateVaultItem(x: unknown): VaultItemInput | string {
   const section = o.section as VaultSection;
   const def = SECTIONS[section];
   if (!def) return "Unknown section";
-  if (o.id !== undefined && (typeof o.id !== "string" || !/^[0-9a-f-]{36}$/i.test(o.id))) return "Bad id";
+  if (o.id !== undefined && (typeof o.id !== "string" || !/^[0-9a-f-]{36}$/i.test(o.id)))
+    return "Bad id";
   const label = typeof o.label === "string" ? o.label.trim() : "";
   if (!label) return `Give it a ${def.labelName.toLowerCase()}`;
   if (label.length > 80) return "That name is too long";
   let renewal: string | null = null;
   if (def.renewal && typeof o.renewal_date === "string" && o.renewal_date) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.renewal_date) || isNaN(Date.parse(o.renewal_date))) return "Use a real date";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.renewal_date) || isNaN(Date.parse(o.renewal_date)))
+      return "Use a real date";
     renewal = o.renewal_date;
   }
   const raw = (o.fields && typeof o.fields === "object" ? o.fields : {}) as Record<string, unknown>;
@@ -144,7 +153,8 @@ export function validateVaultItem(x: unknown): VaultItemInput | string {
     if (typeof v !== "string") return `${f.label} must be text`;
     const max = f.type === "multiline" ? 2000 : 500;
     if (v.length > max) return `${f.label} is too long`;
-    if (f.type === "url" && !/^https?:\/\//i.test(v.trim())) return `${f.label} must start with https://`;
+    if (f.type === "url" && !/^https?:\/\//i.test(v.trim()))
+      return `${f.label} must start with https://`;
     if (f.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return `${f.label} must be a date`;
     fields[f.key] = f.type === "multiline" ? v : v.trim();
   }
@@ -155,6 +165,7 @@ export function validateVaultItem(x: unknown): VaultItemInput | string {
 export function pinProblem(pin: unknown): string | null {
   if (typeof pin !== "string" || !/^\d{6}$/.test(pin)) return "The PIN must be 6 digits";
   if (/^(\d)\1{5}$/.test(pin)) return "Pick a PIN that isn't the same digit six times";
-  if ("0123456789".includes(pin) || "9876543210".includes(pin)) return "Pick a PIN that isn't a straight run";
+  if ("0123456789".includes(pin) || "9876543210".includes(pin))
+    return "Pick a PIN that isn't a straight run";
   return null;
 }

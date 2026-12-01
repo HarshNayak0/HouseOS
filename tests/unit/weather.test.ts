@@ -19,6 +19,14 @@ describe("trip weather", () => {
     expect(summarizeForecast(daily, "2027-01-10", "2027-01-12").weather).toBeNull();
   });
   it("icons", () => {
-    expect([0, 2, 3, 45, 61, 73, 95].map(weatherIcon)).toEqual(["☀️", "🌤️", "☁️", "🌫️", "🌧️", "❄️", "⛈️"]);
+    expect([0, 2, 3, 45, 61, 73, 95].map(weatherIcon)).toEqual([
+      "☀️",
+      "🌤️",
+      "☁️",
+      "🌫️",
+      "🌧️",
+      "❄️",
+      "⛈️",
+    ]);
   });
 });

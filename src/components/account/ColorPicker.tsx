@@ -19,8 +19,18 @@ export function ColorPicker({
       <legend className="sr-only">{name}</legend>
       <div className="flex flex-wrap gap-3">
         {PERSON_COLOR_NAMES.map((c) => (
-          <label key={c} className="flex cursor-pointer flex-col items-center gap-1 text-xs text-ink-2">
-            <input type="radio" name={name} value={c} checked={value === c} onChange={() => onChange(c)} className="peer sr-only" />
+          <label
+            key={c}
+            className="flex cursor-pointer flex-col items-center gap-1 text-xs text-ink-2"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={c}
+              checked={value === c}
+              onChange={() => onChange(c)}
+              className="peer sr-only"
+            />
             <span
               aria-hidden="true"
               className="h-11 w-11 rounded-full border-2 border-transparent ring-offset-2 ring-offset-paper peer-checked:ring-2 peer-checked:ring-brass peer-focus-visible:outline-2 peer-focus-visible:outline-brass"

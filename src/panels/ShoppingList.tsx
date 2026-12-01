@@ -6,7 +6,7 @@ import { toast } from "@/lib/lists/toast";
 import { celebrate } from "@/lib/feel";
 import { effectiveReducedMotion } from "@/lib/view-pref";
 import { useNow } from "@/lib/lists/useNow";
-import { dueStaples, type FrequencyRow } from "@/lib/staples";
+import { dueStaples, type FrequencyRow, normalizeItem } from "@/lib/staples";
 import { usePeople } from "./ui";
 import {
   Basket,
@@ -50,7 +50,6 @@ export const activeVisits = (rows: StoreVisit[] | undefined, now: number) =>
     (v) => !v.ended_at && now - (v.started_at ? Date.parse(v.started_at) : now) < VISIT_MS,
   );
 
-const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 const ANY = "Any store";
 const NEW_STORE = "__new__";
 
@@ -98,7 +97,7 @@ export function ShoppingList() {
   }, [open]);
 
   const onList = new Set(open.map((i) => i.normalized_name));
-  const q = norm(name);
+  const q = normalizeItem(name);
   const staples = q ? [] : dueStaples(freq, onList, nowMs);
   const stapleKeys = new Set(staples.map((x) => x.key));
   const suggestions = (freq ?? [])
@@ -113,7 +112,7 @@ export function ShoppingList() {
   const add = (rawName: string, rawStore?: string | null) => {
     const n = rawName.trim().replace(/\s+/g, " ");
     if (!n || !me) return;
-    const key = norm(n);
+    const key = normalizeItem(n);
     const targetStore = (rawStore ?? (store === NEW_STORE ? newStore.trim() : store)) || ANY;
     const existingOpen = open.find((i) => i.normalized_name === key);
     if (existingOpen) {

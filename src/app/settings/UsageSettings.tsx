@@ -24,7 +24,10 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
       >
-        <div className={`h-full ${warn ? "bg-urgent" : "bg-leaf"}`} style={{ width: `${Math.min(100, share * 100)}%` }} />
+        <div
+          className={`h-full ${warn ? "bg-urgent" : "bg-leaf"}`}
+          style={{ width: `${Math.min(100, share * 100)}%` }}
+        />
       </div>
     </div>
   );
@@ -44,11 +47,23 @@ export function UsageSettings() {
       ) : (
         <>
           <Meter label="Database" used={data.db_bytes} limit={LIMITS.db} />
-          <Meter label={`Photos and files (${data.storage_files})`} used={data.storage_bytes} limit={LIMITS.storage} />
+          <Meter
+            label={`Photos and files (${data.storage_files})`}
+            used={data.storage_bytes}
+            limit={LIMITS.storage}
+          />
           <p className="m-0 text-xs text-ink-2">
-            Last checked {new Date(data.taken_at).toLocaleString("en-CA", { timeZone: HOME_TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+            Last checked{" "}
+            {new Date(data.taken_at).toLocaleString("en-CA", {
+              timeZone: HOME_TZ,
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+            })}
             <br />
-            Checked automatically on the 1st of each month. You&apos;ll see a warning on the dashboard at {WARN_AT * 100}%.
+            Checked automatically on the 1st of each month. You&apos;ll see a warning on the
+            dashboard at {WARN_AT * 100}%.
           </p>
         </>
       )}
@@ -71,7 +86,8 @@ export function UsageSettings() {
       </button>
       {error && <p className="m-0 text-sm text-urgent">{error}</p>}
       <p className="mt-1 mb-0 text-xs text-ink-2">
-        Not measured here: data transfer and function calls (Supabase dashboard → Usage) and Vercel bandwidth (Vercel → Usage). At our size they stay far below the free limits.
+        Not measured here: data transfer and function calls (Supabase dashboard → Usage) and Vercel
+        bandwidth (Vercel → Usage). At our size they stay far below the free limits.
       </p>
     </Section>
   );

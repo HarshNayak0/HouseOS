@@ -132,7 +132,6 @@ const money = (n: number, cur: string) =>
     currency: cur,
     maximumFractionDigits: n % 1 ? 2 : 0,
   }).format(n);
-const num = parseAmount;
 const chip = (on: boolean) =>
   `min-h-10 rounded-full border px-3 text-sm font-bold ${on ? "border-teak bg-teak text-white" : "border-line-strong bg-card text-ink"}`;
 
@@ -1796,7 +1795,7 @@ function AddBooking({ trip }: { trip: Trip }) {
         title: title.trim().slice(0, 160),
         confirmation_no: conf.trim().slice(0, 60) || null,
         starts_at,
-        cost: num(cost),
+        cost: parseAmount(cost),
         attachment_path,
         attachment_name: file ? file.name.slice(0, 160) : null,
       });
@@ -1936,7 +1935,7 @@ function Budget({ trip }: { trip: Trip }) {
           className="mt-2 flex items-center gap-1.5"
           onSubmit={(e) => {
             e.preventDefault();
-            tm.update(trip.id, { budget_planned: num(planned) });
+            tm.update(trip.id, { budget_planned: parseAmount(planned) });
             toast("Budget updated");
           }}
         >
@@ -1957,7 +1956,7 @@ function Budget({ trip }: { trip: Trip }) {
         className="mb-2 grid grid-cols-[1fr_auto_auto] gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          const a = num(amount);
+          const a = parseAmount(amount);
           if (!title.trim() || a === null) return;
           m.insert({
             household_id: trip.household_id,
@@ -1999,7 +1998,11 @@ function Budget({ trip }: { trip: Trip }) {
             </option>
           ))}
         </select>
-        <button type="submit" className={addBtn} disabled={!title.trim() || num(amount) === null}>
+        <button
+          type="submit"
+          className={addBtn}
+          disabled={!title.trim() || parseAmount(amount) === null}
+        >
           Add
         </button>
       </form>

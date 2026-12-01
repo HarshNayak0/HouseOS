@@ -12,7 +12,15 @@ import { GaugeCapsule } from "@/panels/ChoreGauges";
  * area's view, floats each chore's capsule (ring, name, ✓) on its object. Positions are written by the
  * controller every frame.
  */
-export function ChoreOverlay({ ctrl, active, onBack }: { ctrl: HouseController; active: boolean; onBack: () => void }) {
+export function ChoreOverlay({
+  ctrl,
+  active,
+  onBack,
+}: {
+  ctrl: HouseController;
+  active: boolean;
+  onBack: () => void;
+}) {
   const { gauges } = useChoreGauges();
   const log = useLogChore();
   const [side, setSide] = useState<ChoreSide>(ctrl.choreSide);
@@ -42,7 +50,11 @@ export function ChoreOverlay({ ctrl, active, onBack }: { ctrl: HouseController; 
         <div className="fixed inset-x-0 bottom-[max(20px,calc(env(safe-area-inset-bottom)+14px))] z-20 flex flex-col items-center gap-2">
           {/* on a phone: one side of the room at a time */}
           {side !== "all" && (
-            <div role="group" aria-label="Show" className="flex rounded-full border border-brass bg-paper p-1 shadow-[0_4px_16px_rgba(59,36,24,0.25)]">
+            <div
+              role="group"
+              aria-label="Show"
+              className="flex rounded-full border border-brass bg-paper p-1 shadow-[0_4px_16px_rgba(59,36,24,0.25)]"
+            >
               {(
                 [
                   ["wash", "🧺 Wash area"],

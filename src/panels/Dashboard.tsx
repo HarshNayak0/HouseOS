@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { milestoneLabel, nextOccurrence, useCalendarItems, type CalItem, type Milestone } from "@/lib/calendar";
+import {
+  milestoneLabel,
+  nextOccurrence,
+  useCalendarItems,
+  type CalItem,
+  type Milestone,
+} from "@/lib/calendar";
 import { buildUrgent, type UrgentTone } from "@/lib/dashboard";
 import { useHousehold } from "@/lib/household";
 import { dueLabel, dueState } from "@/lib/lists/dates";
@@ -11,7 +17,6 @@ import { goToRoom } from "@/lib/nav";
 import { useUsage, usageWarnings } from "@/lib/usage";
 import Link from "next/link";
 import { addDays, daysBetween, formatDay, formatToronto, torontoDayKey } from "@/lib/time";
-import type { Chore } from "./Chores";
 import type { Task } from "./Tasks";
 import { packedPct } from "@/lib/trips";
 import type { PackingItem, Trip } from "./Trips";
@@ -26,14 +31,11 @@ const TONE: Record<UrgentTone, string> = {
   renewal: "border-callout-line bg-callout text-callout-ink",
 };
 
-const dayLabel = formatDay;
-
 export function Dashboard() {
   const nowMs = useNow();
   const now = new Date(nowMs);
   const today = torontoDayKey(now);
   const { data: tasks } = useRows<Task>("tasks");
-  const { data: chores } = useRows<Chore>("chores");
   const { data: milestones } = useRows<Milestone>("milestones");
   const { data: trips } = useRows<Trip>("trips");
   const { data: packing } = useRows<PackingItem>("packing_items");
@@ -46,17 +48,33 @@ export function Dashboard() {
     now,
     today,
     tasks: live(tasks),
-    chores: live(chores),
     milestones: live(milestones).map((m) => {
       const n = nextOccurrence(m.base_date, today);
-      return { id: m.id, title: m.title, date: n.date, daysAway: n.daysAway, label: milestoneLabel(m.kind, n.years) };
+      return {
+        id: m.id,
+        title: m.title,
+        date: n.date,
+        daysAway: n.daysAway,
+        label: milestoneLabel(m.kind, n.years),
+      };
     }),
     trips: live(trips)
       .filter((t) => t.ends_on >= today)
-      .map((t) => ({ id: t.id, title: t.title, starts_on: t.starts_on, daysAway: Math.max(0, daysBetween(today, t.starts_on)), packedPct: packedPct(packing ?? [], t.id) })),
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        starts_on: t.starts_on,
+        daysAway: Math.max(0, daysBetween(today, t.starts_on)),
+        packedPct: packedPct(packing ?? [], t.id),
+      })),
     renewals: live(vault)
       .filter((v) => v.renewal_date && v.renewal_date >= today)
-      .map((v) => ({ id: v.id, title: v.label, date: v.renewal_date!, daysAway: daysBetween(today, v.renewal_date!) })),
+      .map((v) => ({
+        id: v.id,
+        title: v.label,
+        date: v.renewal_date!,
+        daysAway: daysBetween(today, v.renewal_date!),
+      })),
     dayKey: (s) => torontoDayKey(s),
     label: (s, t) => dueLabel(s, t, now),
   });
@@ -71,17 +89,19 @@ export function Dashboard() {
 
   const pendingTasks = live(tasks)
     .filter((t) => !t.completed_at)
-    .sort((a, b) => (a.due_at ?? "9999") < (b.due_at ?? "9999") ? -1 : 1)
+    .sort((a, b) => ((a.due_at ?? "9999") < (b.due_at ?? "9999") ? -1 : 1))
     .slice(0, 5);
-  const pendingChores = live(chores)
-    .filter((c) => !c.paused && ["overdue", "today", "soon"].includes(dueState(c.next_due_at, now)))
-    .sort((a, b) => (a.next_due_at < b.next_due_at ? -1 : 1));
 
   return (
     <>
       {warnings.length > 0 && (
-        <div role="alert" className="mb-3 rounded-lg border border-alert-line bg-alert p-2.5 text-sm text-urgent">
-          ⚠️ Veedu is using {warnings.map((w) => `${Math.round(w.share * 100)}% of its free ${w.what}`).join(" and ")}.{" "}
+        <div
+          role="alert"
+          className="mb-3 rounded-lg border border-alert-line bg-alert p-2.5 text-sm text-urgent"
+        >
+          ⚠️ Veedu is using{" "}
+          {warnings.map((w) => `${Math.round(w.share * 100)}% of its free ${w.what}`).join(" and ")}
+          .{" "}
           <Link href="/settings" className="font-bold underline">
             See usage
           </Link>
@@ -108,7 +128,9 @@ export function Dashboard() {
         )}
       </Sec>
 
-      <Sec title={`Today · ${formatToronto(now, { weekday: "long", month: "short", day: "numeric" })}`}>
+      <Sec
+        title={`Today · ${formatToronto(now, { weekday: "long", month: "short", day: "numeric" })}`}
+      >
         <DayItems list={byDay.get(today) ?? []} empty="Nothing on the calendar today." />
       </Sec>
 
@@ -126,16 +148,21 @@ export function Dashboard() {
                 onClick={() => setPicked(d)}
                 className={`flex min-h-14 flex-col items-center rounded-lg border px-0.5 py-1.5 text-[11px] text-ink-2 ${d === today ? "border-red-oxide bg-alert" : sel ? "border-teak bg-sunken" : "border-line bg-card"}`}
               >
-                <span aria-hidden="true">{dayLabel(d, { weekday: "short" })}</span>
+                <span aria-hidden="true">{formatDay(d, { weekday: "short" })}</span>
                 <b className="text-[15px] text-ink" aria-hidden="true">
                   {Number(d.slice(8))}
                 </b>
                 <span className="sr-only">
-                  {dayLabel(d, { weekday: "long", month: "long", day: "numeric" })}, {list.length} item{list.length === 1 ? "" : "s"}
+                  {formatDay(d, { weekday: "long", month: "long", day: "numeric" })}, {list.length}{" "}
+                  item{list.length === 1 ? "" : "s"}
                 </span>
                 <span className="mt-1 flex min-h-[6px] justify-center gap-[3px]">
                   {colors.map((c) => (
-                    <i key={c} className="block h-[6px] w-[6px] rounded-full" style={{ background: c }} />
+                    <i
+                      key={c}
+                      className="block h-[6px] w-[6px] rounded-full"
+                      style={{ background: c }}
+                    />
                   ))}
                 </span>
               </button>
@@ -144,17 +171,27 @@ export function Dashboard() {
         </div>
         {picked && picked !== today && (
           <div className="mt-2">
-            <div className="text-xs font-bold text-ink-2">{dayLabel(picked, { weekday: "long", month: "short", day: "numeric" })}</div>
+            <div className="text-xs font-bold text-ink-2">
+              {formatDay(picked, { weekday: "long", month: "short", day: "numeric" })}
+            </div>
             <DayItems list={byDay.get(picked) ?? []} empty="Nothing planned." />
           </div>
         )}
       </Sec>
 
-      <Sec title="Pending" right={<button type="button" className={`${linkBtn} normal-case tracking-normal`} onClick={() => goToRoom("office")}>All tasks</button>}>
-        {pendingTasks.length === 0 && pendingChores.length === 0 && <p className="m-0 text-sm text-ink-2">All clear.</p>}
-        {pendingChores.map((c) => (
-          <PendingRow key={c.id} title={c.title} sub={`Chore · ${dueLabel(c.next_due_at, false, now)}`} overdue={dueState(c.next_due_at, now) === "overdue"} who={c.assignee_id} onOpen={() => goToRoom("wash")} />
-        ))}
+      <Sec
+        title="Pending"
+        right={
+          <button
+            type="button"
+            className={`${linkBtn} normal-case tracking-normal`}
+            onClick={() => goToRoom("office")}
+          >
+            All tasks
+          </button>
+        }
+      >
+        {pendingTasks.length === 0 && <p className="m-0 text-sm text-ink-2">All clear.</p>}
         {pendingTasks.map((t) => (
           <PendingRow
             key={t.id}
@@ -175,14 +212,25 @@ function DayItems({ list, empty }: { list: CalItem[]; empty: string }) {
   return (
     <>
       {list.map((i) => (
-        <div key={i.key} className="flex min-h-10 items-center gap-2 border-b border-dashed border-line py-1 text-sm last:border-b-0">
-          <span className="h-7 w-1 flex-none rounded-full" style={{ background: i.color }} aria-hidden="true" />
+        <div
+          key={i.key}
+          className="flex min-h-10 items-center gap-2 border-b border-dashed border-line py-1 text-sm last:border-b-0"
+        >
+          <span
+            className="h-7 w-1 flex-none rounded-full"
+            style={{ background: i.color }}
+            aria-hidden="true"
+          />
           <span className="min-w-0 grow">
             {i.kind === "milestone" && "🎉 "}
             {i.title}
             <span className="block text-xs text-ink-2">
-              {i.allDay ? (i.sub ?? "All day") : formatToronto(i.start, { hour: "numeric", minute: "2-digit" })}
-              {!i.allDay && i.end > i.start ? ` – ${formatToronto(i.end, { hour: "numeric", minute: "2-digit" })}` : ""}
+              {i.allDay
+                ? (i.sub ?? "All day")
+                : formatToronto(i.start, { hour: "numeric", minute: "2-digit" })}
+              {!i.allDay && i.end > i.start
+                ? ` – ${formatToronto(i.end, { hour: "numeric", minute: "2-digit" })}`
+                : ""}
             </span>
           </span>
           {i.kind !== "milestone" && <WhoChip memberId={i.who} small />}
@@ -192,12 +240,30 @@ function DayItems({ list, empty }: { list: CalItem[]; empty: string }) {
   );
 }
 
-function PendingRow({ title, sub, overdue, who, onOpen }: { title: string; sub: string; overdue: boolean; who: string | null; onOpen: () => void }) {
+function PendingRow({
+  title,
+  sub,
+  overdue,
+  who,
+  onOpen,
+}: {
+  title: string;
+  sub: string;
+  overdue: boolean;
+  who: string | null;
+  onOpen: () => void;
+}) {
   return (
-    <button type="button" onClick={onOpen} className="flex min-h-11 w-full items-center gap-2 border-b border-dashed border-line py-1 text-left text-sm last:border-b-0">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex min-h-11 w-full items-center gap-2 border-b border-dashed border-line py-1 text-left text-sm last:border-b-0"
+    >
       <span className="grow">
         {title}
-        <span className={`block text-xs ${overdue ? "font-bold text-urgent" : "text-ink-2"}`}>{sub}</span>
+        <span className={`block text-xs ${overdue ? "font-bold text-urgent" : "text-ink-2"}`}>
+          {sub}
+        </span>
       </span>
       <WhoChip memberId={who} small />
     </button>
@@ -216,7 +282,10 @@ export function TogetherCounter() {
     <Sec title="Together">
       <div className="rounded-lg border border-line bg-card p-3 text-center">
         <div className="font-serif text-[28px] font-semibold">{days.toLocaleString("en-CA")}</div>
-        <div className="text-[12.5px] text-ink-2">days together · since {dayLabel(since, { month: "short", day: "numeric", year: "numeric" })}</div>
+        <div className="text-[12.5px] text-ink-2">
+          days together · since{" "}
+          {formatDay(since, { month: "short", day: "numeric", year: "numeric" })}
+        </div>
       </div>
     </Sec>
   );
@@ -248,7 +317,10 @@ export function ActivityFeed() {
   return (
     <Sec title="Recent activity">
       {rows.map((a) => (
-        <p key={a.id} className="m-0 border-b border-dashed border-line py-1.5 text-sm last:border-b-0">
+        <p
+          key={a.id}
+          className="m-0 border-b border-dashed border-line py-1.5 text-sm last:border-b-0"
+        >
           <b>{byId(a.actor_id)?.display_name ?? "Someone"}</b> {a.summary}
           <span className="text-xs text-ink-2"> · {ago(a.created_at)}</span>
         </p>

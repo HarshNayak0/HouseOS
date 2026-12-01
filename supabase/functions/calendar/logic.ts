@@ -2,7 +2,20 @@
  * Pure helpers for the `calendar` Edge Function (Web Crypto + data mapping only; unit-tested in Node).
  */
 
-import { aesKey, b64, b64url, dec, enc, hmacSha256, keyBytes, open, seal, timingSafeEqual, unb64, unb64url } from "../_shared/crypto.ts";
+import {
+  aesKey,
+  b64,
+  b64url,
+  dec,
+  enc,
+  hmacSha256,
+  keyBytes,
+  open,
+  seal,
+  timingSafeEqual,
+  unb64,
+  unb64url,
+} from "../_shared/crypto.ts";
 import { TZ, zonedAt } from "../_shared/tz.ts";
 export { allowedOrigin } from "../_shared/http.ts";
 export { TZ };
@@ -33,14 +46,19 @@ export async function signState(s: OAuthState, keyB64: string): Promise<string> 
   return body + "." + b64url(await hmac(body, keyB64));
 }
 
-export async function verifyState(token: string, keyB64: string, now = Date.now()): Promise<OAuthState | null> {
+export async function verifyState(
+  token: string,
+  keyB64: string,
+  now = Date.now(),
+): Promise<OAuthState | null> {
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
   if (!timingSafeEqual(b64url(await hmac(body, keyB64)), sig)) return null;
   try {
     const s = JSON.parse(dec.decode(unb64url(body))) as OAuthState;
     if (typeof s.member !== "string" || typeof s.exp !== "number" || s.exp < now) return null;
-    if (typeof s.to !== "string" || !s.to.startsWith("/") || s.to.startsWith("//")) s.to = "/settings";
+    if (typeof s.to !== "string" || !s.to.startsWith("/") || s.to.startsWith("//"))
+      s.to = "/settings";
     return s;
   } catch {
     return null;
@@ -81,7 +99,9 @@ export function toCacheRow(e: GoogleEvent): CacheRow | null {
   if (e.status === "cancelled" || !e.start || !e.end) return null;
   const allDay = !!e.start.date && !e.start.dateTime;
   const starts = allDay ? torontoMidnight(e.start.date!) : new Date(e.start.dateTime!);
-  const ends = allDay ? torontoMidnight(e.end.date ?? e.start.date!) : new Date(e.end.dateTime ?? e.start.dateTime!);
+  const ends = allDay
+    ? torontoMidnight(e.end.date ?? e.start.date!)
+    : new Date(e.end.dateTime ?? e.start.dateTime!);
   if (isNaN(starts.getTime()) || isNaN(ends.getTime())) return null;
   return {
     google_event_id: e.id,
@@ -115,7 +135,11 @@ export function toGoogleBody(e: EventInput) {
     description: e.description?.slice(0, 1000) || undefined,
   };
   if (e.all_day) return { ...base, start: { date: e.start }, end: { date: e.end } };
-  return { ...base, start: { dateTime: e.start, timeZone: TZ }, end: { dateTime: e.end, timeZone: TZ } };
+  return {
+    ...base,
+    start: { dateTime: e.start, timeZone: TZ },
+    end: { dateTime: e.end, timeZone: TZ },
+  };
 }
 
 export function validateEventInput(x: unknown): EventInput | string {
@@ -125,7 +149,8 @@ export function validateEventInput(x: unknown): EventInput | string {
   if (typeof e.all_day !== "boolean") return "Missing all_day";
   if (typeof e.start !== "string" || typeof e.end !== "string") return "Missing start or end";
   if (e.all_day) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.start) || !/^\d{4}-\d{2}-\d{2}$/.test(e.end)) return "Use YYYY-MM-DD for all-day events";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.start) || !/^\d{4}-\d{2}-\d{2}$/.test(e.end))
+      return "Use YYYY-MM-DD for all-day events";
     if (e.end <= e.start) return "End must be after start";
   } else {
     const s = Date.parse(e.start),

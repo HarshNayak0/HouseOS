@@ -33,11 +33,17 @@ export function hasWebGL(): boolean {
 }
 
 export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 /** Decide which view to show (SPEC §3.4). */
-export function chooseView(opts: { pref: ViewPref | null; webgl: boolean; reducedMotion: boolean }): {
+export function chooseView(opts: {
+  pref: ViewPref | null;
+  webgl: boolean;
+  reducedMotion: boolean;
+}): {
   view: ViewPref;
   reason: "no-webgl" | "pref" | "reduced-motion" | "default";
 } {
@@ -101,7 +107,11 @@ export function writeEveningPref(v: EveningPref) {
  * Whether the house shows evening. A tap on the header button overrides it for this visit; in automatic
  * mode the override lapses at the next sunset or sunrise, so the house never gets stuck in the wrong mode.
  */
-export function resolveEvening(pref: EveningPref, autoNow: boolean, override: { value: boolean; auto: boolean } | null): boolean {
+export function resolveEvening(
+  pref: EveningPref,
+  autoNow: boolean,
+  override: { value: boolean; auto: boolean } | null,
+): boolean {
   if (override && (pref !== "auto" || override.auto === autoNow)) return override.value;
   return pref === "day" ? false : pref === "evening" ? true : autoNow;
 }

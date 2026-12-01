@@ -128,6 +128,9 @@ export async function buildHouse(opts: BuildOptions): Promise<HouseModel> {
     ...roofRefs,
     ...furniture,
     ...backyard,
-    stats: { meshesBefore: a.before + b.before + c.before, meshesAfter: a.after + b.after + c.after },
+    stats: {
+      meshesBefore: a.before + b.before + c.before,
+      meshesAfter: a.after + b.after + c.after,
+    },
   };
 }

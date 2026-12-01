@@ -26,7 +26,15 @@ describe("house layout matches SPEC §3.1 footprints", () => {
   });
 
   it("has a route id for every room", () => {
-    expect(ROOM_IDS).toEqual(["living", "kitchen", "bedroom", "office", "wash", "closet", "backyard"]);
+    expect(ROOM_IDS).toEqual([
+      "living",
+      "kitchen",
+      "bedroom",
+      "office",
+      "wash",
+      "closet",
+      "backyard",
+    ]);
     expect(isRoomId("kitchen")).toBe(true);
     expect(isRoomId("laundry")).toBe(false);
   });

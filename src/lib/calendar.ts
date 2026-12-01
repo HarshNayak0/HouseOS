@@ -2,7 +2,7 @@
 
 /**
  * Calendar: calls to the `calendar` Edge Function, plus one merged list of everything that belongs on
- * the calendar (Google events, tasks and chores with dates, milestones), coloured by person.
+ * the calendar (Google events, tasks with dates, milestones), coloured by person.
  */
 import { useEffect } from "react";
 import { PERSON_COLORS } from "@/lib/colors";
@@ -11,7 +11,6 @@ import { callFunction } from "@/lib/functions";
 import { useHousehold } from "@/lib/household";
 import { live, useRows, type BaseRow } from "@/lib/lists/rows";
 import { torontoDayKey, torontoToUtc } from "@/lib/time";
-import type { Chore } from "@/panels/Chores";
 import type { DateIdea } from "@/panels/Dates";
 import type { Trip } from "@/panels/Trips";
 import type { VaultItemRow } from "@/lib/vault";
@@ -63,7 +62,8 @@ export interface GiftIdea extends BaseRow {
   notes: string | null;
 }
 
-export const callCalendar = <T = unknown,>(path: string, body: Record<string, unknown> = {}) => callFunction<T>("calendar", path, body);
+export const callCalendar = <T = unknown>(path: string, body: Record<string, unknown> = {}) =>
+  callFunction<T>("calendar", path, body);
 
 /** Ask for a calendar sync once when the app opens (the schedule covers the rest). */
 export function useSyncOnOpen() {
@@ -77,9 +77,10 @@ export function useSyncOnOpen() {
 
 export { milestoneLabel };
 /** Next yearly occurrence of a milestone (Toronto day) and the number of years it marks. */
-export const nextOccurrence = (base: string, today = torontoDayKey(new Date())) => nextMilestone(base, today);
+export const nextOccurrence = (base: string, today = torontoDayKey(new Date())) =>
+  nextMilestone(base, today);
 
-export type ItemKind = "event" | "task" | "chore" | "milestone" | "trip" | "date" | "renewal";
+export type ItemKind = "event" | "task" | "milestone" | "trip" | "date" | "renewal";
 export interface CalItem {
   key: string;
   kind: ItemKind;
@@ -107,7 +108,6 @@ export function useCalendarItems() {
   const sources = useRows<CalendarSource>("calendar_sources");
   const events = useRows<CachedEvent>("calendar_event_cache");
   const tasks = useRows<Task>("tasks");
-  const chores = useRows<Chore>("chores");
   const milestones = useRows<Milestone>("milestones");
   const trips = useRows<Trip>("trips");
   const dates = useRows<DateIdea>("date_ideas");
@@ -121,22 +121,42 @@ export function useCalendarItems() {
     const src = srcById.get(e.source_id);
     if (!src) continue;
     // the Us calendar shows up in both accounts: show each event once
-    const dedupe = src.is_us_calendar ? `us:${e.google_event_id}` : `${src.id}:${e.google_event_id}`;
+    const dedupe = src.is_us_calendar
+      ? `us:${e.google_event_id}`
+      : `${src.id}:${e.google_event_id}`;
     if (seen.has(dedupe)) continue;
     seen.add(dedupe);
     const who = src.is_us_calendar ? null : src.member_id;
     const start = new Date(e.starts_at);
-    items.push({ key: `e:${e.id}`, kind: "event", title: e.summary ?? "(busy)", start, end: new Date(e.ends_at), allDay: e.all_day, color: colorOf(who), who, day: torontoDayKey(start), event: e, source: src });
+    items.push({
+      key: `e:${e.id}`,
+      kind: "event",
+      title: e.summary ?? "(busy)",
+      start,
+      end: new Date(e.ends_at),
+      allDay: e.all_day,
+      color: colorOf(who),
+      who,
+      day: torontoDayKey(start),
+      event: e,
+      source: src,
+    });
   }
   for (const t of live(tasks.data)) {
     if (!t.due_at || t.completed_at) continue;
     const start = new Date(t.due_at);
-    items.push({ key: `t:${t.id}`, kind: "task", title: t.title, start, end: start, allDay: !t.due_has_time, color: colorOf(t.assignee_id), who: t.assignee_id, day: torontoDayKey(start), sub: "Task" });
-  }
-  for (const c of live(chores.data)) {
-    if (c.paused) continue;
-    const start = new Date(c.next_due_at);
-    items.push({ key: `c:${c.id}`, kind: "chore", title: c.title, start, end: start, allDay: true, color: colorOf(c.assignee_id), who: c.assignee_id, day: torontoDayKey(start), sub: "Chore" });
+    items.push({
+      key: `t:${t.id}`,
+      kind: "task",
+      title: t.title,
+      start,
+      end: start,
+      allDay: !t.due_has_time,
+      color: colorOf(t.assignee_id),
+      who: t.assignee_id,
+      day: torontoDayKey(start),
+      sub: "Task",
+    });
   }
   for (const m of live(milestones.data)) {
     const n = nextOccurrence(m.base_date);
@@ -144,7 +164,18 @@ export function useCalendarItems() {
       const [y, mo, d] = date.split("-").map(Number);
       const start = torontoToUtc(y, mo, d, 0, 0);
       const years = y - Number(m.base_date.slice(0, 4));
-      items.push({ key: `m:${m.id}:${date}`, kind: "milestone", title: m.title, start, end: start, allDay: true, color: "#B8893B", who: m.person_id, day: date, sub: milestoneLabel(m.kind, years) });
+      items.push({
+        key: `m:${m.id}:${date}`,
+        kind: "milestone",
+        title: m.title,
+        start,
+        end: start,
+        allDay: true,
+        color: "#B8893B",
+        who: m.person_id,
+        day: date,
+        sub: milestoneLabel(m.kind, years),
+      });
     }
   }
   for (const t of live(trips.data)) {
@@ -153,21 +184,56 @@ export function useCalendarItems() {
     const start = torontoToUtc(y, mo, d, 0, 0);
     // all-day spans end at the start of the day after the last day
     const end = new Date(torontoToUtc(y2, mo2, d2, 12, 0).getTime() + 12 * 3_600_000);
-    items.push({ key: `trip:${t.id}`, kind: "trip", title: `🧳 ${t.title}`, start, end, allDay: true, color: colorOf(null), who: null, day: t.starts_on, sub: t.destination ?? "Trip" });
+    items.push({
+      key: `trip:${t.id}`,
+      kind: "trip",
+      title: `🧳 ${t.title}`,
+      start,
+      end,
+      allDay: true,
+      color: colorOf(null),
+      who: null,
+      day: t.starts_on,
+      sub: t.destination ?? "Trip",
+    });
   }
   // planned dates already on Google Calendar show up as events; the rest show here
   for (const d of live(dates.data)) {
     if (d.status !== "planned" || !d.planned_for || d.calendar_event_id) continue;
     const start = new Date(d.planned_for);
-    items.push({ key: `date:${d.id}`, kind: "date", title: `💛 ${d.title}`, start, end: start, allDay: false, color: colorOf(null), who: null, day: torontoDayKey(start), sub: "Date night" });
+    items.push({
+      key: `date:${d.id}`,
+      kind: "date",
+      title: `💛 ${d.title}`,
+      start,
+      end: start,
+      allDay: false,
+      color: colorOf(null),
+      who: null,
+      day: torontoDayKey(start),
+      sub: "Date night",
+    });
   }
   // lease and insurance renewals (labels and dates only; the details stay locked in the vault)
   for (const v of live(vault.data)) {
     if (!v.renewal_date) continue;
     const [y, mo, d] = v.renewal_date.split("-").map(Number);
     const start = torontoToUtc(y, mo, d, 0, 0);
-    items.push({ key: `r:${v.id}`, kind: "renewal", title: `🔔 ${v.label}`, start, end: start, allDay: true, color: "#B8893B", who: null, day: v.renewal_date, sub: "Renewal" });
+    items.push({
+      key: `r:${v.id}`,
+      kind: "renewal",
+      title: `🔔 ${v.label}`,
+      start,
+      end: start,
+      allDay: true,
+      color: "#B8893B",
+      who: null,
+      day: v.renewal_date,
+      sub: "Renewal",
+    });
   }
-  items.sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.getTime() - b.start.getTime());
+  items.sort(
+    (a, b) => Number(b.allDay) - Number(a.allDay) || a.start.getTime() - b.start.getTime(),
+  );
   return { items, sources: live(sources.data), loading: events.isLoading || sources.isLoading };
 }

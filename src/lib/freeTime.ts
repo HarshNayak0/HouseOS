@@ -43,7 +43,14 @@ export interface FreeSlot {
  * @param durationHours how long the date takes; 24 or more means a weekend (Saturday and Sunday both free).
  * @param blockedDays days that are out entirely (trips).
  */
-export function findFreeSlots(opts: { busy: Span[]; blockedDays?: Set<string>; from: number; durationHours: number; days?: number; max?: number }): FreeSlot[] {
+export function findFreeSlots(opts: {
+  busy: Span[];
+  blockedDays?: Set<string>;
+  from: number;
+  durationHours: number;
+  days?: number;
+  max?: number;
+}): FreeSlot[] {
   const { busy, blockedDays = new Set(), from, durationHours, days = 14, max = 6 } = opts;
   const out: FreeSlot[] = [];
   const first = torontoDayKey(new Date(from));
@@ -55,7 +62,8 @@ export function findFreeSlots(opts: { busy: Span[]; blockedDays?: Set<string>; f
       if (weekdayMon(day) !== 5 || blockedDays.has(addDays(day, 1))) continue;
       const span: Span = [window(day)[0], window(addDays(day, 1))[1]];
       if (span[0] < from) continue;
-      if (!busy.some(([s, e]) => s < span[1] && e > span[0])) out.push({ day, start: new Date(span[0]) });
+      if (!busy.some(([s, e]) => s < span[1] && e > span[0]))
+        out.push({ day, start: new Date(span[0]) });
       continue;
     }
     const t = earliest(window(day), from, durationHours * 3_600_000, busy);
@@ -65,6 +73,17 @@ export function findFreeSlots(opts: { busy: Span[]; blockedDays?: Set<string>; f
 }
 
 /** Busy spans from cached calendar events (timed only) on the given calendars. */
-export function busyFromEvents(events: { source_id: string; starts_at: string; ends_at: string; all_day: boolean; deleted_at?: string | null }[], sourceIds: Set<string>): Span[] {
-  return events.filter((e) => !e.deleted_at && !e.all_day && sourceIds.has(e.source_id)).map((e) => [Date.parse(e.starts_at), Date.parse(e.ends_at)]);
+export function busyFromEvents(
+  events: {
+    source_id: string;
+    starts_at: string;
+    ends_at: string;
+    all_day: boolean;
+    deleted_at?: string | null;
+  }[],
+  sourceIds: Set<string>,
+): Span[] {
+  return events
+    .filter((e) => !e.deleted_at && !e.all_day && sourceIds.has(e.source_id))
+    .map((e) => [Date.parse(e.starts_at), Date.parse(e.ends_at)]);
 }

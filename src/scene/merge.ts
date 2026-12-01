@@ -12,7 +12,10 @@ const ATTRS = ["position", "normal", "uv"] as const;
 export function mergeStatic(container: THREE.Object3D): { before: number; after: number } {
   container.updateMatrixWorld(true);
   const inv = container.matrixWorld.clone().invert();
-  const buckets = new Map<string, { mat: THREE.Material; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }>();
+  const buckets = new Map<
+    string,
+    { mat: THREE.Material; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }
+  >();
   const remove: THREE.Mesh[] = [];
   let before = 0;
 
@@ -67,7 +70,13 @@ export function mergeStatic(container: THREE.Object3D): { before: number; after:
   const prune = (o: THREE.Object3D) => {
     for (const c of [...o.children]) {
       prune(c);
-      if (c.type === "Group" && c.children.length === 0 && !c.userData.keep && !c.userData.mergeRoot) c.removeFromParent();
+      if (
+        c.type === "Group" &&
+        c.children.length === 0 &&
+        !c.userData.keep &&
+        !c.userData.mergeRoot
+      )
+        c.removeFromParent();
     }
   };
   prune(container);

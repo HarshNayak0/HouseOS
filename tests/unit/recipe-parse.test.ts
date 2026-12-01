@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { captionByRules, extractJsonLdRecipe, formatQty, htmlToText, isoMinutes, parseIngredient, parseQty } from "../../supabase/functions/_shared/recipe";
+import {
+  captionByRules,
+  extractJsonLdRecipe,
+  formatQty,
+  htmlToText,
+  isoMinutes,
+  parseIngredient,
+  parseQty,
+} from "../../supabase/functions/_shared/recipe";
 
 describe("quantities", () => {
   it("parses fractions, mixed numbers, unicode and ranges", () => {
@@ -24,7 +32,10 @@ describe("quantities", () => {
 
 describe("ingredient lines", () => {
   it.each([
-    ["2 ½ cups basmati rice, rinsed", { qty: 2.5, unit: "cup", item: "basmati rice", note: "rinsed" }],
+    [
+      "2 ½ cups basmati rice, rinsed",
+      { qty: 2.5, unit: "cup", item: "basmati rice", note: "rinsed" },
+    ],
     ["1 tsp turmeric", { qty: 1, unit: "tsp", item: "turmeric", note: null }],
     ["3 cloves garlic (crushed)", { qty: 3, unit: "clove", item: "garlic", note: "crushed" }],
     ["400 g chicken thighs", { qty: 400, unit: "g", item: "chicken thighs", note: null }],
@@ -37,7 +48,8 @@ describe("ingredient lines", () => {
 });
 
 describe("JSON-LD extraction", () => {
-  const page = (ld: unknown) => `<html><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>x</body></html>`;
+  const page = (ld: unknown) =>
+    `<html><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>x</body></html>`;
   it("reads a plain Recipe", () => {
     const r = extractJsonLdRecipe(
       page({
@@ -53,11 +65,22 @@ describe("JSON-LD extraction", () => {
         recipeCuisine: "Indian",
         keywords: "fish, curry",
         recipeIngredient: ["500 g kingfish", "1 tbsp coconut oil"],
-        recipeInstructions: [{ "@type": "HowToStep", text: "Marinate the fish." }, { "@type": "HowToStep", text: "Simmer &amp; serve." }],
+        recipeInstructions: [
+          { "@type": "HowToStep", text: "Marinate the fish." },
+          { "@type": "HowToStep", text: "Simmer &amp; serve." },
+        ],
       }),
       "https://ex.com/fish",
     )!;
-    expect(r).toMatchObject({ title: "Kerala Fish Curry", servings: 4, prep_min: 15, cook_min: 65, creator: "Maria", image_url: "https://ex.com/a.jpg", method: "json-ld" });
+    expect(r).toMatchObject({
+      title: "Kerala Fish Curry",
+      servings: 4,
+      prep_min: 15,
+      cook_min: 65,
+      creator: "Maria",
+      image_url: "https://ex.com/a.jpg",
+      method: "json-ld",
+    });
     expect(r.ingredients[0]).toMatchObject({ qty: 500, unit: "g", item: "kingfish" });
     expect(r.steps).toEqual(["Marinate the fish.", "Simmer & serve."]);
     expect(r.tags).toEqual(["Dinner", "Indian", "fish", "curry"]);
@@ -71,7 +94,13 @@ describe("JSON-LD extraction", () => {
             "@type": ["Recipe", "NewsArticle"],
             name: "Appam",
             image: { "@type": "ImageObject", url: "https://ex.com/appam.jpg" },
-            recipeInstructions: [{ "@type": "HowToSection", name: "Batter", itemListElement: [{ text: "Soak rice." }, { text: "Grind." }] }],
+            recipeInstructions: [
+              {
+                "@type": "HowToSection",
+                name: "Batter",
+                itemListElement: [{ text: "Soak rice." }, { text: "Grind." }],
+              },
+            ],
             recipeIngredient: "2 cups raw rice",
           },
         ],
@@ -83,7 +112,9 @@ describe("JSON-LD extraction", () => {
     expect(r.steps).toEqual(["Soak rice.", "Grind."]);
   });
   it("returns null without recipe data, and skips broken JSON", () => {
-    expect(extractJsonLdRecipe('<script type="application/ld+json">{broken</script>', "https://x")).toBeNull();
+    expect(
+      extractJsonLdRecipe('<script type="application/ld+json">{broken</script>', "https://x"),
+    ).toBeNull();
     expect(extractJsonLdRecipe(page({ "@type": "Article" }), "https://x")).toBeNull();
   });
   it("parses durations", () => {
@@ -92,13 +123,18 @@ describe("JSON-LD extraction", () => {
     expect(isoMinutes("soon")).toBeNull();
   });
   it("turns a page into plain text for the AI fallback", () => {
-    expect(htmlToText("<style>x{}</style><h1>Puttu</h1><script>bad()</script><p>Steam it.</p>")).toBe("Puttu Steam it.");
+    expect(
+      htmlToText("<style>x{}</style><h1>Puttu</h1><script>bad()</script><p>Steam it.</p>"),
+    ).toBe("Puttu Steam it.");
   });
 });
 
 describe("caption fallback (no AI)", () => {
   it("splits amounts from steps and finds the creator", () => {
-    const d = captionByRules("Easy mango lassi 🥭\n1 cup mango pulp\n½ cup yogurt\n2 tbsp sugar\nBlend everything until smooth.\nServe chilled!\n#lassi #summer\nRecipe by @chef.anu", null);
+    const d = captionByRules(
+      "Easy mango lassi 🥭\n1 cup mango pulp\n½ cup yogurt\n2 tbsp sugar\nBlend everything until smooth.\nServe chilled!\n#lassi #summer\nRecipe by @chef.anu",
+      null,
+    );
     expect(d.title).toBe("Easy mango lassi 🥭");
     expect(d.ingredients.map((i) => i.item)).toEqual(["mango pulp", "yogurt", "sugar"]);
     expect(d.steps).toContain("Blend everything until smooth.");
@@ -107,7 +143,11 @@ describe("caption fallback (no AI)", () => {
   });
 });
 
-import { isInstagram, isSafePublicUrl, normalizeAiDraft } from "../../supabase/functions/_shared/recipe";
+import {
+  isInstagram,
+  isSafePublicUrl,
+  normalizeAiDraft,
+} from "../../supabase/functions/_shared/recipe";
 
 describe("AI answer validation", () => {
   it("keeps good fields and flags missing amounts", () => {
@@ -150,7 +190,15 @@ describe("link checks", () => {
   });
   it("refuses local and private addresses", () => {
     expect(isSafePublicUrl("https://www.seriouseats.com/x")).toBe(true);
-    for (const bad of ["http://localhost:3000", "http://169.254.169.254/latest", "http://10.0.0.1/", "https://[::1]/", "ftp://x.com/a", "https://user:pw@x.com", "http://intranet/"])
+    for (const bad of [
+      "http://localhost:3000",
+      "http://169.254.169.254/latest",
+      "http://10.0.0.1/",
+      "https://[::1]/",
+      "ftp://x.com/a",
+      "https://user:pw@x.com",
+      "http://intranet/",
+    ])
       expect(isSafePublicUrl(bad)).toBe(false);
   });
 });
@@ -165,8 +213,14 @@ describe("screenshot checks", () => {
   });
   it("rejects too many, wrong types, bad data and huge files", () => {
     expect(validateScreenshots([img, img, img, img, img])).toBe("Up to 4 screenshots at a time");
-    expect(validateScreenshots([{ mime: "application/pdf", data: "AAAA" }])).toBe("Screenshots must be images");
-    expect(validateScreenshots([{ mime: "image/png", data: "not base64!" }])).toBe("Bad screenshot data");
-    expect(validateScreenshots([{ mime: "image/png", data: "A".repeat(2_100_000) }])).toMatch(/too large/);
+    expect(validateScreenshots([{ mime: "application/pdf", data: "AAAA" }])).toBe(
+      "Screenshots must be images",
+    );
+    expect(validateScreenshots([{ mime: "image/png", data: "not base64!" }])).toBe(
+      "Bad screenshot data",
+    );
+    expect(validateScreenshots([{ mime: "image/png", data: "A".repeat(2_100_000) }])).toMatch(
+      /too large/,
+    );
   });
 });

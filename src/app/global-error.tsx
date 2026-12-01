@@ -4,10 +4,25 @@
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: "system-ui, sans-serif", background: "#F6F1E7", color: "#3B2418", padding: 24 }}>
+      <body
+        style={{
+          fontFamily: "system-ui, sans-serif",
+          background: "#F6F1E7",
+          color: "#3B2418",
+          padding: 24,
+        }}
+      >
         <h1 style={{ fontSize: 22 }}>Veedu couldn&apos;t load</h1>
         <p>Reload the page. If it keeps happening, send a screenshot of this.</p>
-        <pre style={{ whiteSpace: "pre-wrap", background: "#f3ead9", padding: 12, borderRadius: 8, fontSize: 12 }}>
+        <pre
+          style={{
+            whiteSpace: "pre-wrap",
+            background: "#f3ead9",
+            padding: 12,
+            borderRadius: 8,
+            fontSize: 12,
+          }}
+        >
           {error.name}: {error.message}
           {error.digest ? `\ndigest ${error.digest}` : ""}
           {`\nversion ${process.env.NEXT_PUBLIC_BUILD}`}

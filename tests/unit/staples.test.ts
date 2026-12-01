@@ -3,7 +3,12 @@ import { dueStaples, type FrequencyRow } from "@/lib/staples";
 
 const now = Date.parse("2026-11-24T17:00:00Z");
 const daysAgo = (d: number) => new Date(now - d * 86_400_000).toISOString();
-const row = (name: string, times: number, firstDaysAgo: number, lastDaysAgo: number): FrequencyRow => ({
+const row = (
+  name: string,
+  times: number,
+  firstDaysAgo: number,
+  lastDaysAgo: number,
+): FrequencyRow => ({
   normalized_name: name.toLowerCase(),
   display_name: name,
   times_added: times,
@@ -22,10 +27,12 @@ describe("staples", () => {
       row("Cake", 3, 3, 1), // added 3 times in two days: no rhythm
       row("Paneer", 3, 200, 150), // stopped buying it long ago
     ];
-    expect(dueStaples(rows, new Set(), now).map((s) => [s.name, s.everyDays, s.sinceDays])).toEqual([
-      ["Rice", 14, 32],
-      ["Milk", 5, 8],
-    ]);
+    expect(dueStaples(rows, new Set(), now).map((s) => [s.name, s.everyDays, s.sinceDays])).toEqual(
+      [
+        ["Rice", 14, 32],
+        ["Milk", 5, 8],
+      ],
+    );
   });
   it("skips anything already on the list", () => {
     expect(dueStaples([row("Milk", 5, 28, 8)], new Set(["milk"]), now)).toEqual([]);

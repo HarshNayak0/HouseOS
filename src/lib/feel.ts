@@ -74,7 +74,9 @@ let master: GainNode | null = null;
 function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
@@ -300,7 +302,11 @@ export function setAmbience(want: Ambience[]) {
     return;
   }
   for (const k of want)
-    if (!layers.has(k)) layers.set(k, k === "rain" ? rainLayer(ac) : k === "crickets" ? cricketsLayer(ac) : birdsLayer(ac));
+    if (!layers.has(k))
+      layers.set(
+        k,
+        k === "rain" ? rainLayer(ac) : k === "crickets" ? cricketsLayer(ac) : birdsLayer(ac),
+      );
 }
 
 /** Weather codes that mean rain or showers (Open-Meteo / WMO). */

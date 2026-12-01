@@ -55,7 +55,8 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
     b.box(M.teak, 0.05, 1.25, 0.05, 0.45, 0, -0.05, g);
     const board = b.box(M.teak, 1.05, 0.72, 0.05, 0, 0.45, 0, g);
     board.rotation.x = -0.12;
-    b.box(color({ color: 0xd9c39a, roughness: 1 }), 0.95, 0.62, 0.02, 0, 0.5, 0.03, g).rotation.x = -0.12;
+    b.box(color({ color: 0xd9c39a, roughness: 1 }), 0.95, 0.62, 0.02, 0, 0.5, 0.03, g).rotation.x =
+      -0.12;
     (
       [
         [0xfff1b8, -0.28, 0.92],
@@ -65,7 +66,16 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
         [0xf6d0c8, 0.24, 0.62],
       ] as const
     ).forEach(([c, x, y]) => {
-      const n = b.box(color({ color: c, roughness: 1 }), 0.2, 0.18, 0.01, x, y, 0.06 - (y - 0.45) * 0.12, g);
+      const n = b.box(
+        color({ color: c, roughness: 1 }),
+        0.2,
+        0.18,
+        0.01,
+        x,
+        y,
+        0.06 - (y - 0.45) * 0.12,
+        g,
+      );
       n.rotation.x = -0.12;
       n.rotation.z = (rnd() - 0.5) * 0.2;
     });
@@ -96,17 +106,28 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
       z = 2.35;
     const u = b.mesh(
       new THREE.SphereGeometry(0.42, 28, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0xb87a3a, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({
+        color: 0xb87a3a,
+        metalness: 0.85,
+        roughness: 0.3,
+        side: THREE.DoubleSide,
+      }),
     );
     u.scale.y = 0.42;
     u.position.set(x, P + 0.2, z);
-    const wtr = b.mesh(new THREE.CircleGeometry(0.38, 24), new THREE.MeshStandardMaterial({ map: ctx.T.water, roughness: 0.15 }));
+    const wtr = b.mesh(
+      new THREE.CircleGeometry(0.38, 24),
+      new THREE.MeshStandardMaterial({ map: ctx.T.water, roughness: 0.15 }),
+    );
     wtr.rotation.x = -Math.PI / 2;
     wtr.position.set(x, P + 0.17, z);
     for (let i = 0; i < 9; i++) {
       const a = rnd() * 6.28,
         r = rnd() * 0.28;
-      const f = b.mesh(new THREE.SphereGeometry(0.045, 8, 6), color({ color: [0xff8c1a, 0xffd23f, 0xe8473a][i % 3], roughness: 0.8 }).m);
+      const f = b.mesh(
+        new THREE.SphereGeometry(0.045, 8, 6),
+        color({ color: [0xff8c1a, 0xffd23f, 0xe8473a][i % 3], roughness: 0.8 }).m,
+      );
       f.scale.y = 0.45;
       f.position.set(x + Math.cos(a) * r, P + 0.19, z + Math.sin(a) * r);
     }
@@ -170,7 +191,10 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
       const w = 0.04 + rnd() * 0.05,
         hh = 0.24 + rnd() * 0.12;
       b.box(
-        color({ color: [0x7a2f22, 0x2f4a5c, 0x4f7a3a, 0xb8893b, 0x3b2418, 0xe2d6bd][(rnd() * 6) | 0], roughness: 0.8 }),
+        color({
+          color: [0x7a2f22, 0x2f4a5c, 0x4f7a3a, 0xb8893b, 0x3b2418, 0xe2d6bd][(rnd() * 6) | 0],
+          roughness: 0.8,
+        }),
         0.26,
         hh,
         w,
@@ -219,7 +243,15 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
   b.cyl(M.brass, 0.16, 0.12, 0.12, 4.27, P + 0.97, -5.65);
   b.box(M.teak, 2.2, 0.04, 0.26, 5.2, P + 1.55, -5.85);
   for (let i = 0; i < 6; i++)
-    b.cyl(i % 2 ? M.brass : M.copper, 0.07 + rnd() * 0.04, 0.06, 0.16 + rnd() * 0.1, 4.3 + i * 0.36, P + 1.59, -5.85);
+    b.cyl(
+      i % 2 ? M.brass : M.copper,
+      0.07 + rnd() * 0.04,
+      0.06,
+      0.16 + rnd() * 0.1,
+      4.3 + i * 0.36,
+      P + 1.59,
+      -5.85,
+    );
   b.cyl(M.dark, 0.035, 0.035, 0.3, 6.65, P + 0.91, -4.9);
   b.box(M.white, 0.72, 1.85, 0.7, 6.6, P, -1.55); // fridge
   b.box(M.teak, 1.2, 0.05, 0.75, 4.8, P + 0.74, -3.4);
@@ -233,7 +265,10 @@ export function buildFurniture(ctx: BuildCtx): FurnitureRefs {
   for (const x of [4.45, 5.15]) b.cyl(M.teak, 0.17, 0.15, 0.48, x, P, -2.75, null, 14);
   b.cyl(M.wicker, 0.2, 0.17, 0.2, 4.8, P + 0.79, -3.4, null, 16);
   for (let i = 0; i < 4; i++) {
-    const f = b.mesh(new THREE.SphereGeometry(0.06, 10, 8), color({ color: [0xf2c230, 0x9bbf3a, 0xd9572b, 0xf2c230][i], roughness: 0.6 }).m);
+    const f = b.mesh(
+      new THREE.SphereGeometry(0.06, 10, 8),
+      color({ color: [0xf2c230, 0x9bbf3a, 0xd9572b, 0xf2c230][i], roughness: 0.6 }).m,
+    );
     f.position.set(4.72 + i * 0.06, P + 1.0, -3.4 + (i % 2) * 0.06);
   }
 

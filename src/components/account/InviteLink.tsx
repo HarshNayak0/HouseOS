@@ -11,7 +11,10 @@ export function InviteLink({ partnerHint = "your partner" }: { partnerHint?: str
   const [copied, setCopied] = useState(false);
   const make = async () => {
     setError(null);
-    const { data, error } = (await supabaseBrowser()?.rpc("create_invite")) ?? { data: null, error: null };
+    const { data, error } = (await supabaseBrowser()?.rpc("create_invite")) ?? {
+      data: null,
+      error: null,
+    };
     if (error || !data) return setError(error?.message ?? "Couldn't create a link");
     setLink(`${location.origin}/invite/${data as string}`);
   };
@@ -26,7 +29,10 @@ export function InviteLink({ partnerHint = "your partner" }: { partnerHint?: str
     }
   };
   const share = async () => {
-    if (link && navigator.share) await navigator.share({ title: "Veedu", text: "Come home to Veedu 🏡", url: link }).catch(() => {});
+    if (link && navigator.share)
+      await navigator
+        .share({ title: "Veedu", text: "Come home to Veedu 🏡", url: link })
+        .catch(() => {});
   };
   return (
     <div>
@@ -36,7 +42,13 @@ export function InviteLink({ partnerHint = "your partner" }: { partnerHint?: str
         </button>
       ) : (
         <>
-          <input readOnly value={link} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} className="min-h-11 w-full rounded-lg border border-line-strong bg-card px-3 font-mono text-xs" />
+          <input
+            readOnly
+            value={link}
+            aria-label="Invite link"
+            onFocus={(e) => e.currentTarget.select()}
+            className="min-h-11 w-full rounded-lg border border-line-strong bg-card px-3 font-mono text-xs"
+          />
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={btnPrimary} onClick={copy}>
               {copied ? "Copied ✓" : "Copy link"}
@@ -47,7 +59,9 @@ export function InviteLink({ partnerHint = "your partner" }: { partnerHint?: str
               </button>
             )}
           </div>
-          <p className="mt-2 text-xs text-ink-2">Works once, for 48 hours. Making a new link cancels this one.</p>
+          <p className="mt-2 text-xs text-ink-2">
+            Works once, for 48 hours. Making a new link cancels this one.
+          </p>
         </>
       )}
       {error && (

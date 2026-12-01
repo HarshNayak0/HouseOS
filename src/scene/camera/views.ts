@@ -17,15 +17,16 @@ export function views(w: number, h: number) {
   const portrait = isPortrait(w, h);
   const k = portrait ? 1.75 : 1;
   const extT = new THREE.Vector3(0, 2.4, 0);
-  const ext: View = { t: extT, p: extT.clone().add(new THREE.Vector3(14, 6.5, 19).multiplyScalar(k)) };
+  const ext: View = {
+    t: extT,
+    p: extT.clone().add(new THREE.Vector3(14, 6.5, 19).multiplyScalar(k)),
+  };
   const insT = new THREE.Vector3(portrait ? -0.6 : 0.5, 0.4, portrait ? -1.8 : -3.2);
-  const ins: View = { t: insT, p: insT.clone().add(new THREE.Vector3(9, 15.5, 15).multiplyScalar(k)) };
+  const ins: View = {
+    t: insT,
+    p: insT.clone().add(new THREE.Vector3(9, 15.5, 15).multiplyScalar(k)),
+  };
   return { ext, ins };
-}
-
-export function roomCenter(id: RoomId) {
-  const [x0, x1, z0, z1] = ROOMS[id].bounds;
-  return new THREE.Vector3((x0 + x1) / 2, P, (z0 + z1) / 2);
 }
 
 /** Screen area (in normalised device coords, -1..1, y up) not covered by the header or the panel. */
@@ -54,7 +55,9 @@ export function roomView(id: RoomId, w: number, h: number, fov = 42): View {
     yHi = yard ? 1.5 : P + 1.2;
   const c = new THREE.Vector3((x0 + x1) / 2, (yLo + yHi) / 2, (z0 + z1) / 2);
   // viewing direction from the prototype (camera sits up and to the front-right)
-  const dir = (yard ? new THREE.Vector3(3, 9, 11) : new THREE.Vector3(s * 0.35, s * 0.95 + 2.6, s * 0.85 + 2.4)).normalize();
+  const dir = (
+    yard ? new THREE.Vector3(3, 9, 11) : new THREE.Vector3(s * 0.35, s * 0.95 + 2.6, s * 0.85 + 2.4)
+  ).normalize();
   const f = dir.clone().negate();
   const r = new THREE.Vector3().crossVectors(f, UP).normalize();
   const u = new THREE.Vector3().crossVectors(r, f).normalize();
@@ -62,7 +65,9 @@ export function roomView(id: RoomId, w: number, h: number, fov = 42): View {
     tanX = tanY * (w / h);
 
   const corners: THREE.Vector3[] = [];
-  for (const x of [x0, x1]) for (const y of [yLo, yHi]) for (const z of [z0, z1]) corners.push(new THREE.Vector3(x, y, z).sub(c));
+  for (const x of [x0, x1])
+    for (const y of [yLo, yHi])
+      for (const z of [z0, z1]) corners.push(new THREE.Vector3(x, y, z).sub(c));
   // NDC extent of the room seen from distance d, looking at its centre
   const extent = (d: number) => {
     let nx0 = Infinity,
@@ -89,11 +94,12 @@ export function roomView(id: RoomId, w: number, h: number, fov = 42): View {
   let lo = 4,
     hi = 55;
   if (fits(lo)) hi = lo;
-  else for (let i = 0; i < 30; i++) {
-    const mid = (lo + hi) / 2;
-    if (fits(mid)) hi = mid;
-    else lo = mid;
-  }
+  else
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) hi = mid;
+      else lo = mid;
+    }
   const d = hi;
   // shift sideways so the room's centre on screen lands in the centre of the free region
   const e = extent(d);
@@ -112,9 +118,15 @@ export function roomView(id: RoomId, w: number, h: number, fov = 42): View {
  */
 export type ChoreSide = "all" | "wash" | "kitchen";
 /** On a tall phone screen the two rooms don't both fit at a useful size: show one side at a time. */
-export const choreSideFor = (w: number, h: number): ChoreSide => (isPortrait(w, h) ? "wash" : "all");
+export const choreSideFor = (w: number, h: number): ChoreSide =>
+  isPortrait(w, h) ? "wash" : "all";
 
-export function choreView(w: number, h: number, side: ChoreSide = choreSideFor(w, h), fov = 42): View {
+export function choreView(
+  w: number,
+  h: number,
+  side: ChoreSide = choreSideFor(w, h),
+  fov = 42,
+): View {
   // the area to fit: wash area plus the kitchen's sink side, floor to fridge top
   const x0 = side === "kitchen" ? 5.6 : 3.1,
     x1 = 7,
@@ -131,7 +143,9 @@ export function choreView(w: number, h: number, side: ChoreSide = choreSideFor(w
   const tanY = Math.tan(THREE.MathUtils.degToRad(fov / 2)),
     tanX = tanY * (w / h);
   const corners: THREE.Vector3[] = [];
-  for (const x of [x0, x1]) for (const y of [yLo, yHi]) for (const z of [z0, z1]) corners.push(new THREE.Vector3(x, y, z).sub(c));
+  for (const x of [x0, x1])
+    for (const y of [yLo, yHi])
+      for (const z of [z0, z1]) corners.push(new THREE.Vector3(x, y, z).sub(c));
   // no panel here: the whole screen below the header (and above the Back button) is free
   const free = { x0: -1, x1: 1, y0: -1 + (2 * 70) / h, y1: 1 - (2 * 110) / h };
   const extent = (d: number) => {
@@ -152,7 +166,9 @@ export function choreView(w: number, h: number, side: ChoreSide = choreSideFor(w
   };
   const fits = (d: number) => {
     const e = extent(d);
-    return e.nx1 - e.nx0 <= (free.x1 - free.x0) * 0.94 && e.ny1 - e.ny0 <= (free.y1 - free.y0) * 0.94;
+    return (
+      e.nx1 - e.nx0 <= (free.x1 - free.x0) * 0.94 && e.ny1 - e.ny0 <= (free.y1 - free.y0) * 0.94
+    );
   };
   let lo = 3,
     hi = 60;

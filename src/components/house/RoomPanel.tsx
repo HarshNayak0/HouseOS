@@ -12,7 +12,15 @@ import { authEnabled } from "@/lib/supabase/config";
  * Matches the prototype: cream paper, brass border, kasavu band.
  */
 const isPhone = () => typeof window !== "undefined" && window.innerWidth <= 720;
-export function RoomPanel({ room, onClose, labels }: { room: RoomId | null; onClose: () => void; labels: Record<RoomId, RoomLabel> }) {
+export function RoomPanel({
+  room,
+  onClose,
+  labels,
+}: {
+  room: RoomId | null;
+  onClose: () => void;
+  labels: Record<RoomId, RoomLabel>;
+}) {
   // Keep showing the last room while the panel slides closed.
   const [shown, setShown] = useState<RoomId | null>(room);
   if (room && room !== shown) setShown(room);
@@ -30,7 +38,12 @@ export function RoomPanel({ room, onClose, labels }: { room: RoomId | null; onCl
     if (!isPhone() || (e.target as HTMLElement).closest("button:not([data-grab])")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const onGrab = !!(e.target as HTMLElement).closest("[data-grab]");
-    drag.current = { y0: e.clientY, h0: asideRef.current?.getBoundingClientRect().height ?? halfH(), moved: false, onGrab };
+    drag.current = {
+      y0: e.clientY,
+      h0: asideRef.current?.getBoundingClientRect().height ?? halfH(),
+      moved: false,
+      onGrab,
+    };
   };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -84,7 +97,13 @@ export function RoomPanel({ room, onClose, labels }: { room: RoomId | null; onCl
         inset-x-2 bottom-2 h-[58dvh] translate-y-[112%] data-[open=true]:translate-y-0 data-[expanded=true]:h-[calc(100dvh-16px)]
         min-[721px]:inset-x-auto min-[721px]:right-4 min-[721px]:top-[74px] min-[721px]:bottom-4 min-[721px]:h-auto min-[721px]:w-[370px] min-[721px]:translate-y-0 min-[721px]:translate-x-[430px] min-[721px]:data-[open=true]:translate-x-0"
     >
-      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="flex-none max-[720px]:touch-none">
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className="flex-none max-[720px]:touch-none"
+      >
         <div className="kasavu" />
         <button
           type="button"
@@ -99,11 +118,21 @@ export function RoomPanel({ room, onClose, labels }: { room: RoomId | null; onCl
         {label && (
           <div className="flex items-start justify-between px-4 pt-1 pb-1 min-[721px]:pt-3.5">
             <div>
-              <h2 ref={headingRef} tabIndex={-1} className="m-0 font-serif text-[23px] leading-tight font-semibold outline-none focus-visible:outline-none">
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="m-0 font-serif text-[23px] leading-tight font-semibold outline-none focus-visible:outline-none"
+              >
                 {label.name}
               </h2>
-              {label.ml && <div lang="ml" className="mt-0.5 font-ml text-sm text-ink-2">{label.ml}</div>}
-              <div className="mt-1 text-xs font-bold tracking-wider text-teak uppercase">{label.feature}</div>
+              {label.ml && (
+                <div lang="ml" className="mt-0.5 font-ml text-sm text-ink-2">
+                  {label.ml}
+                </div>
+              )}
+              <div className="mt-1 text-xs font-bold tracking-wider text-teak uppercase">
+                {label.feature}
+              </div>
             </div>
             <button
               type="button"
@@ -122,7 +151,9 @@ export function RoomPanel({ room, onClose, labels }: { room: RoomId | null; onCl
             <RoomContent room={shown} />
           ) : (
             <p className="mt-4 text-sm text-ink-2">
-              {authEnabled ? "Sign in to use this room." : "Sign-in isn't set up here, so this is a preview of the house."}
+              {authEnabled
+                ? "Sign in to use this room."
+                : "Sign-in isn't set up here, so this is a preview of the house."}
             </p>
           )}
         </div>

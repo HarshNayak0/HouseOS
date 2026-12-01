@@ -413,7 +413,8 @@ export async function createTextures(
       g.clearRect(0, 0, w, h);
       for (let x = 6; x < w - 10; x += 7) {
         const k = 1 - x / w;
-        const len = 18 + 44 * Math.sin(Math.min(1, (x / w) * 1.4) * Math.PI * 0.9) * (0.6 + 0.4 * k);
+        const len =
+          18 + 44 * Math.sin(Math.min(1, (x / w) * 1.4) * Math.PI * 0.9) * (0.6 + 0.4 * k);
         g.strokeStyle = ["#3f6b24", "#4f7f2c", "#5f8f33", "#3a5f1f"][(rnd() * 4) | 0];
         g.lineWidth = 3.2;
         g.lineCap = "round";

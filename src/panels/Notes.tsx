@@ -5,7 +5,17 @@ import { useState } from "react";
 import { trashed, useRowMutation, useRows, type BaseRow } from "@/lib/lists/rows";
 import { visibleNotes } from "@/lib/lists/notes";
 import { formatToronto } from "@/lib/time";
-import { EmptyState, IconButton, PartnerHint, Sec, Trash, TrashIcon, addBtn, smallSelect, usePeople } from "./ui";
+import {
+  EmptyState,
+  IconButton,
+  PartnerHint,
+  Sec,
+  Trash,
+  TrashIcon,
+  addBtn,
+  smallSelect,
+  usePeople,
+} from "./ui";
 
 export interface Note extends BaseRow {
   body: string;
@@ -39,7 +49,9 @@ export function NotesBoard() {
   const [pinned, setPinned] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
 
-  const notes = visibleNotes(rows).sort((a, b) => Number(b.pinned) - Number(a.pinned) || (a.created_at < b.created_at ? 1 : -1));
+  const notes = visibleNotes(rows).sort(
+    (a, b) => Number(b.pinned) - Number(a.pinned) || (a.created_at < b.created_at ? 1 : -1),
+  );
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +76,10 @@ export function NotesBoard() {
           title="The board is empty"
           hint="Leave a note for each other. When one of you posts, the brass lamp in the living room brightens on the other's screen for a day."
           example={
-            <div className="mt-1 w-40 rounded p-2.5 text-[13px] text-[#3b2418] shadow-sm" style={{ background: NOTE_COLORS.lotus }}>
+            <div
+              className="mt-1 w-40 rounded p-2.5 text-[13px] text-[#3b2418] shadow-sm"
+              style={{ background: NOTE_COLORS.lotus }}
+            >
               Have a good shift ☀️
             </div>
           }
@@ -74,19 +89,31 @@ export function NotesBoard() {
         {notes.map((n) => {
           const author = byUser(n.created_by);
           return (
-            <div key={n.id} className={`note-card relative flex min-h-[84px] flex-col rounded p-2.5 text-[13px] text-[#3b2418] shadow-[0_2px_4px_rgba(59,36,24,0.12)] [&_button]:text-[#6b5444] ${n.id === fresh ? "moment-pin" : ""}`} style={{ background: NOTE_COLORS[n.color] }}>
+            <div
+              key={n.id}
+              className={`note-card relative flex min-h-[84px] flex-col rounded p-2.5 text-[13px] text-[#3b2418] shadow-[0_2px_4px_rgba(59,36,24,0.12)] [&_button]:text-[#6b5444] ${n.id === fresh ? "moment-pin" : ""}`}
+              style={{ background: NOTE_COLORS[n.color] }}
+            >
               {n.pinned && (
-                <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-red-oxide shadow" role="img" aria-label="Pinned" />
+                <span
+                  className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-red-oxide shadow"
+                  role="img"
+                  aria-label="Pinned"
+                />
               )}
               <p className="m-0 grow break-words whitespace-pre-wrap">{n.body}</p>
               <PartnerHint id={n.id} />
               <div className="mt-1.5 flex items-center justify-between text-[10.5px] font-bold text-[rgba(59,36,24,0.85)]">
                 <span>
-                  {author?.display_name ?? "?"} · {formatToronto(n.created_at, { month: "short", day: "numeric" })}
+                  {author?.display_name ?? "?"} ·{" "}
+                  {formatToronto(n.created_at, { month: "short", day: "numeric" })}
                   {n.expires_at ? " · fades soon" : ""}
                 </span>
                 <span className="flex">
-                  <IconButton label={n.pinned ? "Unpin note" : "Pin note"} onClick={() => m.update(n.id, { pinned: !n.pinned })}>
+                  <IconButton
+                    label={n.pinned ? "Unpin note" : "Pin note"}
+                    onClick={() => m.update(n.id, { pinned: !n.pinned })}
+                  >
                     <span aria-hidden="true">{n.pinned ? "📌" : "📍"}</span>
                   </IconButton>
                   <IconButton label="Delete note" onClick={() => m.remove(n.id, "Note removed")}>
@@ -124,7 +151,12 @@ export function NotesBoard() {
               />
             ))}
           </div>
-          <select aria-label="Expires" className={smallSelect} value={days ?? ""} onChange={(e) => setDays(e.target.value ? Number(e.target.value) : null)}>
+          <select
+            aria-label="Expires"
+            className={smallSelect}
+            value={days ?? ""}
+            onChange={(e) => setDays(e.target.value ? Number(e.target.value) : null)}
+          >
             {EXPIRY.map(([l, d]) => (
               <option key={l} value={d ?? ""}>
                 {l}
@@ -132,7 +164,12 @@ export function NotesBoard() {
             ))}
           </select>
           <label className="flex min-h-11 items-center gap-1.5 text-sm">
-            <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="h-[18px] w-[18px] accent-red-oxide" />
+            <input
+              type="checkbox"
+              checked={pinned}
+              onChange={(e) => setPinned(e.target.checked)}
+              className="h-[18px] w-[18px] accent-red-oxide"
+            />
             Pin
           </label>
           <button type="submit" className={`${addBtn} ml-auto`} disabled={!body.trim()}>

@@ -3,10 +3,22 @@
  * a rhythm that learns from when you actually do it (the learning is in the database: log_chore()).
  * Pure helpers here (unit-tested); the hook and the log/undo actions are in useChores.ts.
  */
-export const CHORE_KEYS = ["laundry", "dishes", "trash", "fridge", "vacuum", "mop", "bathroom", "sheets"] as const;
+export const CHORE_KEYS = [
+  "laundry",
+  "dishes",
+  "trash",
+  "fridge",
+  "vacuum",
+  "mop",
+  "bathroom",
+  "sheets",
+] as const;
 export type ChoreKey = (typeof CHORE_KEYS)[number];
 
-export const CHORES: Record<ChoreKey, { label: string; short: string; icon: string; done: string }> = {
+export const CHORES: Record<
+  ChoreKey,
+  { label: string; short: string; icon: string; done: string }
+> = {
   laundry: { short: "Laundry", label: "Laundry", icon: "🧺", done: "Laundry done" },
   dishes: { short: "Dishes", label: "Dishes", icon: "🍽️", done: "Dishes done" },
   trash: { short: "Trash", label: "Trash", icon: "🗑️", done: "Trash taken out" },
@@ -44,7 +56,10 @@ export interface Gauge {
 
 const DAY = 86_400_000;
 
-export function gaugeFor(row: Pick<ChoreGaugeRow, "key" | "interval_days" | "last_done_at">, now: number): Gauge {
+export function gaugeFor(
+  row: Pick<ChoreGaugeRow, "key" | "interval_days" | "last_done_at">,
+  now: number,
+): Gauge {
   const every = Number(row.interval_days);
   const elapsed = Math.max(0, (now - Date.parse(row.last_done_at)) / DAY);
   const level = Math.min(1.5, elapsed / every);
@@ -64,13 +79,23 @@ export function gaugeFor(row: Pick<ChoreGaugeRow, "key" | "interval_days" | "las
 
 /** Ring colour: green with plenty left, brass getting close, terracotta when due. */
 export function gaugeColor(left: number): string {
-  return left > 0.5 ? "var(--color-leaf)" : left > 0.2 ? "var(--color-brass)" : "var(--color-terracotta)";
+  return left > 0.5
+    ? "var(--color-leaf)"
+    : left > 0.2
+      ? "var(--color-brass)"
+      : "var(--color-terracotta)";
 }
 
 /** "about every 6 days" */
 export function rhythmText(every: number): string {
   const d = Math.round(every);
-  return d <= 1 ? "about every day" : d === 7 ? "about once a week" : d === 14 ? "about every 2 weeks" : `about every ${d} days`;
+  return d <= 1
+    ? "about every day"
+    : d === 7
+      ? "about once a week"
+      : d === 14
+        ? "about every 2 weeks"
+        : `about every ${d} days`;
 }
 
 /**
@@ -78,7 +103,11 @@ export function rhythmText(every: number): string {
  * final number straight away. Learns 30% toward the real gap, between half and double the starting
  * rhythm; ignores the first log (no real gap yet), double taps and long gaps (over 2.5x).
  */
-export function nextInterval(row: Pick<ChoreGaugeRow, "base_days" | "interval_days" | "last_done_at">, now: number, hasPriorLog: boolean): number {
+export function nextInterval(
+  row: Pick<ChoreGaugeRow, "base_days" | "interval_days" | "last_done_at">,
+  now: number,
+  hasPriorLog: boolean,
+): number {
   const every = Number(row.interval_days),
     base = Number(row.base_days);
   const gap = (now - Date.parse(row.last_done_at)) / DAY;

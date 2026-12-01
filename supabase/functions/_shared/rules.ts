@@ -3,18 +3,25 @@
  * and the screen always agree.
  */
 
-export const ordinal = (n: number) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0] ?? "th");
+export const ordinal = (n: number) =>
+  n +
+  (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0] ?? "th");
 
 export type MilestoneKind = "birthday" | "anniversary" | "other";
 
 /** Next yearly occurrence (Toronto day, on or after `today`) and how many years it marks. Feb 29 → Feb 28. */
-export function nextMilestone(base: string, today: string): { date: string; years: number; daysAway: number } {
+export function nextMilestone(
+  base: string,
+  today: string,
+): { date: string; years: number; daysAway: number } {
   const [by, bm, bd] = base.split("-").map(Number);
   const mmdd = `${String(bm).padStart(2, "0")}-${String(bm === 2 && bd === 29 ? 28 : bd).padStart(2, "0")}`;
   let year = Number(today.slice(0, 4));
   if (`${year}-${mmdd}` < today) year++;
   const date = `${year}-${mmdd}`;
-  const daysAway = Math.round((Date.parse(date + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 86_400_000);
+  const daysAway = Math.round(
+    (Date.parse(date + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 86_400_000,
+  );
   return { date, years: year - by, daysAway };
 }
 

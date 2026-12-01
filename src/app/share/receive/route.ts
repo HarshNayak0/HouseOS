@@ -8,7 +8,12 @@ import { supabaseServer } from "@/lib/supabase/server";
  *   backyard asks which trip to attach them to
  * - text or a link (an Instagram caption, a recipe page): handed to the kitchen's recipe importer
  */
-const TYPES: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const TYPES: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 const MAX = 5 * 1024 * 1024; // the bucket's limit
 
 export async function POST(request: NextRequest) {
@@ -33,7 +38,12 @@ export async function POST(request: NextRequest) {
   const { data: claims } = (await sb?.auth.getClaims()) ?? { data: null };
   const uid = claims?.claims?.sub;
   if (!sb || !uid) return to("/signin?next=/backyard");
-  const { data: me } = await sb.from("members").select("household_id").eq("user_id", uid).is("deleted_at", null).maybeSingle();
+  const { data: me } = await sb
+    .from("members")
+    .select("household_id")
+    .eq("user_id", uid)
+    .is("deleted_at", null)
+    .maybeSingle();
   if (!me) return to("/onboarding");
 
   const saved: { path: string; name: string }[] = [];
@@ -44,7 +54,9 @@ export async function POST(request: NextRequest) {
     else if (f.size > MAX) problem = "Files can be up to 5 MB";
     else {
       const path = `${me.household_id}/bookings/${randomUUID()}.${ext}`;
-      const { error } = await sb.storage.from("household-files").upload(path, f, { contentType: f.type, upsert: false });
+      const { error } = await sb.storage
+        .from("household-files")
+        .upload(path, f, { contentType: f.type, upsert: false });
       if (error) problem = "Couldn't save the file";
       else saved.push({ path, name: (f.name || `Shared file.${ext}`).slice(0, 160) });
     }

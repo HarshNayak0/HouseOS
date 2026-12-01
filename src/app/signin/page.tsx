@@ -6,7 +6,8 @@ import { authEnabled } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Sign in · Veedu" };
 
-const safeNext = (n: string | undefined) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/");
+const safeNext = (n: string | undefined) =>
+  n && n.startsWith("/") && !n.startsWith("//") ? n : "/";
 
 export default async function SignInPage({ searchParams }: PageProps<"/signin">) {
   const { next, error } = await searchParams;
@@ -15,7 +16,9 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
       <Brand />
       <PaperCard>
         <h1 className="m-0 font-serif text-2xl font-semibold">Welcome home</h1>
-        <p className="mt-2 mb-5 text-sm text-ink-2">Sign in with your Google account to open the house.</p>
+        <p className="mt-2 mb-5 text-sm text-ink-2">
+          Sign in with your Google account to open the house.
+        </p>
         {error && (
           <p role="alert" className="mb-3 text-sm text-urgent">
             Sign-in didn&apos;t complete. Please try again.
@@ -28,7 +31,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
         )}
       </PaperCard>
       <p className="mt-4 text-center text-xs text-ink-2">
-        <Link href="/privacy" className="underline">Privacy</Link> · <Link href="/terms" className="underline">Terms</Link>
+        <Link href="/privacy" className="underline">
+          Privacy
+        </Link>{" "}
+        ·{" "}
+        <Link href="/terms" className="underline">
+          Terms
+        </Link>
       </p>
     </PageShell>
   );

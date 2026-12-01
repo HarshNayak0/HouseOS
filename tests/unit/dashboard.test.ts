@@ -9,43 +9,64 @@ const base: UrgentInput = {
   now,
   today: torontoDayKey(now),
   tasks: [],
-  chores: [],
   milestones: [],
   dayKey: (s) => torontoDayKey(s),
   label: (s, t) => dueLabel(s, t, now),
 };
-const task = (id: string, due: string | null, timed = false, extra = {}) => ({ id, title: id, due_at: due, due_has_time: timed, completed_at: null, deleted_at: null, ...extra });
-const chore = (id: string, due: string) => ({ id, title: id, next_due_at: due, paused: false, deleted_at: null });
+const task = (id: string, due: string | null, timed = false, extra = {}) => ({
+  id,
+  title: id,
+  due_at: due,
+  due_has_time: timed,
+  completed_at: null,
+  deleted_at: null,
+  ...extra,
+});
 
 describe("time-sensitive strip", () => {
   it("ranks overdue, then due within 48 h, then milestones", () => {
     const r = buildUrgent({
       ...base,
-      tasks: [task("soon-task", iso(26, 23, 59)), task("late-task", iso(24, 23, 59)), task("later", iso(30, 9))],
-      chores: [chore("late-chore", iso(23, 18)), chore("today-chore", iso(25, 18))],
-      milestones: [{ id: "m", title: "Anniversary", date: "2026-12-01", daysAway: 6, label: "2nd anniversary" }],
+      tasks: [
+        task("soon-task", iso(26, 23, 59)),
+        task("late-task", iso(24, 23, 59)),
+        task("later", iso(30, 9)),
+      ],
+      milestones: [
+        {
+          id: "m",
+          title: "Anniversary",
+          date: "2026-12-01",
+          daysAway: 6,
+          label: "2nd anniversary",
+        },
+      ],
     });
     expect(r.map((x) => `${x.tone}:${x.title}`)).toEqual([
-      "overdue:late-chore",
       "overdue:late-task",
-      "soon:today-chore",
       "soon:soon-task",
       "milestone:Anniversary",
     ]);
-    expect(r[4].detail).toBe("in 6 days · 2nd anniversary");
+    expect(r[2].detail).toBe("in 6 days · 2nd anniversary");
   });
 
   it("a date-only task due today is not overdue yet; a timed one past its time is", () => {
-    const r = buildUrgent({ ...base, tasks: [task("today", iso(25, 23, 59)), task("timed", iso(25, 9), true)] });
+    const r = buildUrgent({
+      ...base,
+      tasks: [task("today", iso(25, 23, 59)), task("timed", iso(25, 9), true)],
+    });
     expect(r.find((x) => x.title === "today")?.tone).toBe("soon");
     expect(r.find((x) => x.title === "timed")?.tone).toBe("overdue");
   });
 
-  it("ignores done, deleted, paused and far-off things", () => {
+  it("ignores done, deleted and far-off things", () => {
     const r = buildUrgent({
       ...base,
-      tasks: [task("done", iso(24, 9), false, { completed_at: "x" }), task("gone", iso(24, 9), false, { deleted_at: "x" }), task("no-date", null)],
-      chores: [{ ...chore("paused", iso(23, 18)), paused: true }],
+      tasks: [
+        task("done", iso(24, 9), false, { completed_at: "x" }),
+        task("gone", iso(24, 9), false, { deleted_at: "x" }),
+        task("no-date", null),
+      ],
       milestones: [{ id: "far", title: "Far", date: "2027-01-30", daysAway: 66, label: "" }],
     });
     expect(r).toEqual([]);

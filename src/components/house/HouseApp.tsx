@@ -32,7 +32,9 @@ import { QuickAdd } from "./QuickAdd";
 import { RoomPanel } from "./RoomPanel";
 
 const HouseCanvas = dynamic(() => import("@/scene/HouseCanvas"), { ssr: false });
-const WallPhotos = dynamic(() => import("@/panels/WallPhotos").then((m) => m.WallPhotos), { ssr: false });
+const WallPhotos = dynamic(() => import("@/panels/WallPhotos").then((m) => m.WallPhotos), {
+  ssr: false,
+});
 
 const SLOW_FPS = 28;
 
@@ -61,7 +63,9 @@ export function HouseApp() {
   const [moved, setMoved] = useState(false);
   const [closeUp, setCloseUp] = useState<"jasmine" | "wall" | null>(null);
   const [eveningPref, setEveningPref] = useState<EveningPref>("auto");
-  const [eveningOverride, setEveningOverride] = useState<{ value: boolean; auto: boolean } | null>(null);
+  const [eveningOverride, setEveningOverride] = useState<{ value: boolean; auto: boolean } | null>(
+    null,
+  );
   const nowMs = useNow();
   const autoEvening = isEvening(new Date(nowMs));
   const evening = resolveEvening(eveningPref, autoEvening, eveningOverride);
@@ -84,7 +88,8 @@ export function HouseApp() {
   const goRoom = useCallback(
     (id: RoomId) => {
       ctrl?.select(id);
-      if (window.location.pathname !== roomPath(id)) window.history.pushState(null, "", roomPath(id));
+      if (window.location.pathname !== roomPath(id))
+        window.history.pushState(null, "", roomPath(id));
     },
     [ctrl],
   );
@@ -164,7 +169,10 @@ export function HouseApp() {
     ctrl?.setEvening(evening);
   }, [ctrl, evening]);
   // the panels' look follows the header button too (and lets go when the override lapses)
-  const lookOv = eveningOverride && (eveningPref !== "auto" || eveningOverride.auto === autoEvening) ? eveningOverride.value : null;
+  const lookOv =
+    eveningOverride && (eveningPref !== "auto" || eveningOverride.auto === autoEvening)
+      ? eveningOverride.value
+      : null;
   useEffect(() => {
     lookOverride.set(lookOv);
   }, [lookOv]);
@@ -211,7 +219,12 @@ export function HouseApp() {
 
   const ready = view === "2d" || !!ctrl;
   const inside = view === "2d" || mode === "inside";
-  const hint = !ready || room || moved || closeUp ? null : inside ? "Tap a room to open it" : "Drag to turn · two fingers to move and zoom · tap the house to step inside";
+  const hint =
+    !ready || room || moved || closeUp
+      ? null
+      : inside
+        ? "Tap a room to open it"
+        : "Drag to turn · two fingers to move and zoom · tap the house to step inside";
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-backdrop">
@@ -237,7 +250,10 @@ export function HouseApp() {
 
       {/* Floating room labels (3D, inside view). Positions are written by the controller each frame. */}
       {view === "3d" && ctrl && (
-        <div className="pointer-events-none fixed inset-0 z-[3]" aria-hidden={mode !== "inside" || !!room}>
+        <div
+          className="pointer-events-none fixed inset-0 z-[3]"
+          aria-hidden={mode !== "inside" || !!room}
+        >
           {ROOM_IDS.map((id) => {
             const l = labels[id];
             return (
@@ -301,10 +317,18 @@ export function HouseApp() {
           <h2 className="m-0 mb-1 font-serif text-lg font-semibold">🖼️ On the wall</h2>
           <WallPhotos />
           <div className="mt-2.5 flex gap-2">
-            <button type="button" className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white" onClick={() => ctrl?.backFromCloseUp()}>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white"
+              onClick={() => ctrl?.backFromCloseUp()}
+            >
               Back to the rooms
             </button>
-            <button type="button" className="min-h-11 px-2 text-sm font-bold text-teak underline" onClick={() => ctrl?.endCloseUp()}>
+            <button
+              type="button"
+              className="min-h-11 px-2 text-sm font-bold text-teak underline"
+              onClick={() => ctrl?.endCloseUp()}
+            >
               Keep looking
             </button>
           </div>
@@ -317,17 +341,27 @@ export function HouseApp() {
         >
           <h2 className="m-0 font-serif text-lg font-semibold">🌼 The jasmine on the verandah</h2>
           <p className="m-0 mt-1 text-sm">
-            It&apos;s {jasmineWords(homey.jasmine).stage}, and {jasmineWords(homey.jasmine).flowers}.
+            It&apos;s {jasmineWords(homey.jasmine).stage}, and {jasmineWords(homey.jasmine).flowers}
+            .
           </p>
           <p className="m-0 mt-1 text-xs text-ink-2">
-            {homey.jasmine.thisWeek} {homey.jasmine.thisWeek === 1 ? "thing" : "things"} done together this week · {homey.jasmine.total} in all. Chores, tasks and dates help it grow, and
-            a busy week covers it in flowers. It never wilts.
+            {homey.jasmine.thisWeek} {homey.jasmine.thisWeek === 1 ? "thing" : "things"} done
+            together this week · {homey.jasmine.total} in all. Chores, tasks and dates help it grow,
+            and a busy week covers it in flowers. It never wilts.
           </p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white" onClick={() => ctrl?.backFromCloseUp()}>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white"
+              onClick={() => ctrl?.backFromCloseUp()}
+            >
               Back to the house
             </button>
-            <button type="button" className="min-h-11 px-2 text-sm font-bold text-teak underline" onClick={() => ctrl?.endCloseUp()}>
+            <button
+              type="button"
+              className="min-h-11 px-2 text-sm font-bold text-teak underline"
+              onClick={() => ctrl?.endCloseUp()}
+            >
               Keep looking
             </button>
           </div>
@@ -336,11 +370,19 @@ export function HouseApp() {
 
       {/* Rooms list for keyboard and screen-reader users in 3D mode */}
       {view === "3d" && (
-        <nav aria-label="Rooms" className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:bottom-16 focus-within:left-1/2 focus-within:z-30 focus-within:-translate-x-1/2 focus-within:rounded-lg focus-within:border focus-within:border-brass focus-within:bg-paper focus-within:p-2">
+        <nav
+          aria-label="Rooms"
+          className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:bottom-16 focus-within:left-1/2 focus-within:z-30 focus-within:-translate-x-1/2 focus-within:rounded-lg focus-within:border focus-within:border-brass focus-within:bg-paper focus-within:p-2"
+        >
           <ul className="flex flex-wrap gap-2">
             {ROOM_IDS.map((id) => (
               <li key={id}>
-                <Link href={roomPath(id)} scroll={false} onClick={onRoomLink(id)} className="block rounded-full px-3 py-2 text-sm font-bold">
+                <Link
+                  href={roomPath(id)}
+                  scroll={false}
+                  onClick={onRoomLink(id)}
+                  className="block rounded-full px-3 py-2 text-sm font-bold"
+                >
                   {labels[id].name}
                 </Link>
               </li>
@@ -371,7 +413,11 @@ export function HouseApp() {
               <HeaderButton primary={mode === "outside"} onClick={toggleMode} disabled={!ctrl}>
                 {mode === "outside" ? "Step inside" : "View outside"}
               </HeaderButton>
-              <HeaderButton onClick={() => setEveningOverride({ value: !evening, auto: autoEvening })} disabled={!ctrl} aria-pressed={evening}>
+              <HeaderButton
+                onClick={() => setEveningOverride({ value: !evening, auto: autoEvening })}
+                disabled={!ctrl}
+                aria-pressed={evening}
+              >
                 {evening ? "Daytime" : "Evening"}
               </HeaderButton>
             </>
@@ -396,15 +442,31 @@ export function HouseApp() {
       )}
 
       {slowPrompt && (
-        <div role="alertdialog" aria-labelledby="slow-title" className="fixed inset-x-3 bottom-16 z-30 mx-auto max-w-sm rounded-[10px] border border-brass bg-paper p-4 shadow-lg">
+        <div
+          role="alertdialog"
+          aria-labelledby="slow-title"
+          className="fixed inset-x-3 bottom-16 z-30 mx-auto max-w-sm rounded-[10px] border border-brass bg-paper p-4 shadow-lg"
+        >
           <p id="slow-title" className="m-0 text-sm">
-            The 3D house is running slowly on this device. Switch to the 2D map? You can change this any time.
+            The 3D house is running slowly on this device. Switch to the 2D map? You can change this
+            any time.
           </p>
           <div className="mt-3 flex justify-end gap-2">
-            <button type="button" className="min-h-11 rounded-lg px-3 text-sm font-bold text-ink-2" onClick={() => { writeViewPref("3d"); setSlowPrompt(false); }}>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg px-3 text-sm font-bold text-ink-2"
+              onClick={() => {
+                writeViewPref("3d");
+                setSlowPrompt(false);
+              }}
+            >
               Keep 3D
             </button>
-            <button type="button" className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white" onClick={() => switchView("2d")}>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg bg-red-oxide px-3 text-sm font-bold text-white"
+              onClick={() => switchView("2d")}
+            >
               Use 2D map
             </button>
           </div>
@@ -412,10 +474,18 @@ export function HouseApp() {
       )}
 
       <AmbienceController />
-      {view === "3d" && ctrl && household.data?.me && <ChoreOverlay ctrl={ctrl} active={room === "wash"} onBack={closePanel} />}
+      {view === "3d" && ctrl && household.data?.me && (
+        <ChoreOverlay ctrl={ctrl} active={room === "wash"} onBack={closePanel} />
+      )}
       {/* the wash area has no panel in 3D: the room itself shows the chores */}
-      <RoomPanel room={view === "3d" && room === "wash" ? null : room} onClose={closePanel} labels={labels} />
-      {viewing !== null && shownPhotos.length > 0 && <PhotoViewer urls={shownPhotos} start={viewing} onClose={() => setViewing(null)} />}
+      <RoomPanel
+        room={view === "3d" && room === "wash" ? null : room}
+        onClose={closePanel}
+        labels={labels}
+      />
+      {viewing !== null && shownPhotos.length > 0 && (
+        <PhotoViewer urls={shownPhotos} start={viewing} onClose={() => setViewing(null)} />
+      )}
       {household.data?.me && !room && <QuickAdd />}
 
       {view !== "2d" && !ctrl && !loadError && <LoadingScreen {...progress} />}
@@ -436,7 +506,10 @@ function LoadingScreen({ done, total, label }: { done: number; total: number; la
         aria-valuenow={pct}
         className="h-2 w-64 max-w-full overflow-hidden rounded-full bg-track"
       >
-        <div className="h-full bg-brass transition-[width] duration-200" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full bg-brass transition-[width] duration-200"
+          style={{ width: `${pct}%` }}
+        />
       </div>
       <p className="m-0 text-sm text-ink-2" aria-live="polite">
         {label} {pct}%
@@ -455,7 +528,9 @@ function HeaderButton({
       type="button"
       {...rest}
       className={`min-h-[38px] cursor-pointer rounded-full border px-[13px] py-2 text-[13.5px] font-bold shadow-[0_2px_8px_rgba(59,36,24,0.1)] active:translate-y-px disabled:opacity-60 ${
-        primary ? "border-red-oxide bg-red-oxide text-white" : "border-line-strong bg-paper text-ink"
+        primary
+          ? "border-red-oxide bg-red-oxide text-white"
+          : "border-line-strong bg-paper text-ink"
       }`}
     >
       {children}
@@ -477,7 +552,15 @@ function MarkerFace({ children }: { children: React.ReactNode }) {
 
 function GearIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>

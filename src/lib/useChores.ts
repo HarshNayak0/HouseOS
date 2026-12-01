@@ -2,7 +2,14 @@
 
 /** The household's chore gauges (live), and logging / undoing a chore. */
 import { useQueryClient } from "@tanstack/react-query";
-import { CHORES, gaugeFor, nextInterval, type ChoreGaugeRow, type ChoreKey, type Gauge } from "./chores";
+import {
+  CHORES,
+  gaugeFor,
+  nextInterval,
+  type ChoreGaugeRow,
+  type ChoreKey,
+  type Gauge,
+} from "./chores";
 import { celebrate } from "./feel";
 import { rowsKey, useRows } from "./lists/rows";
 import { toast } from "./lists/toast";
@@ -19,17 +26,31 @@ export function useChoreGauges(): { gauges: Gauge[]; rows: ChoreGaugeRow[]; read
 export function useLogChore() {
   const qc = useQueryClient();
   const refresh = () =>
-    Promise.all((["chore_gauges", "chore_gauge_logs"] as const).map((t) => qc.invalidateQueries({ queryKey: rowsKey(t) })));
+    Promise.all(
+      (["chore_gauges", "chore_gauge_logs"] as const).map((t) =>
+        qc.invalidateQueries({ queryKey: rowsKey(t) }),
+      ),
+    );
   return async (key: ChoreKey) => {
     const sb = supabaseBrowser();
     if (!sb) return;
     // show it as done straight away, with the rhythm the database will learn (so the number doesn't jump)
     const prev = qc.getQueryData<ChoreGaugeRow[]>(rowsKey("chore_gauges"));
-    const logs = qc.getQueryData<{ key: string; deleted_at: string | null }[]>(rowsKey("chore_gauge_logs")) ?? [];
+    const logs =
+      qc.getQueryData<{ key: string; deleted_at: string | null }[]>(rowsKey("chore_gauge_logs")) ??
+      [];
     const hasPriorLog = logs.some((l) => l.key === key && !l.deleted_at);
     const now = Date.now();
     qc.setQueryData<ChoreGaugeRow[]>(rowsKey("chore_gauges"), (old = []) =>
-      old.map((r) => (r.key === key ? { ...r, interval_days: nextInterval(r, now, hasPriorLog), last_done_at: new Date(now).toISOString() } : r)),
+      old.map((r) =>
+        r.key === key
+          ? {
+              ...r,
+              interval_days: nextInterval(r, now, hasPriorLog),
+              last_done_at: new Date(now).toISOString(),
+            }
+          : r,
+      ),
     );
     celebrate("chore");
     const { data: logId, error } = await sb.rpc("log_chore", { p_key: key });

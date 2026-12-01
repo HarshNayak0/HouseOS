@@ -45,8 +45,14 @@ export function buildDetails(ctx: BuildCtx) {
   b.cyl(steel, 0.07, 0.06, 0.18, 5.75, top + 0.14, -5.7, null, 12);
   b.box(color({ color: 0x2f2a26, roughness: 0.6 }), 0.09, 0.03, 0.09, 5.75, top + 0.32, -5.7);
   b.box(color({ color: 0xc89a62, roughness: 0.7 }), 0.42, 0.02, 0.28, 5.15, top, -5.62);
-  b.mesh(new THREE.SphereGeometry(0.045, 8, 6), color({ color: 0xc0392b, roughness: 0.6 }).m).position.set(5.05, top + 0.06, -5.62);
-  b.mesh(new THREE.SphereGeometry(0.04, 8, 6), color({ color: 0x7aa33a, roughness: 0.6 }).m).position.set(5.2, top + 0.05, -5.58);
+  b.mesh(
+    new THREE.SphereGeometry(0.045, 8, 6),
+    color({ color: 0xc0392b, roughness: 0.6 }).m,
+  ).position.set(5.05, top + 0.06, -5.62);
+  b.mesh(
+    new THREE.SphereGeometry(0.04, 8, 6),
+    color({ color: 0x7aa33a, roughness: 0.6 }).m,
+  ).position.set(5.2, top + 0.05, -5.58);
   b.cyl(steel, 0.12, 0.12, 0.07, 3.62, top, -5.6, null, 16);
   // fridge: door split and handles (front face at x = 6.24)
   b.box(M.dark, 0.01, 0.012, 0.66, 6.235, P + 1.22, -1.55);
@@ -65,7 +71,10 @@ export function buildDetails(ctx: BuildCtx) {
   b.cyl(M.brass, 0.07, 0.08, 0.02, -5.3, P + 0.77, -5.6, null, 12); // desk lamp
   b.cyl(M.brass, 0.01, 0.01, 0.34, -5.3, P + 0.79, -5.6, null, 6);
   {
-    const shade = b.mesh(new THREE.ConeGeometry(0.09, 0.12, 12, 1, true), color({ color: 0x2f4a5c, roughness: 0.6, side: THREE.DoubleSide }).m);
+    const shade = b.mesh(
+      new THREE.ConeGeometry(0.09, 0.12, 12, 1, true),
+      color({ color: 0x2f4a5c, roughness: 0.6, side: THREE.DoubleSide }).m,
+    );
     shade.position.set(-5.25, P + 1.12, -5.55);
     shade.rotation.z = -0.5;
   }
@@ -77,7 +86,15 @@ export function buildDetails(ctx: BuildCtx) {
   // almirah (wardrobe) against the kitchen wall, with a mirror and brass handles
   b.box(M.teak, 0.55, 1.95, 1.2, 2.62, P, -3.2);
   b.box(teakDark, 0.01, 1.7, 0.01, 2.34, P + 0.15, -3.2);
-  b.box(color({ color: 0xd8e2e6, metalness: 0.9, roughness: 0.08 }), 0.01, 1.2, 0.42, 2.34, P + 0.4, -3.5);
+  b.box(
+    color({ color: 0xd8e2e6, metalness: 0.9, roughness: 0.08 }),
+    0.01,
+    1.2,
+    0.42,
+    2.34,
+    P + 0.4,
+    -3.5,
+  );
   for (const dz of [-0.06, 0.06]) b.box(M.brass, 0.03, 0.14, 0.02, 2.33, P + 1.0, -3.2 + dz);
   // folded blanket at the foot of the bed
   b.box(color({ color: 0x9c3b2a, roughness: 1 }), 1.3, 0.08, 0.35, 0.25, P + 0.56, -4.05);
@@ -101,10 +118,14 @@ export function buildDetails(ctx: BuildCtx) {
   /* ---------- Coat closet ---------- */
   b.box(color({ color: 0x6b2a20, roughness: 1 }), 0.08, 0.75, 0.3, -6.86, P + 1.0, 3.38); // coat on the first hook
   b.box(M.teak, 0.04, 0.06, 0.9, -4.62, P + 1.72, 5.55); // coat rail by the verandah door
-  ([
-    [0x2f4a5c, 5.35],
-    [0xc9b796, 5.75],
-  ] as const).forEach(([c, z]) => b.box(color({ color: c, roughness: 1 }), 0.08, 0.75, 0.3, -4.67, P + 0.97, z));
+  (
+    [
+      [0x2f4a5c, 5.35],
+      [0xc9b796, 5.75],
+    ] as const
+  ).forEach(([c, z]) =>
+    b.box(color({ color: c, roughness: 1 }), 0.08, 0.75, 0.3, -4.67, P + 0.97, z),
+  );
   for (const x of [-5.75, -5.4, -5.05]) {
     b.box(M.dark, 0.1, 0.07, 0.24, x - 0.06, P + 0.5, 5.7);
     b.box(M.dark, 0.1, 0.07, 0.24, x + 0.06, P + 0.5, 5.7);

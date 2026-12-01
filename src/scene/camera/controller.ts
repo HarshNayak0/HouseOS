@@ -94,7 +94,15 @@ export class HouseController {
   onMovedChange?: (moved: boolean) => void;
 
   /* ---------- the intro: down through the clouds to the house (every time the app opens) ---------- */
-  private intro: { t0: number; ms: number; from: View; via: THREE.Vector3; to: View; elapsed: number; last: number } | null = null;
+  private intro: {
+    t0: number;
+    ms: number;
+    from: View;
+    via: THREE.Vector3;
+    to: View;
+    elapsed: number;
+    last: number;
+  } | null = null;
   private ignoreTap = false;
   private skipIntro = () => {
     if (!this.intro) return;
@@ -110,8 +118,17 @@ export class HouseController {
     const { w, h } = this.size();
     const to = views(w, h).ext;
     // start high over the sea side, dive through the cloud deck, settle on the usual view
-    const from: View = { p: to.p.clone().multiplyScalar(2.2).add(new THREE.Vector3(30, 120, 60)), t: new THREE.Vector3(0, 28, 0) };
-    const via = to.p.clone().multiplyScalar(1.8).add(new THREE.Vector3(10, 40, 20));
+    const from: View = {
+      p: to.p
+        .clone()
+        .multiplyScalar(2.2)
+        .add(new THREE.Vector3(30, 120, 60)),
+      t: new THREE.Vector3(0, 28, 0),
+    };
+    const via = to.p
+      .clone()
+      .multiplyScalar(1.8)
+      .add(new THREE.Vector3(10, 40, 20));
     this.intro = { t0: performance.now(), ms, from, via, to, elapsed: 0, last: performance.now() };
     this.controls.enabled = false;
     this.controls.autoRotate = false;
@@ -171,7 +188,15 @@ export class HouseController {
     this.lastInteraction = performance.now();
   }
 
-  setHandlers(h: { onTapRoom?: (id: RoomId) => void; onTapOutside?: () => void; onTapPhoto?: (i: number) => void; onModeChange?: (mode: Mode) => void; onMovedChange?: (moved: boolean) => void; onCloseUpChange?: (kind: "jasmine" | "wall" | null) => void; onChoreSideChange?: (side: ChoreSide) => void }) {
+  setHandlers(h: {
+    onTapRoom?: (id: RoomId) => void;
+    onTapOutside?: () => void;
+    onTapPhoto?: (i: number) => void;
+    onModeChange?: (mode: Mode) => void;
+    onMovedChange?: (moved: boolean) => void;
+    onCloseUpChange?: (kind: "jasmine" | "wall" | null) => void;
+    onChoreSideChange?: (side: ChoreSide) => void;
+  }) {
     Object.assign(this, h);
   }
 
@@ -215,7 +240,11 @@ export class HouseController {
       ms,
       (k) => {
         this.controls.target.lerpVectors(t0, v.t, k);
-        s.set(s0.radius + (s1.radius - s0.radius) * k, s0.phi + (s1.phi - s0.phi) * k, s0.theta + dTheta * k);
+        s.set(
+          s0.radius + (s1.radius - s0.radius) * k,
+          s0.phi + (s1.phi - s0.phi) * k,
+          s0.theta + dTheta * k,
+        );
         this.camera.position.setFromSpherical(s).add(this.controls.target);
         // OrbitControls is disabled during the flight, so it won't aim the camera for us.
         this.camera.lookAt(this.controls.target);
@@ -327,13 +356,19 @@ export class HouseController {
   /** Re-aim the camera after a resize/rotation (keeps the room beside the panel). */
   reframe() {
     const { w, h } = this.size();
-    if (this.selected) this.fly(this.selected === "wash" ? this.choreFrame(w, h) : roomView(this.selected, w, h), 400);
+    if (this.selected)
+      this.fly(
+        this.selected === "wash" ? this.choreFrame(w, h) : roomView(this.selected, w, h),
+        400,
+      );
     else this.fly(this.mode === "inside" ? views(w, h).ins : views(w, h).ext, 400);
   }
 
   setHighlight(id: RoomId | null, on: boolean, strength = 1) {
     if (!id) return;
-    this.model.roomMats[id].forEach((m) => m.emissive.setHex(on ? (strength > 0.5 ? 0x1c0f03 : 0x120902) : 0));
+    this.model.roomMats[id].forEach((m) =>
+      m.emissive.setHex(on ? (strength > 0.5 ? 0x1c0f03 : 0x120902) : 0),
+    );
     if (id === "backyard" && this.model.backyardOverlay)
       this.model.backyardOverlay.opacity = on ? (strength > 0.5 ? 0.2 : 0.1) : 0;
   }
@@ -352,7 +387,7 @@ export class HouseController {
     this.ind = s;
     const { indicators } = this.model;
     indicators.fridgeBadge.draw(s.shoppingOpen);
-    indicators.choreBadge.draw(s.choresOverdue);
+    indicators.choreBadge.draw(s.choresDue);
     indicators.bell.visible = s.renewalSoon;
   }
 
@@ -379,14 +414,19 @@ export class HouseController {
 
   /** Glide to look at a point from about `dist` metres, keeping the current direction. */
   focusOn(point: THREE.Vector3, dist: number, from?: THREE.Vector3) {
-    const dir = from ? from.clone().sub(point).normalize() : this.camera.position.clone().sub(this.controls.target).normalize();
+    const dir = from
+      ? from.clone().sub(point).normalize()
+      : this.camera.position.clone().sub(this.controls.target).normalize();
     if (dir.y < 0.25) dir.y = 0.25;
     dir.normalize();
     this.fly({ t: point.clone(), p: point.clone().addScaledVector(dir, dist) }, 900);
     this.lastInteraction = performance.now();
   }
 
-  private houseBox = new THREE.Box3(new THREE.Vector3(-7.6, 0, -6.6), new THREE.Vector3(7.6, 6.5, 7.1));
+  private houseBox = new THREE.Box3(
+    new THREE.Vector3(-7.6, 0, -6.6),
+    new THREE.Vector3(7.6, 6.5, 7.1),
+  );
   private hitsHouse(clientX: number, clientY: number) {
     const r = this.renderer.domElement.getBoundingClientRect();
     this.ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
@@ -414,8 +454,15 @@ export class HouseController {
       this.lastYardTap = { t: now, x: clientX, y: clientY };
       if (last && now - last.t < 350 && Math.hypot(clientX - last.x, clientY - last.y) < 30) {
         this.lastYardTap = null;
-        const spot = this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3), new THREE.Vector3());
-        if (spot) this.focusOn(spot.clamp(new THREE.Vector3(-14, 0.3, -18), new THREE.Vector3(14, 0.3, 14)), 6);
+        const spot = this.ray.ray.intersectPlane(
+          new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3),
+          new THREE.Vector3(),
+        );
+        if (spot)
+          this.focusOn(
+            spot.clamp(new THREE.Vector3(-14, 0.3, -18), new THREE.Vector3(14, 0.3, 14)),
+            6,
+          );
       }
       return;
     }
@@ -475,7 +522,10 @@ export class HouseController {
     this.setCloseUp("wall");
     // the walls are cut down inside; the frames hang at about 1.3 m
     const y = P + 1.6 * CUT + 0.22;
-    this.fly({ t: new THREE.Vector3(-5.97, y - 0.05, -1.88), p: new THREE.Vector3(-5.55, y + 0.5, 0.95) }, 1300);
+    this.fly(
+      { t: new THREE.Vector3(-5.97, y - 0.05, -1.88), p: new THREE.Vector3(-5.55, y + 0.5, 0.95) },
+      1300,
+    );
     this.lastInteraction = performance.now();
   }
   /** Hide the card but stay where you are. */
@@ -501,7 +551,14 @@ export class HouseController {
     if (!el) return;
     const { w, h } = this.size();
     this.proj.copy(anchor).project(this.camera);
-    const vis = show && !this.closeUp && !this.intro && !this.tweens.length && this.proj.z < 1 && Math.abs(this.proj.x) < 0.95 && Math.abs(this.proj.y) < 0.9;
+    const vis =
+      show &&
+      !this.closeUp &&
+      !this.intro &&
+      !this.tweens.length &&
+      this.proj.z < 1 &&
+      Math.abs(this.proj.x) < 0.95 &&
+      Math.abs(this.proj.y) < 0.9;
     el.style.opacity = vis ? "1" : "0";
     el.style.pointerEvents = vis ? "auto" : "none";
     el.tabIndex = vis ? 0 : -1;
@@ -564,7 +621,8 @@ export class HouseController {
         key,
         x: ((this.proj.x + 1) / 2) * w,
         y: ((1 - this.proj.y) / 2) * h,
-        vis: show && this.proj.z < 1 && Math.abs(this.proj.x) < 1.02 && Math.abs(this.proj.y) < 1.02,
+        vis:
+          show && this.proj.z < 1 && Math.abs(this.proj.x) < 1.02 && Math.abs(this.proj.y) < 1.02,
       });
     }
     for (const p of pos) {
@@ -592,7 +650,11 @@ export class HouseController {
     this.wallAnchor.z += 0.12;
     this.wallAnchor.y += 0.3;
     // only once the house is open (roof lifted), and with no other room open
-    this.placeMarker(this.wallEl, this.wallAnchor, this.mode === "inside" && (!this.selected || this.selected === "living"));
+    this.placeMarker(
+      this.wallEl,
+      this.wallAnchor,
+      this.mode === "inside" && (!this.selected || this.selected === "living"),
+    );
     const showL = this.mode === "inside" && !this.closeUp;
     for (const id of ROOM_IDS) {
       const el = this.labelEls[id];
@@ -631,10 +693,15 @@ export class HouseController {
     // nilavilakku: brighter after a new note from the other person
     const note = this.ind.newNoteFromPartner;
     m.flames.forEach((f, i) => {
-      const s = (this.evening || note ? 1 : 0.55) * (anim ? 0.85 + 0.25 * Math.sin(t * 9 + i * 1.7) : 1);
+      const s =
+        (this.evening || note ? 1 : 0.55) * (anim ? 0.85 + 0.25 * Math.sin(t * 9 + i * 1.7) : 1);
       f.scale.set(s, s * (anim ? 1 + 0.3 * Math.sin(t * 7 + i) : 1), s);
     });
-    if (note) m.lamps[0].intensity = Math.max(m.lamps[0].intensity, lampIntensity(1.3 * (0.85 + 0.15 * Math.sin(t * 8))));
+    if (note)
+      m.lamps[0].intensity = Math.max(
+        m.lamps[0].intensity,
+        lampIntensity(1.3 * (0.85 + 0.15 * Math.sin(t * 8))),
+      );
     // The hanging verandah lamps lift away with the roof, so their light fades with it.
     const roofOpacity = m.roof.visible ? (m.roofMats[0].opacity ?? 1) : 0;
     for (const i of [1, 2]) if (m.lamps[i]) m.lamps[i].intensity *= roofOpacity;
@@ -646,7 +713,9 @@ export class HouseController {
     this.lanternWas = lanternLit;
     const lighting = anim && t - this.lanternLitAt < 2.2 ? (t - this.lanternLitAt) / 2.2 : 1;
     const flicker = lighting < 1 ? (Math.sin(t * 40) > 0.2 - lighting ? 1 : 0.15) * lighting : 1;
-    (m.lantern.material as THREE.MeshBasicMaterial).color.copy(lanternLit ? LANTERN_OFF.clone().lerp(LANTERN_ON, flicker) : LANTERN_OFF);
+    (m.lantern.material as THREE.MeshBasicMaterial).color.copy(
+      lanternLit ? LANTERN_OFF.clone().lerp(LANTERN_ON, flicker) : LANTERN_OFF,
+    );
     const boatLamp = m.lamps[3];
     if (boatLamp && !lanternLit) boatLamp.intensity = 0;
     else if (boatLamp) boatLamp.intensity *= flicker;
@@ -672,17 +741,24 @@ export class HouseController {
       // past the compound wall the view eases back in (moving camera and focus together, so the view
       // doesn't swing), like a soft edge rather than a wall
       const tg = this.controls.target;
-      const back = new THREE.Vector3(THREE.MathUtils.clamp(tg.x, -15, 15), THREE.MathUtils.clamp(tg.y, 0, 3), THREE.MathUtils.clamp(tg.z, -19, 14.5)).sub(tg);
+      const back = new THREE.Vector3(
+        THREE.MathUtils.clamp(tg.x, -15, 15),
+        THREE.MathUtils.clamp(tg.y, 0, 3),
+        THREE.MathUtils.clamp(tg.z, -19, 14.5),
+      ).sub(tg);
       if (back.lengthSq() > 1e-6) {
         back.multiplyScalar(0.12);
         tg.add(back);
         this.camera.position.add(back);
       }
       // never below the grass
-      if (this.camera.position.y < 0.45) this.camera.position.y += (0.45 - this.camera.position.y) * 0.3;
+      if (this.camera.position.y < 0.45)
+        this.camera.position.y += (0.45 - this.camera.position.y) * 0.3;
       const { w, h } = this.size();
       const home = views(w, h).ext;
-      const moved = tg.distanceTo(home.t) > 0.8 || Math.abs(this.camera.position.distanceTo(tg) - home.p.distanceTo(home.t)) > 4;
+      const moved =
+        tg.distanceTo(home.t) > 0.8 ||
+        Math.abs(this.camera.position.distanceTo(tg) - home.p.distanceTo(home.t)) > 4;
       if (moved !== this.moved) {
         this.moved = moved;
         this.onMovedChange?.(moved);
@@ -693,7 +769,13 @@ export class HouseController {
     }
 
     // gentle idle drift on the exterior view (not while you're looking at something up close)
-    if (this.mode === "outside" && !this.tweens.length && anim && this.controls.enabled && !this.moved) {
+    if (
+      this.mode === "outside" &&
+      !this.tweens.length &&
+      anim &&
+      this.controls.enabled &&
+      !this.moved
+    ) {
       this.controls.autoRotate = now - this.lastInteraction > IDLE_DRIFT_AFTER_MS;
       this.controls.autoRotateSpeed = 0.35;
     } else if (this.controls.autoRotate) this.controls.autoRotate = false;

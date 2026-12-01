@@ -28,7 +28,13 @@ import {
   type VaultItemRow,
   type VaultStatus,
 } from "@/lib/vault";
-import { SECTION_ORDER, SECTIONS, pinProblem, type FieldDef, type VaultSection } from "../../supabase/functions/_shared/vault";
+import {
+  SECTION_ORDER,
+  SECTIONS,
+  pinProblem,
+  type FieldDef,
+  type VaultSection,
+} from "../../supabase/functions/_shared/vault";
 import { EmptyState, Sec, addBtn, inputCls, linkBtn, smallSelect, usePeople } from "./ui";
 
 const STATUS_KEY = ["vault-status"] as const;
@@ -58,10 +64,15 @@ function Renewals() {
       {soon.map((i) => {
         const d = daysBetween(today, i.renewal_date!);
         return (
-          <div key={i.id} className={`mb-1.5 flex items-center gap-2 rounded-lg border px-2.5 py-2 text-sm ${d <= 30 ? "border-callout-line bg-callout" : "border-line bg-card"}`}>
+          <div
+            key={i.id}
+            className={`mb-1.5 flex items-center gap-2 rounded-lg border px-2.5 py-2 text-sm ${d <= 30 ? "border-callout-line bg-callout" : "border-line bg-card"}`}
+          >
             <span aria-hidden="true">{d <= 30 ? "🔔" : SECTIONS[i.section].icon}</span>
             <span className="flex-1 font-bold">{i.label}</span>
-            <span className="text-xs text-ink-2">{d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`}</span>
+            <span className="text-xs text-ink-2">
+              {d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`}
+            </span>
           </div>
         );
       })}
@@ -71,7 +82,12 @@ function Renewals() {
 
 // ---------- locked ----------
 function VaultLock() {
-  const { data: status, error, isLoading, refetch } = useQuery({ queryKey: STATUS_KEY, queryFn: vaultStatus, staleTime: 0, retry: false });
+  const {
+    data: status,
+    error,
+    isLoading,
+    refetch,
+  } = useQuery({ queryKey: STATUS_KEY, queryFn: vaultStatus, staleTime: 0, retry: false });
   const [resetting, setResetting] = useState(false);
   if (isLoading) return <p className="text-sm text-ink-2">Checking the lock…</p>;
   if (error || !status)
@@ -90,7 +106,13 @@ function VaultLock() {
         {status.signed_in_recently ? (
           <NewPin onDone={() => setResetting(false)} />
         ) : (
-          <SignInAgain why={status.pin_set ? "To reset your PIN, first confirm it's you by signing in with Google again." : "First, confirm it's you by signing in with Google again. Then you'll pick a 6-digit PIN."} />
+          <SignInAgain
+            why={
+              status.pin_set
+                ? "To reset your PIN, first confirm it's you by signing in with Google again."
+                : "First, confirm it's you by signing in with Google again. Then you'll pick a 6-digit PIN."
+            }
+          />
         )}
         {resetting && (
           <button type="button" className={linkBtn} onClick={() => setResetting(false)}>
@@ -106,8 +128,9 @@ function VaultLock() {
 function Explainer() {
   return (
     <p className="mt-0 text-sm text-ink-2">
-      The closet keeps Wi-Fi passwords, contacts, the lease, insurance, appliance manuals and shared accounts. Everything inside is encrypted, and
-      opening it needs your fingerprint or face (a passkey) or your own 6-digit PIN. It locks itself after 5 minutes.
+      The closet keeps Wi-Fi passwords, contacts, the lease, insurance, appliance manuals and shared
+      accounts. Everything inside is encrypted, and opening it needs your fingerprint or face (a
+      passkey) or your own 6-digit PIN. It locks itself after 5 minutes.
     </p>
   );
 }
@@ -123,7 +146,17 @@ function SignInAgain({ why }: { why: string }) {
   );
 }
 
-function PinField({ value, onChange, label, autoFocus }: { value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean }) {
+function PinField({
+  value,
+  onChange,
+  label,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+  autoFocus?: boolean;
+}) {
   return (
     <label className="block">
       <span className="text-[11px] font-bold tracking-wider text-ink-2 uppercase">{label}</span>
@@ -173,7 +206,11 @@ function NewPin({ onDone }: { onDone: () => void }) {
       <PinField label="Type it again" value={b} onChange={setB} />
       {mismatch && <p className="m-0 text-xs text-urgent">The two PINs don&apos;t match</p>}
       <p className="m-0 text-xs text-ink-2">This PIN is yours alone: each of you sets your own.</p>
-      <button type="submit" className={addBtn} disabled={busy || a.length !== 6 || !!problem || a !== b}>
+      <button
+        type="submit"
+        className={addBtn}
+        disabled={busy || a.length !== 6 || !!problem || a !== b}
+      >
         {busy ? "Saving…" : "Save PIN and open"}
       </button>
     </form>
@@ -209,7 +246,11 @@ function Unlock({ status, onForgot }: { status: VaultStatus; onForgot: () => voi
       await unlockWithPasskey();
     } catch (e) {
       const name = (e as { name?: string }).name;
-      setError(name === "NotAllowedError" || name === "AbortError" ? "Cancelled. Try again or use your PIN" : errMsg(e));
+      setError(
+        name === "NotAllowedError" || name === "AbortError"
+          ? "Cancelled. Try again or use your PIN"
+          : errMsg(e),
+      );
     }
     setBusy(false);
   };
@@ -221,7 +262,12 @@ function Unlock({ status, onForgot }: { status: VaultStatus; onForgot: () => voi
         </p>
         <p className="m-0 font-serif text-lg font-semibold">The closet is locked</p>
         {hasPasskey && (
-          <button type="button" className={`${addBtn} mt-3 w-full`} onClick={passkey} disabled={busy}>
+          <button
+            type="button"
+            className={`${addBtn} mt-3 w-full`}
+            onClick={passkey}
+            disabled={busy}
+          >
             Unlock with fingerprint or face
           </button>
         )}
@@ -242,7 +288,12 @@ function Unlock({ status, onForgot }: { status: VaultStatus; onForgot: () => voi
             }}
           />
         </form>
-        {status.locked_until && !error && <p className="m-0 mt-2 text-xs text-urgent">Too many wrong PINs. The PIN is paused for now{hasPasskey ? "; your passkey still works" : ""}.</p>}
+        {status.locked_until && !error && (
+          <p className="m-0 mt-2 text-xs text-urgent">
+            Too many wrong PINs. The PIN is paused for now
+            {hasPasskey ? "; your passkey still works" : ""}.
+          </p>
+        )}
         {error && (
           <p role="alert" className="m-0 mt-2 text-sm text-urgent">
             {error}
@@ -277,11 +328,19 @@ function VaultOpen() {
   // reload when either of you changes something (realtime updates the label rows). gcTime 0: the
   // decrypted items are dropped from memory as soon as this view closes (lock, timeout, leaving the room).
   const version = (rows ?? []).map((r) => r.id + r.updated_at + (r.deleted_at ?? "")).join("|");
-  const { data, error } = useQuery({ queryKey: ["vault-items", version], queryFn: listItems, gcTime: 0, staleTime: Infinity, retry: false, refetchOnWindowFocus: false });
+  const { data, error } = useQuery({
+    queryKey: ["vault-items", version],
+    queryFn: listItems,
+    gcTime: 0,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
   const items = data ?? null;
   const load = useCallback(() => void qc.invalidateQueries({ queryKey: ["vault-items"] }), [qc]);
   useEffect(() => {
-    if (error && !(error instanceof VaultError && error.status === 423)) toast(errMsg(error), { tone: "error" });
+    if (error && !(error instanceof VaultError && error.status === 423))
+      toast(errMsg(error), { tone: "error" });
   }, [error]);
 
   const liveItems = (items ?? []).filter((i) => !i.deleted_at);
@@ -299,33 +358,56 @@ function VaultOpen() {
       </div>
       {items === null && <p className="text-sm text-ink-2">Opening…</p>}
       {items !== null && liveItems.length === 0 && !editing && (
-        <EmptyState title="The closet is empty" hint="Start with the Wi-Fi password, the landlord's number and your tenant insurance. Lease and insurance renewal dates show up on the calendar and the dashboard." />
+        <EmptyState
+          title="The closet is empty"
+          hint="Start with the Wi-Fi password, the landlord's number and your tenant insurance. Lease and insurance renewal dates show up on the calendar and the dashboard."
+        />
       )}
-      {editing && <ItemForm section={editing.section} item={editing.item} onClose={() => setEditing(null)} onSaved={load} />}
+      {editing && (
+        <ItemForm
+          section={editing.section}
+          item={editing.item}
+          onClose={() => setEditing(null)}
+          onSaved={load}
+        />
+      )}
       {items !== null &&
         SECTION_ORDER.map((sec) => {
           const def = SECTIONS[sec];
-          const list = liveItems.filter((i) => i.section === sec).sort((a, b) => a.label.localeCompare(b.label));
+          const list = liveItems
+            .filter((i) => i.section === sec)
+            .sort((a, b) => a.label.localeCompare(b.label));
           return (
             <Sec
               key={sec}
               title={`${def.icon} ${def.title}`}
               right={
-                <button type="button" className="min-h-9 text-xs font-bold text-teak normal-case underline" onClick={() => setEditing({ section: sec })}>
+                <button
+                  type="button"
+                  className="min-h-9 text-xs font-bold text-teak normal-case underline"
+                  onClick={() => setEditing({ section: sec })}
+                >
                   + Add
                 </button>
               }
             >
               {list.length === 0 && <p className="m-0 text-xs text-ink-2">Nothing here yet.</p>}
               {list.map((i) => (
-                <ItemCard key={i.id} item={i} onEdit={() => setEditing({ section: sec, item: i })} onChanged={load} />
+                <ItemCard
+                  key={i.id}
+                  item={i}
+                  onEdit={() => setEditing({ section: sec, item: i })}
+                  onChanged={load}
+                />
               ))}
             </Sec>
           );
         })}
       {trash.length > 0 && (
         <details className="mb-3">
-          <summary className="min-h-11 cursor-pointer text-xs font-bold text-ink-2">Recently deleted ({trash.length})</summary>
+          <summary className="min-h-11 cursor-pointer text-xs font-bold text-ink-2">
+            Recently deleted ({trash.length})
+          </summary>
           {trash.map((i) => (
             <div key={i.id} className="flex items-center justify-between py-1 text-sm">
               {i.label}
@@ -354,7 +436,15 @@ function summaryOf(i: VaultItem) {
   return first ? i.fields[first.key] : "";
 }
 
-function ItemCard({ item, onEdit, onChanged }: { item: VaultItem; onEdit: () => void; onChanged: () => void }) {
+function ItemCard({
+  item,
+  onEdit,
+  onChanged,
+}: {
+  item: VaultItem;
+  onEdit: () => void;
+  onChanged: () => void;
+}) {
   const { byUser } = usePeople();
   const [open, setOpen] = useState(false);
   const def = SECTIONS[item.section];
@@ -362,14 +452,25 @@ function ItemCard({ item, onEdit, onChanged }: { item: VaultItem; onEdit: () => 
   const shown = def.fields.filter((f) => item.fields[f.key]);
   return (
     <div className="mb-2 rounded-lg border border-line bg-card">
-      <button type="button" className="flex min-h-11 w-full items-center gap-2 px-2.5 py-2 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        className="flex min-h-11 w-full items-center gap-2 px-2.5 py-2 text-left"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
         <span className="min-w-0 flex-1">
           <b className="text-sm">{item.label}</b>
-          {summaryOf(item) && <span className="block truncate text-xs text-ink-2">{summaryOf(item)}</span>}
+          {summaryOf(item) && (
+            <span className="block truncate text-xs text-ink-2">{summaryOf(item)}</span>
+          )}
         </span>
         {item.renewal_date && (
-          <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${item.renewal_date >= today && daysBetween(today, item.renewal_date) <= 30 ? "bg-callout text-callout-ink" : "bg-sunken text-teak"}`}>
-            {item.renewal_date < today ? "renewal passed" : `renews ${formatDay(item.renewal_date)}`}
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${item.renewal_date >= today && daysBetween(today, item.renewal_date) <= 30 ? "bg-callout text-callout-ink" : "bg-sunken text-teak"}`}
+          >
+            {item.renewal_date < today
+              ? "renewal passed"
+              : `renews ${formatDay(item.renewal_date)}`}
           </span>
         )}
         <span aria-hidden="true" className="text-ink-2">
@@ -378,13 +479,22 @@ function ItemCard({ item, onEdit, onChanged }: { item: VaultItem; onEdit: () => 
       </button>
       {open && (
         <div className="border-t border-dashed border-line px-2.5 pt-1 pb-2">
-          {item.broken && <p className="text-sm text-urgent">This item can&apos;t be decrypted. Was the vault key changed?</p>}
+          {item.broken && (
+            <p className="text-sm text-urgent">
+              This item can&apos;t be decrypted. Was the vault key changed?
+            </p>
+          )}
           {shown.map((f) => (
             <FieldRow key={f.key} def={f} value={item.fields[f.key]} />
           ))}
           {item.has_attachment && <Attachment item={item} onChanged={onChanged} />}
           <p className="m-0 mt-1 text-[10.5px] text-ink-2">
-            Updated by {byUser(item.updated_by)?.display_name ?? "?"} · {new Date(item.updated_at).toLocaleDateString("en-CA", { timeZone: HOME_TZ, month: "short", day: "numeric" })}
+            Updated by {byUser(item.updated_by)?.display_name ?? "?"} ·{" "}
+            {new Date(item.updated_at).toLocaleDateString("en-CA", {
+              timeZone: HOME_TZ,
+              month: "short",
+              day: "numeric",
+            })}
           </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={linkBtn} onClick={onEdit}>
@@ -448,21 +558,38 @@ function FieldRow({ def, value }: { def: FieldDef; value: string }) {
         {value}
       </a>
     );
-  if (!masked && def.type === "date") body = formatDay(value, { month: "long", day: "numeric", year: "numeric" });
+  if (!masked && def.type === "date")
+    body = formatDay(value, { month: "long", day: "numeric", year: "numeric" });
   return (
     <div className="flex items-start gap-2 border-b border-dashed border-line py-1.5 last:border-0">
       <div className="min-w-0 flex-1">
-        <p className="m-0 text-[10.5px] font-bold tracking-wider text-ink-2 uppercase">{def.label}</p>
+        <p className="m-0 text-[10.5px] font-bold tracking-wider text-ink-2 uppercase">
+          {def.label}
+        </p>
         {/* masked values are never put in the page, only dots */}
-        <p className={`m-0 text-sm break-words ${def.secret ? "font-mono" : ""} ${def.type === "multiline" ? "whitespace-pre-wrap" : ""}`}>{masked ? "••••••••" : body}</p>
+        <p
+          className={`m-0 text-sm break-words ${def.secret ? "font-mono" : ""} ${def.type === "multiline" ? "whitespace-pre-wrap" : ""}`}
+        >
+          {masked ? "••••••••" : body}
+        </p>
       </div>
       {def.secret && (
-        <button type="button" className={`${linkBtn} min-w-11`} onClick={() => setShow((v) => !v)} aria-label={`${show ? "Hide" : "Show"} ${def.label}`}>
+        <button
+          type="button"
+          className={`${linkBtn} min-w-11`}
+          onClick={() => setShow((v) => !v)}
+          aria-label={`${show ? "Hide" : "Show"} ${def.label}`}
+        >
           {show ? "Hide" : "Show"}
         </button>
       )}
       {def.type !== "multiline" && (
-        <button type="button" className={`${linkBtn} min-w-11`} onClick={() => copy(value, def.label)} aria-label={`Copy ${def.label}`}>
+        <button
+          type="button"
+          className={`${linkBtn} min-w-11`}
+          onClick={() => copy(value, def.label)}
+          aria-label={`Copy ${def.label}`}
+        >
           Copy
         </button>
       )}
@@ -505,7 +632,17 @@ function Attachment({ item, onChanged }: { item: VaultItem; onChanged: () => voi
 
 const ATTACH: VaultSection[] = ["lease", "insurance", "appliance"];
 
-function ItemForm({ section, item, onClose, onSaved }: { section: VaultSection; item?: VaultItem; onClose: () => void; onSaved: () => void }) {
+function ItemForm({
+  section,
+  item,
+  onClose,
+  onSaved,
+}: {
+  section: VaultSection;
+  item?: VaultItem;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const def = SECTIONS[section];
   const [label, setLabel] = useState(item?.label ?? "");
   const [renewal, setRenewal] = useState(item?.renewal_date ?? "");
@@ -521,7 +658,13 @@ function ItemForm({ section, item, onClose, onSaved }: { section: VaultSection; 
     e.preventDefault();
     setBusy(true);
     try {
-      const { id } = await saveItem({ id: item?.id, section, label, renewal_date: renewal || null, fields });
+      const { id } = await saveItem({
+        id: item?.id,
+        section,
+        label,
+        renewal_date: renewal || null,
+        fields,
+      });
       if (file) await attachFile(id, file);
       toast(item ? "Saved" : `Added to ${def.title}`);
       onSaved();
@@ -532,25 +675,46 @@ function ItemForm({ section, item, onClose, onSaved }: { section: VaultSection; 
     setBusy(false);
   };
   return (
-    <div ref={ref} role="dialog" aria-label={`${item ? "Edit" : "Add"} ${def.title}`} className="mb-3 rounded-lg border border-brass bg-card-warm p-3">
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label={`${item ? "Edit" : "Add"} ${def.title}`}
+      className="mb-3 rounded-lg border border-brass bg-card-warm p-3"
+    >
       <p className="m-0 mb-2 font-bold">
         {def.icon} {item ? `Edit “${item.label}”` : `New in ${def.title}`}
       </p>
       <form onSubmit={submit} className="space-y-2" autoComplete="off">
         <label className="block text-[11px] font-bold tracking-wider text-ink-2 uppercase">
           {def.labelName}
-          <input className={`${inputCls} block w-full normal-case`} placeholder={def.labelPlaceholder} maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} />
+          <input
+            className={`${inputCls} block w-full normal-case`}
+            placeholder={def.labelPlaceholder}
+            maxLength={80}
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+          />
         </label>
         {def.renewal && (
           <label className="block text-[11px] font-bold tracking-wider text-ink-2 uppercase">
             {def.renewal}
-            <input type="date" className={`${smallSelect} block w-full`} value={renewal} onChange={(e) => setRenewal(e.target.value)} />
+            <input
+              type="date"
+              className={`${smallSelect} block w-full`}
+              value={renewal}
+              onChange={(e) => setRenewal(e.target.value)}
+            />
           </label>
         )}
         {def.fields.map((f) => (
-          <label key={f.key} className="block text-[11px] font-bold tracking-wider text-ink-2 uppercase">
+          <label
+            key={f.key}
+            className="block text-[11px] font-bold tracking-wider text-ink-2 uppercase"
+          >
             {f.label}
-            {f.secret && <span className="ml-1 font-normal normal-case">(hidden until you tap Show)</span>}
+            {f.secret && (
+              <span className="ml-1 font-normal normal-case">(hidden until you tap Show)</span>
+            )}
             {f.type === "multiline" ? (
               <textarea
                 rows={3}
@@ -561,7 +725,17 @@ function ItemForm({ section, item, onClose, onSaved }: { section: VaultSection; 
               />
             ) : (
               <input
-                type={f.type === "date" ? "date" : f.type === "tel" ? "tel" : f.type === "email" ? "email" : f.type === "url" ? "url" : "text"}
+                type={
+                  f.type === "date"
+                    ? "date"
+                    : f.type === "tel"
+                      ? "tel"
+                      : f.type === "email"
+                        ? "email"
+                        : f.type === "url"
+                          ? "url"
+                          : "text"
+                }
                 className={`${inputCls} block w-full font-normal tracking-normal normal-case ${f.secret ? "font-mono" : ""}`}
                 placeholder={f.placeholder}
                 maxLength={500}
@@ -578,8 +752,19 @@ function ItemForm({ section, item, onClose, onSaved }: { section: VaultSection; 
         ))}
         {ATTACH.includes(section) && (
           <label className="flex min-h-11 flex-wrap items-center gap-2 text-xs">
-            <span className="font-bold text-ink-2">{item?.has_attachment ? "Replace the file" : section === "appliance" ? "Manual (PDF or photo, up to 5 MB)" : "Document (PDF or photo, up to 5 MB)"}</span>
-            <input type="file" accept="application/pdf,image/*" aria-label="Attachment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <span className="font-bold text-ink-2">
+              {item?.has_attachment
+                ? "Replace the file"
+                : section === "appliance"
+                  ? "Manual (PDF or photo, up to 5 MB)"
+                  : "Document (PDF or photo, up to 5 MB)"}
+            </span>
+            <input
+              type="file"
+              accept="application/pdf,image/*"
+              aria-label="Attachment"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
           </label>
         )}
         <div className="flex gap-2">
@@ -597,7 +782,11 @@ function ItemForm({ section, item, onClose, onSaved }: { section: VaultSection; 
 
 function Security() {
   const qc = useQueryClient();
-  const { data: status, refetch } = useQuery({ queryKey: STATUS_KEY, queryFn: vaultStatus, staleTime: 0 });
+  const { data: status, refetch } = useQuery({
+    queryKey: STATUS_KEY,
+    queryFn: vaultStatus,
+    staleTime: 0,
+  });
   const [canPasskey, setCanPasskey] = useState(false);
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -613,7 +802,8 @@ function Security() {
     } catch (e) {
       const name = (e as { name?: string }).name;
       if (name === "InvalidStateError") toast("This device already has a passkey for the vault");
-      else if (name !== "NotAllowedError" && name !== "AbortError") toast(errMsg(e), { tone: "error" });
+      else if (name !== "NotAllowedError" && name !== "AbortError")
+        toast(errMsg(e), { tone: "error" });
     }
     setBusy(false);
   };
@@ -625,8 +815,14 @@ function Security() {
           <span className="flex-1">
             🔑 {p.name}
             <span className="block text-[11px] text-ink-2">
-              added {new Date(p.created_at).toLocaleDateString("en-CA", { timeZone: HOME_TZ, month: "short", day: "numeric" })}
-              {p.last_used_at && ` · last used ${new Date(p.last_used_at).toLocaleDateString("en-CA", { timeZone: HOME_TZ, month: "short", day: "numeric" })}`}
+              added{" "}
+              {new Date(p.created_at).toLocaleDateString("en-CA", {
+                timeZone: HOME_TZ,
+                month: "short",
+                day: "numeric",
+              })}
+              {p.last_used_at &&
+                ` · last used ${new Date(p.last_used_at).toLocaleDateString("en-CA", { timeZone: HOME_TZ, month: "short", day: "numeric" })}`}
             </span>
           </span>
           <button
@@ -634,7 +830,9 @@ function Security() {
             className={`${linkBtn} text-urgent`}
             onClick={async () => {
               if (!window.confirm(`Remove the passkey “${p.name}”?`)) return;
-              await callVault("passkey/delete", { id: p.id }).catch((e) => toast(errMsg(e), { tone: "error" }));
+              await callVault("passkey/delete", { id: p.id }).catch((e) =>
+                toast(errMsg(e), { tone: "error" }),
+              );
               qc.invalidateQueries({ queryKey: STATUS_KEY });
             }}
           >
@@ -647,7 +845,10 @@ function Security() {
           {status?.passkeys.length ? "Add this device too" : "Use fingerprint or face to unlock"}
         </button>
       ) : (
-        <p className="m-0 text-xs text-ink-2">This browser can&apos;t use passkeys. On iPhone, use Safari or the app added to your Home Screen.</p>
+        <p className="m-0 text-xs text-ink-2">
+          This browser can&apos;t use passkeys. On iPhone, use Safari or the app added to your Home
+          Screen.
+        </p>
       )}
       <div className="mt-2">
         {changing ? (

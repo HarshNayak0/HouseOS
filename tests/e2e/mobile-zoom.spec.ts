@@ -4,7 +4,10 @@ import { expect, test } from "@playwright/test";
  * iPhone Safari zooms into any text field under 16 px when tapped (and stays zoomed), cropping the
  * page. On touch screens every field must be at least 16 px; double-tap zoom is off, pinch still works.
  */
-test("form fields are 16 px on touch screens, so phones don't zoom in", async ({ page, isMobile }) => {
+test("form fields are 16 px on touch screens, so phones don't zoom in", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/settings");
   const sizes = await page.evaluate(() => {
     const box = document.createElement("div");
@@ -17,7 +20,11 @@ test("form fields are 16 px on touch screens, so phones don't zoom in", async ({
     document.body.appendChild(box);
     const px = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
     const [a, b, c, d, pin] = [...box.children];
-    return { fields: [px(a), px(b), px(c), px(d)], pin: px(pin), touchAction: getComputedStyle(document.documentElement).touchAction };
+    return {
+      fields: [px(a), px(b), px(c), px(d)],
+      pin: px(pin),
+      touchAction: getComputedStyle(document.documentElement).touchAction,
+    };
   });
   if (isMobile) {
     for (const s of sizes.fields) expect(s).toBeGreaterThanOrEqual(16);

@@ -23,19 +23,24 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
       <PaperCard>
         {info ? (
           <>
-            <h1 className="m-0 font-serif text-2xl font-semibold">{info.inviter_name} invited you home</h1>
+            <h1 className="m-0 font-serif text-2xl font-semibold">
+              {info.inviter_name} invited you home
+            </h1>
             <p className="mt-2 mb-5 text-sm text-ink-2">
-              Veedu is a shared home for the two of you: shopping, chores, calendars, date ideas and trips, all in one Kerala
-              house. Sign in with Google to move in.
+              Veedu is a shared home for the two of you: shopping, chores, calendars, date ideas and
+              trips, all in one Kerala house. Sign in with Google to move in.
             </p>
             <GoogleButton next={`/onboarding?invite=${token}`} label="Accept with Google" />
-            <p className="mt-3 text-xs text-ink-2">This link works once and expires 48 hours after it was made.</p>
+            <p className="mt-3 text-xs text-ink-2">
+              This link works once and expires 48 hours after it was made.
+            </p>
           </>
         ) : (
           <>
             <h1 className="m-0 font-serif text-2xl font-semibold">This invite has expired</h1>
             <p className="mt-2 text-sm text-ink-2">
-              Invite links work once and only for 48 hours. Ask for a new one from Settings → Household.
+              Invite links work once and only for 48 hours. Ask for a new one from Settings →
+              Household.
             </p>
           </>
         )}

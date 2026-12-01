@@ -58,7 +58,12 @@ describe("jasmine", () => {
     expect(j.growth).toBe(6);
     expect(j.thisWeek).toBe(7);
     expect(j.bloom).toBe(0.5);
-    expect(jasmineFor([...Array(500)].map(() => "2026-01-01"), "2026-11-28").growth).toBe(8);
+    expect(
+      jasmineFor(
+        [...Array(500)].map(() => "2026-01-01"),
+        "2026-11-28",
+      ).growth,
+    ).toBe(8);
   });
 });
 

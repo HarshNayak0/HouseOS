@@ -1,7 +1,15 @@
 /** Cream paper card with the kasavu band, used for the account pages. */
-export function PaperCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export function PaperCard({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={`overflow-hidden rounded-[10px] border border-brass bg-paper shadow-[0_12px_40px_rgba(59,36,24,0.12)] ${className}`}>
+    <section
+      className={`overflow-hidden rounded-[10px] border border-brass bg-paper shadow-[0_12px_40px_rgba(59,36,24,0.12)] ${className}`}
+    >
       <div className="kasavu" />
       <div className="p-5">{children}</div>
     </section>

@@ -6,7 +6,14 @@ import { COURT, P, ROOMS, type RoomId } from "../config";
 
 export function buildFloors(ctx: BuildCtx) {
   const { b, M } = ctx;
-  function floorRect(x0: number, x1: number, z0: number, z1: number, room: RoomId | null, withBorder = true) {
+  function floorRect(
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    room: RoomId | null,
+    withBorder = true,
+  ) {
     const w = x1 - x0,
       d = z1 - z0,
       cx = (x0 + x1) / 2,
@@ -52,7 +59,12 @@ export function buildFloors(ctx: BuildCtx) {
   b.box(M.stone, 0.14, P - 0.1, CZ1 - CZ0, CX1 - 0.07, 0.1, (CZ0 + CZ1) / 2);
   // backyard pick zone (invisible until hovered)
   {
-    const mat = new THREE.MeshBasicMaterial({ color: 0xe2b85a, transparent: true, opacity: 0, depthWrite: false });
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xe2b85a,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
     const [x0, x1, z0, z1] = ROOMS.backyard.bounds;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
     m.rotation.x = -Math.PI / 2;

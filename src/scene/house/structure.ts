@@ -27,7 +27,8 @@ export function buildWalls(ctx: BuildCtx): THREE.Group {
   walls.name = "walls";
   walls.position.y = P;
   ctx.root.add(walls);
-  const wp = (cx: number, cz: number, lx: number, lz: number) => b.box(M.plaster, lx, WH, lz, cx, 0, cz, walls);
+  const wp = (cx: number, cz: number, lx: number, lz: number) =>
+    b.box(M.plaster, lx, WH, lz, cx, 0, cz, walls);
   function runs(a: number, bb: number, gaps: [number, number][]) {
     a -= 0.1;
     bb += 0.1;
@@ -53,7 +54,8 @@ export function buildWalls(ctx: BuildCtx): THREE.Group {
   // closet sits under the lower verandah roof, so its walls are shorter
   {
     const CH = 2.3;
-    const cp = (cx: number, cz: number, lx: number, lz: number) => b.box(M.plaster, lx, CH, lz, cx, 0, cz, walls);
+    const cp = (cx: number, cz: number, lx: number, lz: number) =>
+      b.box(M.plaster, lx, CH, lz, cx, 0, cz, walls);
     cp(-7, 4.5, 0.2, 3.2);
     cp(-5.75, 6, 2.7, 0.2);
     cp(-4.5, 3.45, 0.2, 1.1);

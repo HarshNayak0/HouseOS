@@ -4,7 +4,8 @@ import { formatToronto, torontoToUtc } from "@/lib/time";
 
 const hm = (d: Date) => formatToronto(d, { hour: "2-digit", minute: "2-digit", hour12: false });
 const mins = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
-const near = (got: Date, want: string, tol = 4) => expect(Math.abs(mins(hm(got)) - mins(want))).toBeLessThanOrEqual(tol);
+const near = (got: Date, want: string, tol = 4) =>
+  expect(Math.abs(mins(hm(got)) - mins(want))).toBeLessThanOrEqual(tol);
 
 describe("Toronto sunrise and sunset", () => {
   it("matches published times within a few minutes", () => {

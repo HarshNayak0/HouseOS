@@ -60,10 +60,22 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
   plateTex.colorSpace = THREE.SRGBColorSpace;
   plateTex.anisotropy = 4;
   const plateMat = std({ map: plateTex, metalness: 0.55, roughness: 0.35 });
-  const plate = keepSeparate(b.mesh(new THREE.BoxGeometry(0.5, 0.2, 0.025), [M.brass.m, M.brass.m, M.brass.m, M.brass.m, plateMat, M.brass.m] as unknown as THREE.Material));
+  const plate = keepSeparate(
+    b.mesh(new THREE.BoxGeometry(0.5, 0.2, 0.025), [
+      M.brass.m,
+      M.brass.m,
+      M.brass.m,
+      M.brass.m,
+      plateMat,
+      M.brass.m,
+    ] as unknown as THREE.Material),
+  );
   plate.position.set(-1.6, 1.18, 12.72);
   const serif = () => {
-    const f = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue("--font-fraunces").trim() : "";
+    const f =
+      typeof document !== "undefined"
+        ? getComputedStyle(document.documentElement).getPropertyValue("--font-fraunces").trim()
+        : "";
     return f ? `${f}, Georgia, serif` : "Georgia, serif";
   };
   let plateText = "";
@@ -86,7 +98,8 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     g.strokeRect(22, 22, W - 44, H - 44);
     let size = 64;
     g.font = `600 ${size}px ${serif()}`;
-    while (g.measureText(text).width > W - 70 && size > 26) g.font = `600 ${(size -= 2)}px ${serif()}`;
+    while (g.measureText(text).width > W - 70 && size > 26)
+      g.font = `600 ${(size -= 2)}px ${serif()}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     // engraved: a light edge below, the dark letter on top
@@ -102,7 +115,11 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
   const soleGeo = (() => {
     const shape = new THREE.Shape();
     shape.absellipse(0, 0, 0.05, 0.125, 0, Math.PI * 2, false, 0);
-    const g = new THREE.ExtrudeGeometry(shape, { depth: 0.022, bevelEnabled: false, curveSegments: 18 });
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.022,
+      bevelEnabled: false,
+      curveSegments: 18,
+    });
     g.rotateX(-Math.PI / 2);
     g.clearGroups();
     return g;
@@ -125,8 +142,24 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     const soles: THREE.BufferGeometry[] = [],
       straps: THREE.BufferGeometry[] = [];
     for (const dx of [-0.065, 0.065]) {
-      soles.push(soleGeo.clone().applyMatrix4(m4.compose(v.set(dx, 0, 0), q.setFromEuler(e.set(0, dx * 0.6, 0)), s.set(1, 1, 1))));
-      straps.push(strapGeo.clone().applyMatrix4(m4.compose(v.set(dx, 0.022, -0.02), q.setFromEuler(e.set(0, Math.PI / 2, 0)), s.set(1, 0.7, 1))));
+      soles.push(
+        soleGeo
+          .clone()
+          .applyMatrix4(
+            m4.compose(v.set(dx, 0, 0), q.setFromEuler(e.set(0, dx * 0.6, 0)), s.set(1, 1, 1)),
+          ),
+      );
+      straps.push(
+        strapGeo
+          .clone()
+          .applyMatrix4(
+            m4.compose(
+              v.set(dx, 0.022, -0.02),
+              q.setFromEuler(e.set(0, Math.PI / 2, 0)),
+              s.set(1, 0.7, 1),
+            ),
+          ),
+      );
     }
     const geo = mergeGeometries([mergeGeometries(soles), mergeGeometries(straps)], true);
     b.mesh(geo, [sole, strap] as unknown as THREE.Material, pair);
@@ -180,7 +213,10 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     blank(c);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const photo = new THREE.Mesh(new THREE.PlaneGeometry(FRAME - 0.03, FRAME - 0.03), std({ map: tex, roughness: 0.55 }));
+    const photo = new THREE.Mesh(
+      new THREE.PlaneGeometry(FRAME - 0.03, FRAME - 0.03),
+      std({ map: tex, roughness: 0.55 }),
+    );
     photo.position.z = 0.02;
     photo.userData.photo = i;
     photo.receiveShadow = true;
@@ -231,14 +267,26 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     const k = i / 90;
     const a = k * TURNS * Math.PI * 2 + 1.2;
     const r = 0.135 + 0.012 * Math.sin(k * 41);
-    helix.push(new THREE.Vector3(PX + Math.cos(a) * r, Y0 + (Y1 - Y0) * k + 0.01 * Math.sin(k * 57), PZ + Math.sin(a) * r));
+    helix.push(
+      new THREE.Vector3(
+        PX + Math.cos(a) * r,
+        Y0 + (Y1 - Y0) * k + 0.01 * Math.sin(k * 57),
+        PZ + Math.sin(a) * r,
+      ),
+    );
   }
   const last = helix[helix.length - 1];
   const beam: THREE.Vector3[] = [];
   for (let i = 1; i <= 60; i++) {
     const k = i / 60;
     const x = last.x + (6.8 - last.x) * k;
-    beam.push(new THREE.Vector3(x, 2.84 + 0.05 * Math.sin(k * 23) + 0.015 * Math.sin(k * 71), 6.1 + 0.03 * Math.cos(k * 31)));
+    beam.push(
+      new THREE.Vector3(
+        x,
+        2.84 + 0.05 * Math.sin(k * 23) + 0.015 * Math.sin(k * 71),
+        6.1 + 0.03 * Math.cos(k * 31),
+      ),
+    );
   }
   const vineCurve = new THREE.CatmullRomCurve3([...helix, ...beam]);
   const TUBE_SEG = 520,
@@ -258,14 +306,26 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     const p0 = vineCurve.getPointAt(Math.min(1, t));
     const onPillar = p0.y < 2.6 && Math.hypot(p0.x - PX, p0.z - PZ) < 0.3;
     // out from the pillar (or forward and down from the beam), then drooping
-    const out = onPillar ? new THREE.Vector3(p0.x - PX, 0, p0.z - PZ).normalize() : new THREE.Vector3(rnd() - 0.5, 0, 0.6 + rnd() * 0.4).normalize();
+    const out = onPillar
+      ? new THREE.Vector3(p0.x - PX, 0, p0.z - PZ).normalize()
+      : new THREE.Vector3(rnd() - 0.5, 0, 0.6 + rnd() * 0.4).normalize();
     const len = 0.14 + rnd() * 0.22;
-    const p1 = p0.clone().addScaledVector(out, len * 0.5).add(new THREE.Vector3(0, 0.03, 0));
-    const p2 = p0.clone().addScaledVector(out, len).add(new THREE.Vector3((rnd() - 0.5) * 0.08, -len * (0.3 + rnd() * 0.5), (rnd() - 0.5) * 0.08));
+    const p1 = p0
+      .clone()
+      .addScaledVector(out, len * 0.5)
+      .add(new THREE.Vector3(0, 0.03, 0));
+    const p2 = p0
+      .clone()
+      .addScaledVector(out, len)
+      .add(
+        new THREE.Vector3((rnd() - 0.5) * 0.08, -len * (0.3 + rnd() * 0.5), (rnd() - 0.5) * 0.08),
+      );
     shoots.push({ t, curve: new THREE.CatmullRomCurve3([p0, p1, p2]) });
   }
   shoots.sort((x, y) => x.t - y.t);
-  const shootGeos = shoots.map((sh) => new THREE.TubeGeometry(sh.curve, 10, 0.0055, 4, false).toNonIndexed());
+  const shootGeos = shoots.map((sh) =>
+    new THREE.TubeGeometry(sh.curve, 10, 0.0055, 4, false).toNonIndexed(),
+  );
   const shootStarts: number[] = [];
   let acc = 0;
   for (const g of shootGeos) {
@@ -284,7 +344,8 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     sh.bezierCurveTo(-0.022, 0.04, -0.012, 0.012, 0, 0);
     const g = new THREE.ShapeGeometry(sh, 6);
     const pos = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.abs(pos.getX(i)) * 0.35 - pos.getY(i) * pos.getY(i) * 1.2);
+    for (let i = 0; i < pos.count; i++)
+      pos.setZ(i, Math.abs(pos.getX(i)) * 0.35 - pos.getY(i) * pos.getY(i) * 1.2);
     g.computeVertexNormals();
     return g;
   })();
@@ -300,19 +361,43 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
       // opposite pairs: out to each side of the stem, tipped forward and drooping
       const sideDir = new THREE.Vector3().crossVectors(tan, up).normalize().multiplyScalar(side);
       if (sideDir.lengthSq() < 0.01) sideDir.set(side, 0, 0);
-      const dir = sideDir.clone().addScaledVector(tan, 0.4).add(new THREE.Vector3(0, -0.25 - rnd() * 0.3, 0)).normalize();
+      const dir = sideDir
+        .clone()
+        .addScaledVector(tan, 0.4)
+        .add(new THREE.Vector3(0, -0.25 - rnd() * 0.3, 0))
+        .normalize();
       const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      quat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (rnd() - 0.5) * 1.2));
+      quat.multiply(
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (rnd() - 0.5) * 1.2),
+      );
       const sc = (0.75 + rnd() * 0.45) * (1 - young * 0.45);
-      const col = new THREE.Color().setHSL(0.27 + rnd() * 0.03, 0.55, 0.16 + young * 0.1 + rnd() * 0.04);
-      leafSpots.push({ t, m: new THREE.Matrix4().compose(p.clone().addScaledVector(dir, 0.004), quat, new THREE.Vector3(sc, sc, sc)), c: col });
+      const col = new THREE.Color().setHSL(
+        0.27 + rnd() * 0.03,
+        0.55,
+        0.16 + young * 0.1 + rnd() * 0.04,
+      );
+      leafSpots.push({
+        t,
+        m: new THREE.Matrix4().compose(
+          p.clone().addScaledVector(dir, 0.004),
+          quat,
+          new THREE.Vector3(sc, sc, sc),
+        ),
+        c: col,
+      });
     }
   };
-  for (let k = 0.01; k < 1; k += 0.0085) leafAt(k, vineCurve.getPointAt(k), vineCurve.getTangentAt(k), 0);
+  for (let k = 0.01; k < 1; k += 0.0085)
+    leafAt(k, vineCurve.getPointAt(k), vineCurve.getTangentAt(k), 0);
   for (const sh of shoots)
-    for (let k = 0.15; k <= 1; k += 0.22) leafAt(sh.t, sh.curve.getPointAt(k), sh.curve.getTangentAt(k), k);
+    for (let k = 0.15; k <= 1; k += 0.22)
+      leafAt(sh.t, sh.curve.getPointAt(k), sh.curve.getTangentAt(k), k);
   leafSpots.sort((x, y) => x.t - y.t);
-  const leaves = new THREE.InstancedMesh(leafGeo, std({ color: 0xffffff, roughness: 0.7, side: THREE.DoubleSide }), leafSpots.length);
+  const leaves = new THREE.InstancedMesh(
+    leafGeo,
+    std({ color: 0xffffff, roughness: 0.7, side: THREE.DoubleSide }),
+    leafSpots.length,
+  );
   leafSpots.forEach((l, i) => {
     leaves.setMatrixAt(i, l.m);
     leaves.setColorAt(i, l.c);
@@ -352,7 +437,14 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
   const cluster = (t: number, at: THREE.Vector3, n: number) => {
     for (let i = 0; i < n; i++) {
       const out = new THREE.Vector3(rnd() - 0.5, 0.2 + rnd() * 0.6, rnd() - 0.2).normalize();
-      blooms.push({ t, r: rnd(), p: at.clone().add(new THREE.Vector3((rnd() - 0.5) * 0.05, (rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.05)), out });
+      blooms.push({
+        t,
+        r: rnd(),
+        p: at
+          .clone()
+          .add(new THREE.Vector3((rnd() - 0.5) * 0.05, (rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.05)),
+        out,
+      });
     }
   };
   for (const sh of shoots) cluster(sh.t, sh.curve.getPointAt(1), 3 + Math.floor(rnd() * 5));
@@ -361,10 +453,23 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     cluster(k, p0.clone().add(new THREE.Vector3(0, 0, 0.03)), 1 + Math.floor(rnd() * 3));
   }
   blooms.sort((x, y) => x.t - y.t);
-  const flowerMat = new THREE.MeshStandardMaterial({ color: 0xfffdf6, roughness: 0.55, side: THREE.DoubleSide, emissive: 0x2a2822 });
+  const flowerMat = new THREE.MeshStandardMaterial({
+    color: 0xfffdf6,
+    roughness: 0.55,
+    side: THREE.DoubleSide,
+    emissive: 0x2a2822,
+  });
   const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, blooms.length);
-  const eyes = new THREE.InstancedMesh(eyeGeo, std({ color: 0xe8c64a, roughness: 0.6 }), blooms.length);
-  const buds = new THREE.InstancedMesh(budGeo, std({ color: 0xffffff, roughness: 0.6 }), blooms.length);
+  const eyes = new THREE.InstancedMesh(
+    eyeGeo,
+    std({ color: 0xe8c64a, roughness: 0.6 }),
+    blooms.length,
+  );
+  const buds = new THREE.InstancedMesh(
+    budGeo,
+    std({ color: 0xffffff, roughness: 0.6 }),
+    blooms.length,
+  );
   jas.add(flowers, eyes, buds);
   const BUD_PINK = new THREE.Color(0xf3dde4),
     BUD_GREEN = new THREE.Color(0xc9d9a8);
@@ -401,7 +506,10 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     }
     flowers.count = eyes.count = nf;
     buds.count = nb;
-    flowers.instanceMatrix.needsUpdate = eyes.instanceMatrix.needsUpdate = buds.instanceMatrix.needsUpdate = true;
+    flowers.instanceMatrix.needsUpdate =
+      eyes.instanceMatrix.needsUpdate =
+      buds.instanceMatrix.needsUpdate =
+        true;
     if (buds.instanceColor) buds.instanceColor.needsUpdate = true;
     // three.js sizes each batch's bounds once and culls it by them; as the vine grows (or the
     // flowers change), let it measure again, or the vine vanishes when you look at it up close
@@ -505,7 +613,11 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
         r = 0.25 + rnd() * 0.7;
       const top = new THREE.Vector3(x + Math.cos(a) * r, 2.0 + rnd() * 0.65, z + Math.sin(a) * r);
       for (let j = 0; j < per; j++) {
-        m4.compose(v.set(top.x + (rnd() - 0.5) * 0.03, top.y - j * 0.055, top.z + (rnd() - 0.5) * 0.03), q.identity(), s.setScalar(1 - j * 0.09));
+        m4.compose(
+          v.set(top.x + (rnd() - 0.5) * 0.03, top.y - j * 0.055, top.z + (rnd() - 0.5) * 0.03),
+          q.identity(),
+          s.setScalar(1 - j * 0.09),
+        );
         hanging.setMatrixAt(k++, m4);
       }
     }
@@ -520,7 +632,8 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     const clay = std({ color: 0xb8613d, roughness: 0.9 });
     const cup = new THREE.CylinderGeometry(0.045, 0.03, 0.035, 12);
     const spots: [number, number, number][] = [];
-    for (const x of [-4.0, -3.2, -2.4, -1.6, -1.05, 1.55, 2.3, 3.1, 3.9, 4.7, 5.5, 6.3, 6.85]) spots.push([x, P, 6.12]);
+    for (const x of [-4.0, -3.2, -2.4, -1.6, -1.05, 1.55, 2.3, 3.1, 3.9, 4.7, 5.5, 6.3, 6.85])
+      spots.push([x, P, 6.12]);
     spots.push([-0.6, 0.3, 6.47], [1.1, 0.3, 6.47], [-0.62, 0.15, 6.86], [1.12, 0.15, 6.86]);
     // lining the front path to the gate, and on the gateposts
     for (let z = 7.5; z < 12.2; z += 0.75) spots.push([-0.95, 0.03, z], [1.45, 0.03, z]);
@@ -556,12 +669,23 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
       if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
       else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     }
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.03, bevelSegments: 1 });
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.08,
+      bevelEnabled: true,
+      bevelSize: 0.02,
+      bevelThickness: 0.03,
+      bevelSegments: 1,
+    });
     geo.translate(0, 0, -0.04);
     const paper = std({ color: 0xd8282a, roughness: 0.7, emissive: 0x5a0606 });
     b.mesh(geo, paper, star);
     // paper tails
-    const tail = std({ color: 0xf5d04a, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x3a2a00 });
+    const tail = std({
+      color: 0xf5d04a,
+      roughness: 0.7,
+      side: THREE.DoubleSide,
+      emissive: 0x3a2a00,
+    });
     for (const dx of [-0.08, 0, 0.08]) {
       const t = b.mesh(new THREE.PlaneGeometry(0.035, 0.32), tail, star);
       t.position.set(dx, -0.36, 0.03);
@@ -610,7 +734,12 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     g.fill();
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    pumpkinFace = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, depthWrite: false });
+    pumpkinFace = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    });
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), pumpkinFace);
     face.position.set(1.05, 0.27, 6.78 + 0.165);
     halloween.add(face);
@@ -635,7 +764,11 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     for (let i = 0; i < n; i++) {
       let x = -12.5 + rnd() * 25;
       if (x > -2.6 && x < 3) x += 6;
-      m4.compose(v.set(x, 0.35 + rnd() * 0.45, 11.0 + rnd() * 0.9), q.identity(), s.setScalar(0.7 + rnd() * 0.8));
+      m4.compose(
+        v.set(x, 0.35 + rnd() * 0.45, 11.0 + rnd() * 0.9),
+        q.identity(),
+        s.setScalar(0.7 + rnd() * 0.8),
+      );
       bl.setMatrixAt(i, m4);
     }
     spring.add(bl);
@@ -643,7 +776,11 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     petalGeo.rotateX(-Math.PI / 2);
     const petals = new THREE.InstancedMesh(petalGeo, std({ color: 0xf7c6d4, roughness: 0.9 }), 200);
     for (let i = 0; i < 200; i++) {
-      m4.compose(v.set(-12 + rnd() * 24, 0.02, 7 + rnd() * 4.6), q.setFromEuler(e.set(0, rnd() * 6.28, 0)), s.setScalar(0.6 + rnd()));
+      m4.compose(
+        v.set(-12 + rnd() * 24, 0.02, 7 + rnd() * 4.6),
+        q.setFromEuler(e.set(0, rnd() * 6.28, 0)),
+        s.setScalar(0.6 + rnd()),
+      );
       petals.setMatrixAt(i, m4);
     }
     petals.receiveShadow = true;
@@ -658,11 +795,20 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     for (let i = 0; i < 64; i++) {
       const front = i % 2 === 0;
       flies.push({
-        base: front ? new THREE.Vector3(-8 + rnd() * 16, 0.5 + rnd() * 1.2, 7 + rnd() * 4) : new THREE.Vector3(2.6 + (rnd() - 0.5) * 8, 0.4 + rnd() * 1.4, -11.6 + (rnd() - 0.5) * 6),
+        base: front
+          ? new THREE.Vector3(-8 + rnd() * 16, 0.5 + rnd() * 1.2, 7 + rnd() * 4)
+          : new THREE.Vector3(
+              2.6 + (rnd() - 0.5) * 8,
+              0.4 + rnd() * 1.4,
+              -11.6 + (rnd() - 0.5) * 6,
+            ),
         ph: rnd() * 100,
       });
     }
-    flyGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(flies.length * 3), 3));
+    flyGeo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(new Float32Array(flies.length * 3), 3),
+    );
     const c = document.createElement("canvas");
     c.width = c.height = 64;
     const g = c.getContext("2d")!;
@@ -674,7 +820,14 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     g.fillRect(0, 0, 64, 64);
     const pts = new THREE.Points(
       flyGeo,
-      new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 0.42, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xe8ff9a }),
+      new THREE.PointsMaterial({
+        map: new THREE.CanvasTexture(c),
+        size: 0.42,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        color: 0xe8ff9a,
+      }),
     );
     pts.frustumCulled = false;
     summer.add(pts);
@@ -717,16 +870,29 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
       const x = -13.5 + rnd() * 27;
       let z = -17.5 + rnd() * 29.5;
       if (Math.abs(x) < 7.6 && z > -6.6 && z < 6.4) z = 7 + rnd() * 4.5; // not inside the house
-      m4.compose(v.set(x, 0.02 + rnd() * 0.01, z), q.setFromEuler(e.set(0, rnd() * 6.28, 0)), s.setScalar(0.8 + rnd() * 0.7));
+      m4.compose(
+        v.set(x, 0.02 + rnd() * 0.01, z),
+        q.setFromEuler(e.set(0, rnd() * 6.28, 0)),
+        s.setScalar(0.8 + rnd() * 0.7),
+      );
       lv.setMatrixAt(i, m4);
       lv.setColorAt(i, col.setHex(colors[i % colors.length]));
     }
     autumn.add(lv);
     // a few drifting down (one draw call for all of them)
-    driftMesh = new THREE.InstancedMesh(lg, std({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide }), 18);
+    driftMesh = new THREE.InstancedMesh(
+      lg,
+      std({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide }),
+      18,
+    );
     for (let i = 0; i < 18; i++) {
       driftMesh.setColorAt(i, col.setHex(colors[i % colors.length]));
-      drifting.push({ x: -9 + rnd() * 18, z: (rnd() < 0.5 ? -14 : 6.8) + rnd() * 5, ph: rnd() * 10, speed: 0.25 + rnd() * 0.2 });
+      drifting.push({
+        x: -9 + rnd() * 18,
+        z: (rnd() < 0.5 ? -14 : 6.8) + rnd() * 5,
+        ph: rnd() * 10,
+        speed: 0.25 + rnd() * 0.2,
+      });
     }
     driftMesh.frustumCulled = false;
     autumn.add(driftMesh);
@@ -766,7 +932,13 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(10, 10);
-    const snowMat = std({ color: 0xf6f8fb, roughness: 0.95, map: tex, transparent: true, depthWrite: false });
+    const snowMat = std({
+      color: 0xf6f8fb,
+      roughness: 0.95,
+      map: tex,
+      transparent: true,
+      depthWrite: false,
+    });
     const ground = b.mesh(new THREE.PlaneGeometry(90, 90), snowMat, winter);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = 0.05;
@@ -792,23 +964,47 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
     const swag = (a: THREE.Vector3, bb: THREE.Vector3, sag: number, n: number) => {
       for (let i = 0; i <= n; i++) {
         const k = i / n;
-        balls.push(new THREE.Vector3(a.x + (bb.x - a.x) * k, a.y + (bb.y - a.y) * k - sag * 4 * k * (1 - k), a.z + (bb.z - a.z) * k));
+        balls.push(
+          new THREE.Vector3(
+            a.x + (bb.x - a.x) * k,
+            a.y + (bb.y - a.y) * k - sag * 4 * k * (1 - k),
+            a.z + (bb.z - a.z) * k,
+          ),
+        );
       }
     };
     const VX = [-4.3, -2.4, -0.65, 1.15, 2.9, 4.9, 6.9];
-    for (let i = 0; i + 1 < VX.length; i++) swag(new THREE.Vector3(VX[i], 2.72, 6.12), new THREE.Vector3(VX[i + 1], 2.72, 6.12), 0.32, 26);
-    swag(new THREE.Vector3(-0.42, P + 2.38, 3.14), new THREE.Vector3(0.92, P + 2.38, 3.14), 0.18, 22);
+    for (let i = 0; i + 1 < VX.length; i++)
+      swag(
+        new THREE.Vector3(VX[i], 2.72, 6.12),
+        new THREE.Vector3(VX[i + 1], 2.72, 6.12),
+        0.32,
+        26,
+      );
+    swag(
+      new THREE.Vector3(-0.42, P + 2.38, 3.14),
+      new THREE.Vector3(0.92, P + 2.38, 3.14),
+      0.18,
+      22,
+    );
     // spiralling down the verandah pillars
     for (const x of VX)
       for (let j = 0; j < 46; j++) {
         const a = j * 0.55;
-        balls.push(new THREE.Vector3(x + Math.cos(a) * 0.14, 2.7 - j * 0.045, 5.95 + Math.sin(a) * 0.14));
+        balls.push(
+          new THREE.Vector3(x + Math.cos(a) * 0.14, 2.7 - j * 0.045, 5.95 + Math.sin(a) * 0.14),
+        );
       }
     // and across the gate, between the gateposts
     swag(new THREE.Vector3(-1.6, 1.72, 12.62), new THREE.Vector3(2.1, 1.72, 12.62), 0.45, 40);
     swag(new THREE.Vector3(-1.6, 1.72, 12.62), new THREE.Vector3(2.1, 1.72, 12.62), 0.3, 40);
-    for (const gx of [-1.6, 2.1]) for (let j = 0; j < 10; j++) balls.push(new THREE.Vector3(gx, 1.7 - j * 0.07, 12.72));
-    const mg = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.042, 0), std({ color: 0xffffff, roughness: 0.8 }), balls.length);
+    for (const gx of [-1.6, 2.1])
+      for (let j = 0; j < 10; j++) balls.push(new THREE.Vector3(gx, 1.7 - j * 0.07, 12.72));
+    const mg = new THREE.InstancedMesh(
+      new THREE.IcosahedronGeometry(0.042, 0),
+      std({ color: 0xffffff, roughness: 0.8 }),
+      balls.length,
+    );
     const col = new THREE.Color();
     balls.forEach((p, i) => {
       m4.compose(p, q.identity(), s.setScalar(1));
@@ -833,11 +1029,18 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
         bgp.position.set(px, 1.85, 12.45);
         balloonsG.add(bgp);
         const tip = new THREE.Vector3(dir * (0.1 + j * 0.2), 0.85 + j * 0.22, (j - 1) * 0.18);
-        const ball = b.mesh(new THREE.SphereGeometry(0.17, 16, 12), std({ color: colors[i++ % colors.length], roughness: 0.35, metalness: 0.05 }), bgp);
+        const ball = b.mesh(
+          new THREE.SphereGeometry(0.17, 16, 12),
+          std({ color: colors[i++ % colors.length], roughness: 0.35, metalness: 0.05 }),
+          bgp,
+        );
         ball.scale.set(1, 1.18, 1);
         ball.position.copy(tip);
         const string = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), tip.clone().add(new THREE.Vector3(0, -0.14, 0))]),
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, 0, 0),
+            tip.clone().add(new THREE.Vector3(0, -0.14, 0)),
+          ]),
           new THREE.LineBasicMaterial({ color: 0xf6f1e7 }),
         );
         bgp.add(string);
@@ -846,13 +1049,48 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
   }
 
   // small pieces don't cast shadows (keeps the draw calls down); the konna tree and balloons do
-  for (const g of [plate, ...pairs, framesGroup, jas, onam, diwali, christmas, halloween, spring, summer, autumn, winter, garlands])
+  for (const g of [
+    plate,
+    ...pairs,
+    framesGroup,
+    jas,
+    onam,
+    diwali,
+    christmas,
+    halloween,
+    spring,
+    summer,
+    autumn,
+    winter,
+    garlands,
+  ])
     g.traverse((o) => {
       o.castShadow = false;
     });
-  const decorGroups = { onam, vishu, diwali, christmas, halloween, spring, summer, autumn, winter, garlands, balloons: balloonsG };
+  const decorGroups = {
+    onam,
+    vishu,
+    diwali,
+    christmas,
+    halloween,
+    spring,
+    summer,
+    autumn,
+    winter,
+    garlands,
+    balloons: balloonsG,
+  };
   for (const g of Object.values(decorGroups)) g.visible = false;
-  let decor: DecorState = { onam: false, vishu: false, diwali: false, christmas: false, halloween: false, season: null, garlands: false, balloons: false };
+  let decor: DecorState = {
+    onam: false,
+    vishu: false,
+    diwali: false,
+    christmas: false,
+    halloween: false,
+    season: null,
+    garlands: false,
+    balloons: false,
+  };
   function setDecor(d: DecorState) {
     decor = d;
     api.decor = d;
@@ -925,10 +1163,17 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
         const pos = flyGeo.attributes.position as THREE.BufferAttribute;
         flies.forEach((f, i) => {
           const tt = anim ? t : 0;
-          pos.setXYZ(i, f.base.x + 0.6 * Math.sin(tt * 0.35 + f.ph), f.base.y + 0.25 * Math.sin(tt * 0.6 + f.ph * 2), f.base.z + 0.6 * Math.cos(tt * 0.3 + f.ph));
+          pos.setXYZ(
+            i,
+            f.base.x + 0.6 * Math.sin(tt * 0.35 + f.ph),
+            f.base.y + 0.25 * Math.sin(tt * 0.6 + f.ph * 2),
+            f.base.z + 0.6 * Math.cos(tt * 0.3 + f.ph),
+          );
         });
         pos.needsUpdate = true;
-        ((summer.children[0] as THREE.Points).material as THREE.PointsMaterial).opacity = anim ? 0.55 + 0.45 * Math.sin(t * 2.3) : 1;
+        ((summer.children[0] as THREE.Points).material as THREE.PointsMaterial).opacity = anim
+          ? 0.55 + 0.45 * Math.sin(t * 2.3)
+          : 1;
       }
     }
     if (decor.season === "autumn" && anim) {
@@ -941,10 +1186,22 @@ export function buildHomey(ctx: BuildCtx, roofMats: THREE.Material[]): Homey {
       driftMesh.instanceMatrix.needsUpdate = true;
     }
     if (decor.season === "autumn") driftMesh.visible = anim;
-    if (decor.balloons && anim) for (const bl of balloons) bl.m.rotation.z = 0.05 * Math.sin(t * 1.2 + bl.ph);
+    if (decor.balloons && anim)
+      for (const bl of balloons) bl.m.rotation.z = 0.05 * Math.sin(t * 1.2 + bl.ph);
   }
 
-  const api: Homey = { setNameplate, setChappals, frames, setPhoto, setJasmine, setDecor, shimmer, update, roofTile, decor };
+  const api: Homey = {
+    setNameplate,
+    setChappals,
+    frames,
+    setPhoto,
+    setJasmine,
+    setDecor,
+    shimmer,
+    update,
+    roofTile,
+    decor,
+  };
   return api;
 }
 
@@ -959,7 +1216,13 @@ function glowSprite() {
   g.fillStyle = gr;
   g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c);
-  return new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  return new THREE.SpriteMaterial({
+    map: t,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0,
+  });
 }
 
 function color(ctx: BuildCtx, hex: number) {

@@ -8,11 +8,20 @@ test("look and view choices are remembered on this device", async ({ page }) => 
   await evening.getByRole("radio", { name: /Always night/ }).check();
   // the panels turn to the night look straight away
   await expect(page.locator("html")).toHaveAttribute("data-look", "night");
-  await page.getByRole("group", { name: "Camera animations" }).getByRole("radio", { name: /Always fly/ }).check();
+  await page
+    .getByRole("group", { name: "Camera animations" })
+    .getByRole("radio", { name: /Always fly/ })
+    .check();
   await page.reload();
-  await expect(page.getByRole("group", { name: "Look" }).getByRole("radio", { name: /Always night/ })).toBeChecked();
+  await expect(
+    page.getByRole("group", { name: "Look" }).getByRole("radio", { name: /Always night/ }),
+  ).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-look", "night");
-  await expect(page.getByRole("group", { name: "Camera animations" }).getByRole("radio", { name: /Always fly/ })).toBeChecked();
+  await expect(
+    page
+      .getByRole("group", { name: "Camera animations" })
+      .getByRole("radio", { name: /Always fly/ }),
+  ).toBeChecked();
 });
 
 test("every room has a working link on the floor plan", async ({ page }) => {

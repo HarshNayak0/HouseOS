@@ -10,7 +10,15 @@ describe("couples' settings (instances/*.json)", () => {
     expect(validateConfig(c, f.startsWith("_") ? c.slug : f.replace(/\.json$/, ""))).toEqual([]);
   });
   it("catches the usual mistakes", () => {
-    const bad = { slug: "x1", appUrl: "https://x.vercel.app/", supabaseProjectRef: "short", timeZone: "Toronto", city: "", lat: 200, lng: 0 };
+    const bad = {
+      slug: "x1",
+      appUrl: "https://x.vercel.app/",
+      supabaseProjectRef: "short",
+      timeZone: "Toronto",
+      city: "",
+      lat: 200,
+      lng: 0,
+    };
     expect(validateConfig(bad)).toHaveLength(5);
   });
 });

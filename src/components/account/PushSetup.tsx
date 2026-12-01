@@ -7,7 +7,15 @@ import { btnPrimary, btnSecondary } from "@/components/ui/Card";
 const GUIDE_KEY = "veedu.iosGuideSeen";
 
 /** Enable notifications on this device, with the iPhone "Add to Home Screen" guide. */
-export function PushSetup({ householdId, memberId, showTest = false }: { householdId: string; memberId: string; showTest?: boolean }) {
+export function PushSetup({
+  householdId,
+  memberId,
+  showTest = false,
+}: {
+  householdId: string;
+  memberId: string;
+  showTest?: boolean;
+}) {
   const [status, setStatus] = useState<PushStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -45,18 +53,27 @@ export function PushSetup({ householdId, memberId, showTest = false }: { househo
   const test = async () => {
     setMsg(null);
     const res = await fetch("/api/push/test", { method: "POST" });
-    setMsg(res.ok ? "Sent. It should arrive in a few seconds." : ((await res.json().catch(() => null))?.error ?? "Couldn't send"));
+    setMsg(
+      res.ok
+        ? "Sent. It should arrive in a few seconds."
+        : ((await res.json().catch(() => null))?.error ?? "Couldn't send"),
+    );
   };
 
   if (!status) return <p className="text-sm text-ink-2">Checking this device…</p>;
   if (status === "ios-needs-home-screen") return <IOSGuide />;
   return (
     <div>
-      {status === "unsupported" && <p className="text-sm text-ink-2">This browser can&apos;t show notifications.</p>}
-      {status === "not-configured" && <p className="text-sm text-ink-2">Notifications aren&apos;t set up on the server yet.</p>}
+      {status === "unsupported" && (
+        <p className="text-sm text-ink-2">This browser can&apos;t show notifications.</p>
+      )}
+      {status === "not-configured" && (
+        <p className="text-sm text-ink-2">Notifications aren&apos;t set up on the server yet.</p>
+      )}
       {status === "denied" && (
         <p className="text-sm text-ink-2">
-          Notifications are blocked for this site. Allow them in your browser&apos;s site settings, then come back.
+          Notifications are blocked for this site. Allow them in your browser&apos;s site settings,
+          then come back.
         </p>
       )}
       {status === "off" && (
@@ -106,7 +123,11 @@ function IOSGuide() {
     return (
       <p className="text-sm text-ink-2">
         On iPhone, notifications work once Veedu is on your Home Screen.{" "}
-        <button type="button" className="font-bold text-teak underline" onClick={() => setSeen(false)}>
+        <button
+          type="button"
+          className="font-bold text-teak underline"
+          onClick={() => setSeen(false)}
+        >
           Show me how
         </button>
       </p>
@@ -114,7 +135,9 @@ function IOSGuide() {
   return (
     <div className="rounded-lg border border-callout-line bg-callout p-3 text-sm">
       <p className="m-0 font-bold">Add Veedu to your Home Screen</p>
-      <p className="mt-1 mb-2 text-ink-2">iPhone only sends notifications to apps on the Home Screen (iOS 16.4 or later).</p>
+      <p className="mt-1 mb-2 text-ink-2">
+        iPhone only sends notifications to apps on the Home Screen (iOS 16.4 or later).
+      </p>
       <ol className="m-0 list-decimal space-y-1 pl-5">
         <li>
           Tap the <b>Share</b> button <span aria-hidden="true">(□↑)</span> in Safari&apos;s toolbar.

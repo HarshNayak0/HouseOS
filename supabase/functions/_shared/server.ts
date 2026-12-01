@@ -24,7 +24,9 @@ export function adminKey(): string {
 }
 
 /** The admin client (bypasses RLS: every query here must filter by the caller's household). */
-export const db: SupabaseClient = createClient(env("SUPABASE_URL"), adminKey(), { auth: { persistSession: false } });
+export const db: SupabaseClient = createClient(env("SUPABASE_URL"), adminKey(), {
+  auth: { persistSession: false },
+});
 
 export class HttpError extends Error {
   constructor(
@@ -54,7 +56,12 @@ export async function caller(req: Request): Promise<Caller> {
   const { data, error } = await db.auth.getClaims(jwt);
   const sub = data?.claims?.sub;
   if (error || typeof sub !== "string") throw new HttpError(401, "Not signed in");
-  const { data: m } = await db.from("members").select("id, user_id, household_id, display_name").eq("user_id", sub).is("deleted_at", null).maybeSingle();
+  const { data: m } = await db
+    .from("members")
+    .select("id, user_id, household_id, display_name")
+    .eq("user_id", sub)
+    .is("deleted_at", null)
+    .maybeSingle();
   if (!m) throw new HttpError(403, "Not in a household");
   return { ...(m as Omit<Caller, "claims">), claims: data!.claims as Record<string, unknown> };
 }

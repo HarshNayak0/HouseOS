@@ -6,7 +6,15 @@ export const P = 0.45; // plinth height
 export const WH = 3.0; // wall height
 export const CUT = 0.4; // wall scale in cutaway mode
 
-export const ROOM_IDS = ["living", "kitchen", "bedroom", "office", "wash", "closet", "backyard"] as const;
+export const ROOM_IDS = [
+  "living",
+  "kitchen",
+  "bedroom",
+  "office",
+  "wash",
+  "closet",
+  "backyard",
+] as const;
 export type RoomId = (typeof ROOM_IDS)[number];
 
 export function isRoomId(v: unknown): v is RoomId {

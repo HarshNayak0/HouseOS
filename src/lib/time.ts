@@ -12,12 +12,17 @@ export function formatToronto(
   date: Date | string | number,
   options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" },
 ): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: HOME_TZ, ...options }).format(
-    new Date(date),
-  );
+  return new Intl.DateTimeFormat("en-CA", { timeZone: HOME_TZ, ...options }).format(new Date(date));
 }
 
-type Parts = { year: number; month: number; day: number; hour: number; minute: number; second: number };
+type Parts = {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+};
 
 function zonedParts(date: Date, tz: string): Parts {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -63,14 +68,30 @@ export function torontoDayKey(date: Date | string | number): string {
  * In the spring-forward gap (e.g. 02:30 that doesn't exist) the time moves forward an hour;
  * in the fall-back overlap the earlier (daylight) instant is used.
  */
-export function zonedToUtc(tz: string, year: number, month: number, day: number, hour = 0, minute = 0): Date {
+export function zonedToUtc(
+  tz: string,
+  year: number,
+  month: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+): Date {
   const guess = Date.UTC(year, month - 1, day, hour, minute);
   // Try the offset before and after the guess; pick the one that round-trips.
-  const offsets = [zoneOffsetMinutes(new Date(guess - 12 * 3600_000), tz), zoneOffsetMinutes(new Date(guess + 12 * 3600_000), tz)];
+  const offsets = [
+    zoneOffsetMinutes(new Date(guess - 12 * 3600_000), tz),
+    zoneOffsetMinutes(new Date(guess + 12 * 3600_000), tz),
+  ];
   for (const off of offsets.sort((a, b) => b - a)) {
     const candidate = new Date(guess - off * 60000);
     const p = zonedParts(candidate, tz);
-    if (p.year === year && p.month === month && p.day === day && p.hour === hour && p.minute === minute) {
+    if (
+      p.year === year &&
+      p.month === month &&
+      p.day === day &&
+      p.hour === hour &&
+      p.minute === minute
+    ) {
       return candidate;
     }
   }
@@ -79,7 +100,8 @@ export function zonedToUtc(tz: string, year: number, month: number, day: number,
 }
 
 /** Convert a home-time-zone wall-clock time to the UTC instant. */
-export const torontoToUtc = (year: number, month: number, day: number, hour = 0, minute = 0) => zonedToUtc(HOME_TZ, year, month, day, hour, minute);
+export const torontoToUtc = (year: number, month: number, day: number, hour = 0, minute = 0) =>
+  zonedToUtc(HOME_TZ, year, month, day, hour, minute);
 
 /** UTC instant of midnight at the start of a home-time-zone day. */
 export function startOfTorontoDay(date: Date | string | number): Date {
@@ -92,7 +114,8 @@ export function startOfTorontoDay(date: Date | string | number): Date {
 const noon = (key: string) => Date.parse(key + "T12:00:00Z");
 
 /** The day key `n` days after (or before) `key`. */
-export const addDays = (key: string, n: number) => new Date(noon(key) + n * 86_400_000).toISOString().slice(0, 10);
+export const addDays = (key: string, n: number) =>
+  new Date(noon(key) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** The first day of the month `n` months after the month of `key`. */
 export function addMonths(key: string, n: number) {
@@ -108,5 +131,7 @@ export const daysBetween = (a: string, b: string) => Math.round((noon(b) - noon(
 export const weekdayMon = (key: string) => (new Date(noon(key)).getUTCDay() + 6) % 7;
 
 /** Format a day key, e.g. formatDay("2026-12-13", { weekday: "short", month: "short", day: "numeric" }). */
-export const formatDay = (key: string, o: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
-  new Date(noon(key)).toLocaleDateString("en-CA", { timeZone: "UTC", ...o });
+export const formatDay = (
+  key: string,
+  o: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
+) => new Date(noon(key)).toLocaleDateString("en-CA", { timeZone: "UTC", ...o });

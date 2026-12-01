@@ -44,7 +44,9 @@ export function Onboarding() {
     if (!invite) return;
     supabaseBrowser()
       ?.rpc("invite_info", { p_token: invite })
-      .then(({ data }) => setInviter((data as { inviter_name: string }[] | null)?.[0]?.inviter_name ?? null));
+      .then(({ data }) =>
+        setInviter((data as { inviter_name: string }[] | null)?.[0]?.inviter_name ?? null),
+      );
   }, [invite]);
 
   // Already in a household (and not mid-way through these steps)? Go home.
@@ -54,7 +56,9 @@ export function Onboarding() {
   }, [isLoading, data?.me, joinedHere, router]);
 
   const total = invite ? 4 : 5;
-  const order: Step[] = invite ? ["name", "colour", "calendar", "notify"] : ["name", "colour", "invite", "calendar", "notify"];
+  const order: Step[] = invite
+    ? ["name", "colour", "calendar", "notify"]
+    : ["name", "colour", "invite", "calendar", "notify"];
   const index = order.indexOf(step) + 1;
 
   const submitName = (e: React.FormEvent) => {
@@ -95,7 +99,14 @@ export function Onboarding() {
             <label htmlFor="name" className="mt-3 block text-sm font-bold">
               What should the house call you?
             </label>
-            <input id="name" className={`${input} mt-1`} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
+            <input
+              id="name"
+              className={`${input} mt-1`}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="given-name"
+              maxLength={40}
+            />
             <button type="submit" className={`${btnPrimary} mt-4 w-full`}>
               Continue
             </button>
@@ -104,13 +115,20 @@ export function Onboarding() {
         {step === "colour" && (
           <div>
             <h1 className="mt-1 mb-1 font-serif text-2xl font-semibold">Pick your colour</h1>
-            <p className="mt-0 mb-4 text-sm text-ink-2">Your events, tasks and notes will wear it.</p>
+            <p className="mt-0 mb-4 text-sm text-ink-2">
+              Your events, tasks and notes will wear it.
+            </p>
             <ColorPicker value={color} onChange={setColor} name="Your colour" />
             <div className="mt-5 flex gap-2">
               <button type="button" className={btnSecondary} onClick={() => setStep("name")}>
                 Back
               </button>
-              <button type="button" className={`${btnPrimary} flex-1`} onClick={finishProfile} disabled={busy}>
+              <button
+                type="button"
+                className={`${btnPrimary} flex-1`}
+                onClick={finishProfile}
+                disabled={busy}
+              >
                 {busy ? "Moving in…" : invite ? "Join the household" : "Create our home"}
               </button>
             </div>
@@ -119,9 +137,15 @@ export function Onboarding() {
         {step === "invite" && (
           <div>
             <h1 className="mt-1 mb-1 font-serif text-2xl font-semibold">Invite your partner</h1>
-            <p className="mt-0 mb-4 text-sm text-ink-2">Send her this link. You can also do this later from Settings.</p>
+            <p className="mt-0 mb-4 text-sm text-ink-2">
+              Send her this link. You can also do this later from Settings.
+            </p>
             <InviteLink />
-            <button type="button" className={`${btnSecondary} mt-4 w-full`} onClick={() => setStep("calendar")}>
+            <button
+              type="button"
+              className={`${btnSecondary} mt-4 w-full`}
+              onClick={() => setStep("calendar")}
+            >
               Next
             </button>
           </div>
@@ -130,9 +154,14 @@ export function Onboarding() {
           <div>
             <h1 className="mt-1 mb-1 font-serif text-2xl font-semibold">Connect your calendar</h1>
             <p className="mt-0 mb-4 text-sm text-ink-2">
-              Google Calendar sync arrives in a later update. You&apos;ll be able to connect it from Settings.
+              Google Calendar sync arrives in a later update. You&apos;ll be able to connect it from
+              Settings.
             </p>
-            <button type="button" className={`${btnPrimary} w-full`} onClick={() => setStep("notify")}>
+            <button
+              type="button"
+              className={`${btnPrimary} w-full`}
+              onClick={() => setStep("notify")}
+            >
               Skip for now
             </button>
           </div>
@@ -141,10 +170,15 @@ export function Onboarding() {
           <div>
             <h1 className="mt-1 mb-1 font-serif text-2xl font-semibold">Notifications</h1>
             <p className="mt-0 mb-4 text-sm text-ink-2">
-              Reminders for chores, birthdays and notes from {invite ? (inviter ?? "your partner") : "your partner"}. Quiet from 23:00 to 07:00.
+              Reminders for chores, birthdays and notes from{" "}
+              {invite ? (inviter ?? "your partner") : "your partner"}. Quiet from 23:00 to 07:00.
             </p>
             <PushSetup householdId={data.me.household_id} memberId={data.me.id} />
-            <button type="button" className={`${btnPrimary} mt-5 w-full`} onClick={() => router.replace("/")}>
+            <button
+              type="button"
+              className={`${btnPrimary} mt-5 w-full`}
+              onClick={() => router.replace("/")}
+            >
               Open the house
             </button>
           </div>

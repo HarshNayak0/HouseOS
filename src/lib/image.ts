@@ -9,7 +9,11 @@ async function encode(canvas: HTMLCanvasElement, type: string, q: number): Promi
   return new Promise((res) => canvas.toBlob(res, type, q));
 }
 
-export async function compressToWebp(input: Blob, maxSide = 1600, targetBytes = 200_000): Promise<Blob> {
+export async function compressToWebp(
+  input: Blob,
+  maxSide = 1600,
+  targetBytes = 200_000,
+): Promise<Blob> {
   const bitmap = await createImageBitmap(input);
   let side = maxSide;
   let best: Blob | null = null;

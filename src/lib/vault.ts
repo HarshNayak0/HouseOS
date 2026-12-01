@@ -78,15 +78,25 @@ export function lockVault(tellServer = true) {
 // mobile browsers pause timers in the background: check the clock when the app comes back
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && session && session.expiresAt <= Date.now()) lockVault(false);
+    if (document.visibilityState === "visible" && session && session.expiresAt <= Date.now())
+      lockVault(false);
   });
 }
 
 // ---------- calls ----------
-export async function callVault<T = unknown>(path: string, body: Record<string, unknown> = {}, token = session?.token): Promise<T> {
+export async function callVault<T = unknown>(
+  path: string,
+  body: Record<string, unknown> = {},
+  token = session?.token,
+): Promise<T> {
   let j: T & { expires_at?: unknown };
   try {
-    j = await callFunction<T & { expires_at?: unknown }>("vault", path, body, token ? { "x-vault-token": token } : {});
+    j = await callFunction<T & { expires_at?: unknown }>(
+      "vault",
+      path,
+      body,
+      token ? { "x-vault-token": token } : {},
+    );
   } catch (e) {
     if (e instanceof FunctionError && e.status === 423) {
       setSession(null);
@@ -95,7 +105,12 @@ export async function callVault<T = unknown>(path: string, body: Record<string, 
     throw e;
   }
   // every unlocked call slides the 5-minute timer
-  if (session && token === session.token) setSession({ ...session, expiresAt: typeof j.expires_at === "string" ? Date.parse(j.expires_at) : Date.now() + 5 * 60_000 });
+  if (session && token === session.token)
+    setSession({
+      ...session,
+      expiresAt:
+        typeof j.expires_at === "string" ? Date.parse(j.expires_at) : Date.now() + 5 * 60_000,
+    });
   return j;
 }
 
@@ -115,14 +130,21 @@ export async function unlockWithPin(pin: string) {
 
 export async function unlockWithPasskey() {
   const { startAuthentication } = await import("@simplewebauthn/browser");
-  const optionsJSON = await callVault<Parameters<typeof startAuthentication>[0]["optionsJSON"]>("passkey/auth/options");
+  const optionsJSON =
+    await callVault<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
+      "passkey/auth/options",
+    );
   const response = await startAuthentication({ optionsJSON });
-  started(await callVault<{ token: string; expires_at: string }>("passkey/auth/verify", { response }));
+  started(
+    await callVault<{ token: string; expires_at: string }>("passkey/auth/verify", { response }),
+  );
 }
 
 export async function addPasskey(name: string) {
   const { startRegistration } = await import("@simplewebauthn/browser");
-  const optionsJSON = await callVault<Parameters<typeof startRegistration>[0]["optionsJSON"]>("passkey/register/options");
+  const optionsJSON = await callVault<Parameters<typeof startRegistration>[0]["optionsJSON"]>(
+    "passkey/register/options",
+  );
   const response = await startRegistration({ optionsJSON });
   await callVault("passkey/register/verify", { response, name });
 }
@@ -149,15 +171,24 @@ export function deviceName() {
 
 export const listItems = () => callVault<{ items: VaultItem[] }>("items").then((r) => r.items);
 export const saveItem = (item: VaultItemInput) => callVault<{ id: string }>("items/save", { item });
-export const deleteItem = (id: string, restore = false) => callVault("items/delete", { id, restore });
+export const deleteItem = (id: string, restore = false) =>
+  callVault("items/delete", { id, restore });
 
 /** Upload a manual or document into the private vault bucket through a one-time signed link. */
 export async function attachFile(id: string, file: File) {
   const body = await prepareUpload(file);
-  const { path, token } = await callVault<{ path: string; token: string }>("items/attach/start", { id, type: body.type, size: body.size });
-  const { error } = (await supabaseBrowser()?.storage.from("vault-files").uploadToSignedUrl(path, token, body, { contentType: body.type })) ?? {};
+  const { path, token } = await callVault<{ path: string; token: string }>("items/attach/start", {
+    id,
+    type: body.type,
+    size: body.size,
+  });
+  const { error } =
+    (await supabaseBrowser()
+      ?.storage.from("vault-files")
+      .uploadToSignedUrl(path, token, body, { contentType: body.type })) ?? {};
   if (error) throw new Error(error.message);
   await callVault("items/attach/finish", { id, path, name: file.name });
 }
 export const removeFile = (id: string) => callVault("items/attach/remove", { id });
-export const fileLink = (id: string) => callVault<{ url: string }>("items/file", { id }).then((r) => r.url);
+export const fileLink = (id: string) =>
+  callVault<{ url: string }>("items/file", { id }).then((r) => r.url);

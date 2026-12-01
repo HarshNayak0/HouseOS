@@ -1,7 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/signin", "/privacy", "/terms", "/auth/", "/invite/", "/api/health", "/manifest.webmanifest", "/sw.js", "/icons/", "/share/receive"];
+const PUBLIC_PREFIXES = [
+  "/signin",
+  "/privacy",
+  "/terms",
+  "/auth/",
+  "/invite/",
+  "/api/health",
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/icons/",
+  "/share/receive",
+];
 
 /**
  * Refreshes the Supabase session cookie on each page request and sends signed-out visitors
@@ -40,5 +51,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: skip Next's static files, images and the icon/manifest files.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|icons/|sw.js|manifest.webmanifest|api/health).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|icons/|sw.js|manifest.webmanifest|api/health).*)",
+  ],
 };

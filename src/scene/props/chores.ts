@@ -33,7 +33,10 @@ const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardM
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const ramp = (x: number, a: number, b: number) => clamp01((x - a) / (b - a));
 
-export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial | undefined): ChoreScene {
+export function buildChores(
+  ctx: BuildCtx,
+  washFloor: THREE.MeshStandardMaterial | undefined,
+): ChoreScene {
   const { b, M, color, root } = ctx;
   let seed = 909;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -70,7 +73,10 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     return g;
   })();
   // (darker than they look: the scene is lit brightly)
-  const laundryColors = [0x6e675c, 0x22324a, 0x4b4946, 0x6a4230, 0x48543c, 0x7d776c, 0x2e3a4c, 0x5a5550, 0x705a45, 0x3c4858];
+  const laundryColors = [
+    0x6e675c, 0x22324a, 0x4b4946, 0x6a4230, 0x48543c, 0x7d776c, 0x2e3a4c, 0x5a5550, 0x705a45,
+    0x3c4858,
+  ];
   const PILE = 28;
   // one mesh, garments in order bottom-up with their colours baked in: a stage is just a draw count
   const parts: THREE.BufferGeometry[] = [];
@@ -80,7 +86,11 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
       r = Math.max(0.02, 0.3 - layer * 0.05) * Math.sqrt(rnd());
     const s = 0.85 + rnd() * 0.35;
     m4.compose(
-      v.set(6.42 + Math.cos(a) * r, P + 0.05 + layer * 0.095 + rnd() * 0.03, 0.95 + Math.sin(a) * r),
+      v.set(
+        6.42 + Math.cos(a) * r,
+        P + 0.05 + layer * 0.095 + rnd() * 0.03,
+        0.95 + Math.sin(a) * r,
+      ),
       q.setFromEuler(e.set((rnd() - 0.5) * 0.5, rnd() * 6.28, (rnd() - 0.5) * 0.5)),
       sc.setScalar(s),
     );
@@ -98,7 +108,10 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   pile.castShadow = pile.receiveShadow = true;
   const laundry = group("chore-laundry");
   laundry.add(pile);
-  const sock = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.12, 4, 8), std({ color: 0xe8e2d6, roughness: 1 }));
+  const sock = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.03, 0.12, 4, 8),
+    std({ color: 0xe8e2d6, roughness: 1 }),
+  );
   sock.rotation.set(Math.PI / 2, 0, 0.8);
   sock.position.set(6.05, P + 0.03, 1.18);
   laundry.add(sock);
@@ -113,26 +126,78 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     b.box(plasticRed, 0.16, 0.52, 0.18, x - 0.02, P + 0.08, z);
     b.cyl(steel, 0.016, 0.016, 0.62, x - 0.04, P + 0.6, z, null, 8).rotation.z = -0.08;
     b.box(plasticGrey, 0.14, 0.035, 0.035, x - 0.07, P + 1.22, z);
-    b.cyl(color({ color: 0x2a2d31, roughness: 0.6 }), 0.045, 0.045, 0.05, x + 0.1, P, z + 0.1, null, 12).rotation.x = Math.PI / 2;
+    b.cyl(
+      color({ color: 0x2a2d31, roughness: 0.6 }),
+      0.045,
+      0.045,
+      0.05,
+      x + 0.1,
+      P,
+      z + 0.1,
+      null,
+      12,
+    ).rotation.x = Math.PI / 2;
     // mop and its bucket, a metre along the same wall (before the doorway)
     const mx = 3.18,
       mz = 0.42;
     const handle = b.cyl(wood, 0.014, 0.014, 1.35, mx, P + 0.08, mz, null, 8);
     handle.rotation.z = -0.1;
-    const head = b.cyl(color({ color: 0xe6dfcf, roughness: 1 }), 0.08, 0.11, 0.12, mx + 0.07, P, mz, null, 12);
+    const head = b.cyl(
+      color({ color: 0xe6dfcf, roughness: 1 }),
+      0.08,
+      0.11,
+      0.12,
+      mx + 0.07,
+      P,
+      mz,
+      null,
+      12,
+    );
     head.scale.set(1, 1, 0.7);
-    b.cyl(color({ color: 0x2f6fa3, roughness: 0.4 }), 0.17, 0.14, 0.26, 3.5, P, 0.0, null, 16, true);
-    b.cyl(color({ color: 0x2a5a86, roughness: 0.2 }), 0.15, 0.15, 0.01, 3.5, P + 0.2, 0.0, null, 16);
+    b.cyl(
+      color({ color: 0x2f6fa3, roughness: 0.4 }),
+      0.17,
+      0.14,
+      0.26,
+      3.5,
+      P,
+      0.0,
+      null,
+      16,
+      true,
+    );
+    b.cyl(
+      color({ color: 0x2a5a86, roughness: 0.2 }),
+      0.15,
+      0.15,
+      0.01,
+      3.5,
+      P + 0.2,
+      0.0,
+      null,
+      16,
+    );
   }
 
   // ================= floor: dust (vacuum) and lost shine / footprints (mop) =================
-  const floorDecal = (draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, y: number) => {
+  const floorDecal = (
+    draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
+    y: number,
+  ) => {
     const c = document.createElement("canvas");
     c.width = 512;
     c.height = 512;
     draw(c.getContext("2d")!, 512, 512);
     const tex = new THREE.CanvasTexture(c);
-    const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 1, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2 });
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      transparent: true,
+      depthWrite: false,
+      roughness: 1,
+      opacity: 0,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
     const m = keepSeparate(new THREE.Mesh(new THREE.PlaneGeometry(3.7, 3.7), mat));
     m.rotation.x = -Math.PI / 2;
     m.position.set(5.0, P + y, 1.0);
@@ -187,7 +252,13 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   }, 0.006);
   // dust bunnies in the corners
   const bunnyGeo = new THREE.IcosahedronGeometry(0.05, 1);
-  const bunnies = keepSeparate(new THREE.InstancedMesh(bunnyGeo, std({ color: 0xa79f93, roughness: 1, transparent: true, opacity: 0.85 }), 6));
+  const bunnies = keepSeparate(
+    new THREE.InstancedMesh(
+      bunnyGeo,
+      std({ color: 0xa79f93, roughness: 1, transparent: true, opacity: 0.85 }),
+      6,
+    ),
+  );
   [
     [3.3, -0.75],
     [6.75, 2.75],
@@ -196,7 +267,14 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     [4.2, 2.8],
     [6.7, 1.6],
   ].forEach(([x, z], i) => {
-    bunnies.setMatrixAt(i, m4.compose(v.set(x, P + 0.03, z), q.identity(), sc.set(1 + rnd() * 0.6, 0.6, 1 + rnd() * 0.6)));
+    bunnies.setMatrixAt(
+      i,
+      m4.compose(
+        v.set(x, P + 0.03, z),
+        q.identity(),
+        sc.set(1 + rnd() * 0.6, 0.6, 1 + rnd() * 0.6),
+      ),
+    );
   });
   bunnies.visible = false;
   root.add(bunnies);
@@ -213,11 +291,23 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     b.cyl(porcelain, 0.12, 0.1, 0.36, x + 0.08, P, z, null, 18);
     const bowl = b.cyl(porcelain, 0.2, 0.15, 0.1, x + 0.02, P + 0.32, z, null, 20);
     bowl.scale.set(1.25, 1, 1);
-    const seat = b.cyl(color({ color: 0xece6da, roughness: 0.4 }), 0.2, 0.2, 0.025, x + 0.02, P + 0.42, z, null, 20, true);
+    const seat = b.cyl(
+      color({ color: 0xece6da, roughness: 0.4 }),
+      0.2,
+      0.2,
+      0.025,
+      x + 0.02,
+      P + 0.42,
+      z,
+      null,
+      20,
+      true,
+    );
     seat.scale.set(1.25, 1, 1);
     b.box(color({ color: 0xece6da, roughness: 0.4 }), 0.04, 0.32, 0.36, x + 0.24, P + 0.45, z);
     // a small bath mat
-    b.box(color({ color: 0x7d8f6a, roughness: 1 }), 0.42, 0.01, 0.6, x - 0.32, P, z).castShadow = false;
+    b.box(color({ color: 0x7d8f6a, roughness: 1 }), 0.42, 0.01, 0.6, x - 0.32, P, z).castShadow =
+      false;
   }
   const stinkTex = (() => {
     const c = document.createElement("canvas");
@@ -239,7 +329,12 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     g.stroke();
     return new THREE.CanvasTexture(c);
   })();
-  const stinkMat = new THREE.SpriteMaterial({ map: stinkTex, transparent: true, depthWrite: false, opacity: 0 });
+  const stinkMat = new THREE.SpriteMaterial({
+    map: stinkTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0,
+  });
   const stink = group("chore-bathroom");
   const wisps: { s: THREE.Sprite; ph: number; dx: number }[] = [];
   for (let i = 0; i < 4; i++) {
@@ -269,7 +364,10 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   const neat = group("chore-sheets-neat");
   sheetColors.forEach((c, i) => {
     // a folded sheet: a soft slab with a darker fold line
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.4, 1, 1, 1), std({ color: c, roughness: 0.95 }));
+    const s = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.07, 0.4, 1, 1, 1),
+      std({ color: c, roughness: 0.95 }),
+    );
     s.position.set(3.32 + (rnd() - 0.5) * 0.02, P + 0.46 + i * 0.07, 2.12 + (rnd() - 0.5) * 0.02);
     s.rotation.y = (rnd() - 0.5) * 0.06;
     s.castShadow = s.receiveShadow = true;
@@ -286,13 +384,18 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
           y = p.getY(k);
         const r = Math.hypot(x, y);
         // a heap in the middle, folds and wrinkles, hanging over the bench's edge
-        const lift = Math.max(0, h - r * spread) + 0.03 * Math.sin(x * 19 + seedShift) * Math.cos(y * 17 - seedShift);
+        const lift =
+          Math.max(0, h - r * spread) +
+          0.03 * Math.sin(x * 19 + seedShift) * Math.cos(y * 17 - seedShift);
         p.setXYZ(k, x, lift - Math.max(0, Math.abs(x) - 0.2) * 0.9, y);
       }
       g.computeVertexNormals();
       return g;
     };
-    const a = new THREE.Mesh(drape(1, 0.12, 0.35), std({ color: 0xb9b2a4, roughness: 1, side: THREE.DoubleSide }));
+    const a = new THREE.Mesh(
+      drape(1, 0.12, 0.35),
+      std({ color: 0xb9b2a4, roughness: 1, side: THREE.DoubleSide }),
+    );
     a.position.set(3.32, P + 0.43, 2.12);
     a.castShadow = a.receiveShadow = true;
     rumpled.add(a);
@@ -301,16 +404,25 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
       const s = neat.children[i].clone();
       rumpled.add(s);
     }
-    const m1 = new THREE.Mesh(drape(2.3, 0.26, 0.6), std({ color: 0x4a6480, roughness: 1, side: THREE.DoubleSide }));
+    const m1 = new THREE.Mesh(
+      drape(2.3, 0.26, 0.6),
+      std({ color: 0x4a6480, roughness: 1, side: THREE.DoubleSide }),
+    );
     m1.position.set(3.32, P + 0.43, 2.1);
-    const m2 = new THREE.Mesh(drape(4.1, 0.2, 0.5), std({ color: 0x8f887c, roughness: 1, side: THREE.DoubleSide }));
+    const m2 = new THREE.Mesh(
+      drape(4.1, 0.2, 0.5),
+      std({ color: 0x8f887c, roughness: 1, side: THREE.DoubleSide }),
+    );
     m2.position.set(3.3, P + 0.5, 2.2);
     m2.rotation.y = 0.9;
     const pillow = new THREE.Mesh(garmentGeo, std({ color: 0xa88f6c, roughness: 1 }));
     pillow.position.set(3.38, P + 0.62, 2.02);
     pillow.scale.set(0.7, 0.9, 0.55);
     // one corner trailing to the floor
-    const trail = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.5, 4, 8), std({ color: 0x5f7a96, roughness: 1, side: THREE.DoubleSide }));
+    const trail = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 0.5, 4, 8),
+      std({ color: 0x5f7a96, roughness: 1, side: THREE.DoubleSide }),
+    );
     trail.position.set(3.58, P + 0.22, 2.4);
     trail.rotation.set(0.15, 0.3, 0.12);
     for (const m of [m1, m2, pillow, trail]) {
@@ -330,11 +442,17 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   const lid = new THREE.Group();
   lid.position.set(binX + 0.19, P + 0.53, binZ); // hinged at the back
   trash.add(lid);
-  const lidMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.035, 22), std({ color: 0xc4c8cd, roughness: 0.3, metalness: 0.7 }));
+  const lidMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.195, 0.195, 0.035, 22),
+    std({ color: 0xc4c8cd, roughness: 0.3, metalness: 0.7 }),
+  );
   lidMesh.position.set(-0.19, 0.0175, 0);
   lidMesh.castShadow = true;
   lid.add(lidMesh);
-  const fill = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 1, 16), std({ color: 0x24272b, roughness: 0.5 }));
+  const fill = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.165, 0.165, 1, 16),
+    std({ color: 0x24272b, roughness: 0.5 }),
+  );
   trash.add(fill);
   const bagGeo = (() => {
     const g = new THREE.SphereGeometry(0.15, 12, 9);
@@ -363,7 +481,10 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     overflow.add(bag);
   }
   // a banana peel on the floor for good measure
-  const peel = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 10, Math.PI * 1.3), std({ color: 0xe3c344, roughness: 0.6 }));
+  const peel = new THREE.Mesh(
+    new THREE.TorusGeometry(0.05, 0.015, 6, 10, Math.PI * 1.3),
+    std({ color: 0xe3c344, roughness: 0.6 }),
+  );
   peel.rotation.x = Math.PI / 2;
   peel.position.set(binX - 0.32, P + 0.015, binZ - 0.22);
   overflow.add(peel);
@@ -388,7 +509,10 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     boxes.add(m);
     // a red band on the white boxes
     if (c === 0xf3eee4) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.004, h * 0.25, d + 0.004), std({ color: 0xb23a2c, roughness: 0.7 }));
+      const band = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.004, h * 0.25, d + 0.004),
+        std({ color: 0xb23a2c, roughness: 0.7 }),
+      );
       band.position.copy(m.position);
       band.rotation.copy(m.rotation);
       boxes.add(band);
@@ -412,7 +536,11 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
     const inSink = i < 7;
     const k = inSink ? i : i - 7;
     m4.compose(
-      v.set(inSink ? sinkX + (rnd() - 0.5) * 0.04 : sinkX - 0.02, (inSink ? top - 0.03 : top + 0.012) + k * 0.022, inSink ? sinkZ - 0.05 : sinkZ + 0.52),
+      v.set(
+        inSink ? sinkX + (rnd() - 0.5) * 0.04 : sinkX - 0.02,
+        (inSink ? top - 0.03 : top + 0.012) + k * 0.022,
+        inSink ? sinkZ - 0.05 : sinkZ + 0.52,
+      ),
       q.setFromEuler(e.set((rnd() - 0.5) * 0.15, rnd() * 6, (rnd() - 0.5) * 0.15)),
       sc.setScalar(1),
     );
@@ -421,7 +549,11 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   }
   for (let i = 0; i < 6; i++) {
     m4.compose(
-      v.set(sinkX + 0.08 - (i % 2) * 0.14, top + 0.05 + Math.floor(i / 2) * 0.05, sinkZ + 0.12 - (i % 3) * 0.04),
+      v.set(
+        sinkX + 0.08 - (i % 2) * 0.14,
+        top + 0.05 + Math.floor(i / 2) * 0.05,
+        sinkZ + 0.12 - (i % 3) * 0.04,
+      ),
       q.setFromEuler(e.set(Math.PI + (rnd() - 0.5) * 0.4, 0, (rnd() - 0.5) * 0.4)),
       sc.setScalar(1),
     );
@@ -430,7 +562,11 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   }
   for (let i = 0; i < 5; i++) {
     m4.compose(
-      v.set(sinkX + 0.1 - (i % 2) * 0.16, top + (i < 3 ? 0.05 : 0.11), sinkZ + 0.5 + (i % 3) * 0.08 - 0.1),
+      v.set(
+        sinkX + 0.1 - (i % 2) * 0.16,
+        top + (i < 3 ? 0.05 : 0.11),
+        sinkZ + 0.5 + (i % 3) * 0.08 - 0.1,
+      ),
       q.setFromEuler(e.set(0, rnd() * 6, i === 4 ? 1.3 : 0)),
       sc.setScalar(1),
     );
@@ -458,7 +594,9 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   };
 
   // ================= state =================
-  const level: Record<ChoreKey, number> = Object.fromEntries(CHORE_KEYS.map((k) => [k, 0])) as Record<ChoreKey, number>;
+  const level: Record<ChoreKey, number> = Object.fromEntries(
+    CHORE_KEYS.map((k) => [k, 0]),
+  ) as Record<ChoreKey, number>;
   function set(levels: Partial<Record<ChoreKey, number>>) {
     Object.assign(level, levels);
     // laundry: the pile grows; a sock slides off when it's due
@@ -500,7 +638,10 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   {
     let bi = -1;
     boxes.children.forEach((m) => {
-      const isBand = Math.abs(((m as THREE.Mesh).material as THREE.MeshStandardMaterial).color.getHex() - 0xb23a2c) < 1;
+      const isBand =
+        Math.abs(
+          ((m as THREE.Mesh).material as THREE.MeshStandardMaterial).color.getHex() - 0xb23a2c,
+        ) < 1;
       if (!isBand) bi++;
       boxIndexOfChild.push(bi);
     });
@@ -516,14 +657,22 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
       stinkMat.opacity = 0.25 + 0.6 * k;
       for (const w of wisps) {
         const p = anim ? (t * 0.45 + w.ph) % 1 : w.ph;
-        w.s.position.set(6.5 + w.dx + (anim ? 0.04 * Math.sin(t * 2 + w.ph * 9) : 0), P + 0.55 + p * 0.7, 2.42 + w.dx * 0.6);
+        w.s.position.set(
+          6.5 + w.dx + (anim ? 0.04 * Math.sin(t * 2 + w.ph * 9) : 0),
+          P + 0.55 + p * 0.7,
+          2.42 + w.dx * 0.6,
+        );
         w.s.material.rotation = 0.15 * Math.sin(t * 1.5 + w.ph * 7);
         w.s.scale.set(0.14 + p * 0.06, 0.3 + p * 0.08, 1);
       }
       flies.forEach((f, i) => {
         f.visible = level.bathroom >= 1;
         const a = anim ? t * (2.4 + i) + i * 3 : i * 3;
-        f.position.set(6.5 + 0.18 * Math.cos(a), P + 0.75 + 0.08 * Math.sin(a * 1.7), 2.42 + 0.18 * Math.sin(a));
+        f.position.set(
+          6.5 + 0.18 * Math.cos(a),
+          P + 0.75 + 0.08 * Math.sin(a * 1.7),
+          2.42 + 0.18 * Math.sin(a),
+        );
       });
     }
   }
