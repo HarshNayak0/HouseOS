@@ -103,26 +103,26 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   sock.position.set(6.05, P + 0.03, 1.18);
   laundry.add(sock);
 
-  // ================= vacuum and mop, leaning by the machine (fixed: they merge) =================
+  // ================= vacuum and mop, leaning on the hall-side wall, well apart =================
   {
-    // upright vacuum: base, body, handle
-    const x = 6.78,
-      z = -0.58;
-    const base = b.box(plasticGrey, 0.3, 0.08, 0.26, x - 0.02, P, z);
-    base.rotation.y = 0.15;
-    b.box(plasticRed, 0.16, 0.52, 0.18, x + 0.02, P + 0.08, z);
-    b.cyl(steel, 0.016, 0.016, 0.62, x + 0.04, P + 0.6, z, null, 8).rotation.z = 0.08;
-    b.box(plasticGrey, 0.14, 0.035, 0.035, x + 0.07, P + 1.22, z);
-    b.cyl(color({ color: 0x2a2d31, roughness: 0.6 }), 0.045, 0.045, 0.05, x - 0.1, P, z + 0.1, null, 12).rotation.x = Math.PI / 2;
-    // mop and its bucket
-    const mx = 6.84,
-      mz = -0.84;
+    // upright vacuum against the wall, near the kitchen corner
+    const x = 3.22,
+      z = -0.82;
+    const base = b.box(plasticGrey, 0.3, 0.08, 0.26, x + 0.02, P, z);
+    base.rotation.y = -0.15;
+    b.box(plasticRed, 0.16, 0.52, 0.18, x - 0.02, P + 0.08, z);
+    b.cyl(steel, 0.016, 0.016, 0.62, x - 0.04, P + 0.6, z, null, 8).rotation.z = -0.08;
+    b.box(plasticGrey, 0.14, 0.035, 0.035, x - 0.07, P + 1.22, z);
+    b.cyl(color({ color: 0x2a2d31, roughness: 0.6 }), 0.045, 0.045, 0.05, x + 0.1, P, z + 0.1, null, 12).rotation.x = Math.PI / 2;
+    // mop and its bucket, a metre along the same wall (before the doorway)
+    const mx = 3.18,
+      mz = 0.42;
     const handle = b.cyl(wood, 0.014, 0.014, 1.35, mx, P + 0.08, mz, null, 8);
-    handle.rotation.z = 0.1;
-    const head = b.cyl(color({ color: 0xe6dfcf, roughness: 1 }), 0.08, 0.11, 0.12, mx - 0.07, P, mz, null, 12);
+    handle.rotation.z = -0.1;
+    const head = b.cyl(color({ color: 0xe6dfcf, roughness: 1 }), 0.08, 0.11, 0.12, mx + 0.07, P, mz, null, 12);
     head.scale.set(1, 1, 0.7);
-    b.cyl(color({ color: 0x2f6fa3, roughness: 0.4 }), 0.17, 0.14, 0.26, 6.35, P, -0.72, null, 16, true);
-    b.cyl(color({ color: 0x2a5a86, roughness: 0.2 }), 0.15, 0.15, 0.01, 6.35, P + 0.2, -0.72, null, 16);
+    b.cyl(color({ color: 0x2f6fa3, roughness: 0.4 }), 0.17, 0.14, 0.26, 3.5, P, 0.0, null, 16, true);
+    b.cyl(color({ color: 0x2a5a86, roughness: 0.2 }), 0.15, 0.15, 0.01, 3.5, P + 0.2, 0.0, null, 16);
   }
 
   // ================= floor: dust (vacuum) and lost shine / footprints (mop) =================
@@ -448,9 +448,8 @@ export function buildChores(ctx: BuildCtx, washFloor: THREE.MeshStandardMaterial
   const anchors: Record<ChoreKey, THREE.Vector3> = {
     // on the object itself (its middle), so the gauge stays on it from any angle
     laundry: new THREE.Vector3(6.4, P + 0.35, 0.95),
-    // neighbours sit at different heights so their capsules don't overlap: vacuum low, mop up its handle
-    vacuum: new THREE.Vector3(6.78, P + 0.35, -0.58),
-    mop: new THREE.Vector3(6.84, P + 1.5, -0.86),
+    vacuum: new THREE.Vector3(3.22, P + 0.3, -0.82),
+    mop: new THREE.Vector3(3.2, P + 1.25, 0.42),
     bathroom: new THREE.Vector3(6.55, P + 0.5, 2.42),
     sheets: new THREE.Vector3(3.32, P + 0.55, 2.12),
     trash: new THREE.Vector3(6.62, P + 0.3, -2.32),
