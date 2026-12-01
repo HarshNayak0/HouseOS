@@ -87,3 +87,43 @@ export function ChoreGaugeList() {
     </Sec>
   );
 }
+
+/** The chore capsule in the house: a small ring, the chore's name and time left, and a ✓ to log it. */
+export function GaugeCapsule({ g, onLog }: { g: Gauge; onLog: () => void }) {
+  const R = 18,
+    C = 2 * Math.PI * R;
+  return (
+    <span className="flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-brass bg-paper/95 py-0 pr-1 pl-1 whitespace-nowrap shadow-[0_2px_8px_rgba(59,36,24,0.25)]">
+      <span className="relative flex h-7 w-7 flex-none items-center justify-center text-[10.5px] font-extrabold text-ink" aria-hidden="true">
+        <svg viewBox="0 0 40 40" className="absolute inset-0">
+          <circle cx="20" cy="20" r={R} fill="none" stroke="rgba(184,137,59,0.22)" strokeWidth="3.6" />
+          <circle
+            cx="20"
+            cy="20"
+            r={R}
+            fill="none"
+            stroke={gaugeColor(g.left)}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            strokeDasharray={`${C * g.left} ${C}`}
+            transform="rotate(-90 20 20)"
+            style={{ transition: "stroke-dasharray 700ms cubic-bezier(.2,.8,.2,1), stroke 400ms" }}
+          />
+        </svg>
+        {g.due ? "!" : g.daysLeft}
+      </span>
+      <span className="text-[12.5px] leading-tight font-extrabold text-ink">
+        {CHORES[g.key].short}
+        <small className="block text-[9.5px] font-bold text-ink-2">{g.due ? "due today" : `${g.text} left`}</small>
+      </span>
+      <button
+        type="button"
+        onClick={onLog}
+        aria-label={`Log ${CHORES[g.key].label.toLowerCase()} as done (${g.due ? "due today" : `${g.text} left`})`}
+        className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-leaf text-[13px] font-extrabold text-white transition-transform duration-150 active:scale-90"
+      >
+        ✓
+      </button>
+    </span>
+  );
+}

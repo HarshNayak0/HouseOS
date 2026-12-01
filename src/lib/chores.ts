@@ -6,15 +6,15 @@
 export const CHORE_KEYS = ["laundry", "dishes", "trash", "fridge", "vacuum", "mop", "bathroom", "sheets"] as const;
 export type ChoreKey = (typeof CHORE_KEYS)[number];
 
-export const CHORES: Record<ChoreKey, { label: string; icon: string; done: string }> = {
-  laundry: { label: "Laundry", icon: "🧺", done: "Laundry done" },
-  dishes: { label: "Dishes", icon: "🍽️", done: "Dishes done" },
-  trash: { label: "Trash", icon: "🗑️", done: "Trash taken out" },
-  fridge: { label: "Fridge clean-out", icon: "🧊", done: "Fridge cleared out" },
-  vacuum: { label: "Vacuuming", icon: "🧹", done: "Vacuumed" },
-  mop: { label: "Mopping", icon: "🪣", done: "Mopped" },
-  bathroom: { label: "Bathroom", icon: "🚽", done: "Bathroom cleaned" },
-  sheets: { label: "Bedsheets", icon: "🛏️", done: "Sheets changed" },
+export const CHORES: Record<ChoreKey, { label: string; short: string; icon: string; done: string }> = {
+  laundry: { short: "Laundry", label: "Laundry", icon: "🧺", done: "Laundry done" },
+  dishes: { short: "Dishes", label: "Dishes", icon: "🍽️", done: "Dishes done" },
+  trash: { short: "Trash", label: "Trash", icon: "🗑️", done: "Trash taken out" },
+  fridge: { short: "Fridge", label: "Fridge clean-out", icon: "🧊", done: "Fridge cleared out" },
+  vacuum: { short: "Vacuum", label: "Vacuuming", icon: "🧹", done: "Vacuumed" },
+  mop: { short: "Mop", label: "Mopping", icon: "🪣", done: "Mopped" },
+  bathroom: { short: "Bathroom", label: "Bathroom", icon: "🚽", done: "Bathroom cleaned" },
+  sheets: { short: "Sheets", label: "Bedsheets", icon: "🛏️", done: "Sheets changed" },
 };
 
 export interface ChoreGaugeRow {

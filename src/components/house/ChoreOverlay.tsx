@@ -5,11 +5,11 @@ import { CHORES } from "@/lib/chores";
 import { useChoreGauges, useLogChore } from "@/lib/useChores";
 import type { HouseController } from "@/scene/camera/controller";
 import type { ChoreSide } from "@/scene/camera/views";
-import { GaugeRing, LogButton } from "@/panels/ChoreGauges";
+import { GaugeCapsule } from "@/panels/ChoreGauges";
 
 /**
  * Keeps the 3D chores (the laundry pile, dishes, bin, dust…) in step with the gauges, and, in the wash
- * area's view, floats each gauge (with its ✓ above it) next to its object. Positions are written by the
+ * area's view, floats each chore's capsule (ring, name, ✓) on its object. Positions are written by the
  * controller every frame.
  */
 export function ChoreOverlay({ ctrl, active, onBack }: { ctrl: HouseController; active: boolean; onBack: () => void }) {
@@ -32,10 +32,9 @@ export function ChoreOverlay({ ctrl, active, onBack }: { ctrl: HouseController; 
             role="group"
             aria-label={CHORES[g.key].label}
             style={{ opacity: 0, visibility: "hidden" }}
-            className="absolute top-0 left-0 flex origin-bottom flex-col items-center transition-opacity duration-300 max-[720px]:scale-[0.8]"
+            className="absolute top-0 left-0 transition-opacity duration-300 max-[720px]:scale-[0.88]"
           >
-            <LogButton g={g} onLog={() => log(g.key)} />
-            <GaugeRing g={g} />
+            <GaugeCapsule g={g} onLog={() => log(g.key)} />
           </div>
         ))}
       </div>

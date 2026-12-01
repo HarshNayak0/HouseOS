@@ -573,8 +573,8 @@ export class HouseController {
       // hidden gauges can't be tabbed to or tapped
       el.style.visibility = p.vis ? "visible" : "hidden";
       el.style.pointerEvents = p.vis ? "auto" : "none";
-      // the ring's centre sits on the object (the ✓ just above it)
-      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, calc(-100% + 25px))`;
+      // centred on the object
+      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
     }
   }
 
