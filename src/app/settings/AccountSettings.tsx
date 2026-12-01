@@ -249,8 +249,8 @@ function Notifications({ me }: { me: Member }) {
   const [form, setForm] = useState<Prefs | null>(null);
   const [state, setState] = useState("idle");
   useEffect(() => {
-     
     if (prefs && !form)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fills the form once the saved prefs load
       setForm({
         ...prefs,
         kinds: prefs.kinds ?? {},

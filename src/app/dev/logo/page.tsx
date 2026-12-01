@@ -17,8 +17,8 @@ export default function LogoDevPage() {
     );
   }, [enabled]);
   if (!enabled) return <p className="p-4">Not available.</p>;
-   
   return img ? (
+    // eslint-disable-next-line @next/next/no-img-element -- a generated data URL (dev-only page)
     <img src={img} alt="Veedu logo render" width={512} height={512} />
   ) : (
     <p className="p-4">Rendering…</p>
