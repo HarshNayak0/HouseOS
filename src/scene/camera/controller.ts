@@ -38,6 +38,13 @@ export class HouseController {
   private lastInteraction = 0;
   private ind: IndicatorState = EMPTY_INDICATORS;
   private lanternWas: boolean | null = null;
+  private lanternColor = new THREE.Color();
+  private shadowsDirty = true;
+  private frame = 0;
+  /** Something that casts a shadow changed: redraw the shadows next frame. */
+  private dirtyShadows() {
+    this.shadowsDirty = true;
+  }
   private lanternLitAt = -100;
   private labelEls: Partial<Record<RoomId, HTMLElement>> = {};
   private labelAnchors = Object.fromEntries(
@@ -64,6 +71,10 @@ export class HouseController {
     private reducedMotion = false,
   ) {
     controls.addEventListener("start", this.markInteraction);
+    // The sun's shadows only change when something in the house moves, so they're redrawn on demand
+    // (see update) instead of every frame: about a quarter of each frame's draw calls.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     this.setFreedom("outside");
     applyEvening(0, false, model.lighting, model.lamps, renderer, scene, model.T);
   }
@@ -374,6 +385,7 @@ export class HouseController {
   }
 
   setEvening(on: boolean) {
+    this.dirtyShadows();
     if (on === this.evening) return;
     this.evening = on;
     const from = this.eveK,
@@ -384,6 +396,7 @@ export class HouseController {
   }
 
   setIndicators(s: IndicatorState) {
+    this.dirtyShadows();
     this.ind = s;
     const { indicators } = this.model;
     indicators.fridgeBadge.draw(s.shoppingOpen);
@@ -393,6 +406,7 @@ export class HouseController {
 
   /** Nameplate, chappals, wall photos, festivals and the jasmine (see src/lib/homey.ts). */
   setHomey(h: import("@/lib/homey").HomeyState) {
+    this.dirtyShadows();
     const hm = this.model.homey;
     hm.setNameplate(h.nameplate);
     hm.setChappals(h.chappals);
@@ -547,6 +561,32 @@ export class HouseController {
     this.closeUp = kind;
     this.onCloseUpChange?.(kind);
   }
+  /**
+   * Position an HTML overlay (room label, marker, chore capsule) over the scene. Runs every frame, so it
+   * only touches the element when something actually changed (style writes cost layout work on phones).
+   */
+  private overlayState = new WeakMap<HTMLElement, string>();
+  private setOverlay(
+    el: HTMLElement,
+    x: number,
+    y: number,
+    vis: boolean,
+    opts: { hide?: boolean; tab?: boolean } = {},
+  ) {
+    const key = `${vis ? 1 : 0}|${Math.round(x * 2) / 2}|${Math.round(y * 2) / 2}`;
+    if (this.overlayState.get(el) === key) return;
+    const was = this.overlayState.get(el)?.[0];
+    this.overlayState.set(el, key);
+    if (was !== (vis ? "1" : "0")) {
+      el.style.opacity = vis ? "1" : "0";
+      el.style.pointerEvents = vis ? "auto" : "none";
+      // hidden ones can't be tabbed to (or, with hide, reached at all)
+      if (opts.tab !== false) el.tabIndex = vis ? 0 : -1;
+      if (opts.hide) el.style.visibility = vis ? "visible" : "hidden";
+    }
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
+
   private placeMarker(el: HTMLElement | null, anchor: THREE.Vector3, show: boolean) {
     if (!el) return;
     const { w, h } = this.size();
@@ -559,10 +599,7 @@ export class HouseController {
       this.proj.z < 1 &&
       Math.abs(this.proj.x) < 0.95 &&
       Math.abs(this.proj.y) < 0.9;
-    el.style.opacity = vis ? "1" : "0";
-    el.style.pointerEvents = vis ? "auto" : "none";
-    el.tabIndex = vis ? 0 : -1;
-    el.style.transform = `translate(${((this.proj.x + 1) / 2) * w}px, ${((1 - this.proj.y) / 2) * h}px) translate(-50%, -50%)`;
+    this.setOverlay(el, ((this.proj.x + 1) / 2) * w, ((1 - this.proj.y) / 2) * h, vis);
   }
 
   /* ---------- chore gauges (in the wash-area view) ---------- */
@@ -602,6 +639,7 @@ export class HouseController {
     this.fly(choreView(w, h, side), 800);
   }
   setChoreLevels(levels: Partial<Record<ChoreKey, number>>) {
+    this.dirtyShadows();
     this.model.chores.set(levels);
   }
   private gaugePos: { key: ChoreKey; x: number; y: number; vis: boolean }[] = [];
@@ -625,15 +663,9 @@ export class HouseController {
           show && this.proj.z < 1 && Math.abs(this.proj.x) < 1.02 && Math.abs(this.proj.y) < 1.02,
       });
     }
-    for (const p of pos) {
-      const el = this.gaugeEls[p.key]!;
-      el.style.opacity = p.vis ? "1" : "0";
-      // hidden gauges can't be tabbed to or tapped
-      el.style.visibility = p.vis ? "visible" : "hidden";
-      el.style.pointerEvents = p.vis ? "auto" : "none";
-      // centred on the object
-      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
-    }
+    // centred on the object; hidden ones can't be tabbed to or tapped
+    for (const p of pos)
+      this.setOverlay(this.gaugeEls[p.key]!, p.x, p.y, p.vis, { hide: true, tab: false });
   }
 
   /* ---------- labels ---------- */
@@ -666,16 +698,20 @@ export class HouseController {
         this.proj.z < 1 &&
         Math.abs(this.proj.x) < 1.1 &&
         Math.abs(this.proj.y) < 1.1;
-      el.style.opacity = vis ? "1" : "0";
-      el.style.pointerEvents = vis ? "auto" : "none";
-      el.tabIndex = vis ? 0 : -1;
-      el.style.transform = `translate(${((this.proj.x + 1) / 2) * w}px, ${((1 - this.proj.y) / 2) * h}px) translate(-50%, -50%)`;
+      this.setOverlay(el, ((this.proj.x + 1) / 2) * w, ((1 - this.proj.y) / 2) * h, vis);
     }
   }
 
   /* ---------- per frame ---------- */
   update(now: number) {
     if (this.intro) this.stepIntro(now);
+    // shadows: while things move (roof lifting, a state change) every frame; otherwise a few times a
+    // second, which keeps the bobbing boat's and swaying balloons' shadows moving
+    this.frame++;
+    if (this.shadowsDirty || this.tweens.length || this.frame % 8 === 0) {
+      this.renderer.shadowMap.needsUpdate = true;
+      this.shadowsDirty = false;
+    }
     for (let i = this.tweens.length - 1; i >= 0; i--) {
       const tw = this.tweens[i];
       const k = Math.min(1, (now - tw.t0) / tw.ms);
@@ -714,7 +750,7 @@ export class HouseController {
     const lighting = anim && t - this.lanternLitAt < 2.2 ? (t - this.lanternLitAt) / 2.2 : 1;
     const flicker = lighting < 1 ? (Math.sin(t * 40) > 0.2 - lighting ? 1 : 0.15) * lighting : 1;
     (m.lantern.material as THREE.MeshBasicMaterial).color.copy(
-      lanternLit ? LANTERN_OFF.clone().lerp(LANTERN_ON, flicker) : LANTERN_OFF,
+      lanternLit ? this.lanternColor.copy(LANTERN_OFF).lerp(LANTERN_ON, flicker) : LANTERN_OFF,
     );
     const boatLamp = m.lamps[3];
     if (boatLamp && !lanternLit) boatLamp.intensity = 0;

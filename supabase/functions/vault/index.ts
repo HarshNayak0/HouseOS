@@ -129,16 +129,14 @@ async function setPin(req: Request, m: Me, body: Record<string, unknown>) {
   }
   const salt = newSalt();
   const pin_hash = await hashPin(body.pin as string, salt, MASTER());
-  await db
-    .from("vault_pins")
-    .upsert({
-      member_id: m.id,
-      pin_hash,
-      salt,
-      failed_attempts: 0,
-      locked_until: null,
-      updated_at: new Date().toISOString(),
-    });
+  await db.from("vault_pins").upsert({
+    member_id: m.id,
+    pin_hash,
+    salt,
+    failed_attempts: 0,
+    locked_until: null,
+    updated_at: new Date().toISOString(),
+  });
   await db.from("vault_sessions").delete().eq("member_id", m.id); // other devices must unlock again
   return openSession(m);
 }
@@ -208,14 +206,12 @@ async function passkeyRegisterOptions(req: Request, m: Me, origin: string) {
     authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
   });
   await db.from("vault_challenges").delete().eq("member_id", m.id).eq("kind", "register");
-  await db
-    .from("vault_challenges")
-    .insert({
-      member_id: m.id,
-      kind: "register",
-      challenge: opts.challenge,
-      expires_at: new Date(Date.now() + 5 * 60_000).toISOString(),
-    });
+  await db.from("vault_challenges").insert({
+    member_id: m.id,
+    kind: "register",
+    challenge: opts.challenge,
+    expires_at: new Date(Date.now() + 5 * 60_000).toISOString(),
+  });
   return opts;
 }
 
@@ -255,16 +251,14 @@ async function passkeyRegisterVerify(
   const c = v.registrationInfo.credential;
   const name =
     typeof body.name === "string" && body.name.trim() ? body.name.trim().slice(0, 60) : "Passkey";
-  const { error } = await db
-    .from("webauthn_credentials")
-    .insert({
-      member_id: m.id,
-      credential_id: c.id,
-      public_key: b64url(c.publicKey),
-      counter: c.counter,
-      transports: c.transports ?? [],
-      name,
-    });
+  const { error } = await db.from("webauthn_credentials").insert({
+    member_id: m.id,
+    credential_id: c.id,
+    public_key: b64url(c.publicKey),
+    counter: c.counter,
+    transports: c.transports ?? [],
+    name,
+  });
   if (error) throw new HttpError(409, "That passkey is already saved");
   return { ok: true };
 }
@@ -281,14 +275,12 @@ async function passkeyAuthOptions(m: Me, origin: string) {
     allowCredentials: keys.map((k) => ({ id: k.credential_id, transports: k.transports })),
   });
   await db.from("vault_challenges").delete().eq("member_id", m.id).eq("kind", "authenticate");
-  await db
-    .from("vault_challenges")
-    .insert({
-      member_id: m.id,
-      kind: "authenticate",
-      challenge: opts.challenge,
-      expires_at: new Date(Date.now() + 5 * 60_000).toISOString(),
-    });
+  await db.from("vault_challenges").insert({
+    member_id: m.id,
+    kind: "authenticate",
+    challenge: opts.challenge,
+    expires_at: new Date(Date.now() + 5 * 60_000).toISOString(),
+  });
   return opts;
 }
 
@@ -341,17 +333,15 @@ async function passkeyDelete(req: Request, m: Me, body: Record<string, unknown>)
 
 // ---------- items ----------
 async function log(m: Me, verb: string, id: string, summary: string) {
-  await db
-    .from("activity_log")
-    .insert({
-      household_id: m.household_id,
-      actor_id: m.id,
-      verb,
-      entity_type: "vault_items",
-      entity_id: id,
-      summary: summary.slice(0, 200),
-      created_by: m.user_id,
-    });
+  await db.from("activity_log").insert({
+    household_id: m.household_id,
+    actor_id: m.id,
+    verb,
+    entity_type: "vault_items",
+    entity_id: id,
+    summary: summary.slice(0, 200),
+    created_by: m.user_id,
+  });
 }
 
 async function purgeTrash(m: Me) {
@@ -427,17 +417,15 @@ async function save(req: Request, m: Me, body: Record<string, unknown>) {
       .eq("id", id);
   } else {
     id = crypto.randomUUID();
-    const { error } = await db
-      .from("vault_items")
-      .insert({
-        id,
-        household_id: m.household_id,
-        section: input.section,
-        label: input.label,
-        renewal_date: input.renewal_date,
-        created_by: m.user_id,
-        updated_by: m.user_id,
-      });
+    const { error } = await db.from("vault_items").insert({
+      id,
+      household_id: m.household_id,
+      section: input.section,
+      label: input.label,
+      renewal_date: input.renewal_date,
+      created_by: m.user_id,
+      updated_by: m.user_id,
+    });
     if (error) throw new HttpError(500, "Couldn't save");
   }
   const sealed = await encryptItem(id, input.fields, MASTER());

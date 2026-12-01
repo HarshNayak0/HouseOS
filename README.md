@@ -132,8 +132,9 @@ Scheduled inside Supabase (`pg_cron`): reminders every 5 minutes, calendar sync 
 ```
 src/app/                 routes: house (/[[...room]]), settings, sign-in, onboarding, invite, API (export, push test, health)
 src/components/house/    HouseApp (header, 3D/2D switch), RoomPanel (the sheet), FloorPlan (2D)
-src/panels/              one file per feature: ShoppingList, Recipes, Tasks, Chores, Notes, Calendar,
-                         Milestones, Dashboard, Dates, Trips, Vault
+src/panels/              one file per feature: ShoppingList, Recipes, Tasks, ChoreGauges, Notes,
+                         Calendar, Milestones, Dashboard, Dates, Trips, Vault, WallPhotos; the big ones
+                         keep their parts in a folder (trips/, dates/, recipes/, vault/, shopping/)
 src/scene/               the 3D house (see below)
 src/lib/                 data layer (lists/rows.ts: live rows, batched realtime refresh, insertOrUpdate),
                          time (UTC ↔ Toronto, day-key helpers), files (uploads, signed links), functions
@@ -204,6 +205,8 @@ The colours are registered CSS properties, so a change fades over about a minute
 **The jasmine up close:** a small round 🌼 marker floats over the verandah when you're outside; tap it to fly in close, with a card saying how it's doing (*Back to the house* or *Keep looking*). The vine is modelled in detail: a twining stem, side shoots, opposite pairs of pointed leaves, clusters of five-petalled flowers with yellow eyes, and slim pink-tipped buds (green in a quiet week). It's all instanced or merged and ordered along the vine, so growth is a draw count.
 
 **2D floor plan:** used automatically when the device has no WebGL or prefers reduced motion, offered when the 3D view runs below ~28 fps, and selectable in Settings.
+
+**Shadows on demand:** the sun's shadow map is redrawn only when something that casts a shadow changes (the roof lifting, chores, decorations, day/evening), plus every 8th frame for the bobbing boat, instead of every frame: idle frames go from ~263 to ~166 draw calls. Floating labels, markers and chore capsules only touch the page when their position or visibility actually changes.
 
 **Performance check:** open `https://veeduos.vercel.app/?debug=1`. A small meter in the bottom-left corner shows frame rate, draw calls, triangles and pixel ratio, which works on a phone too. On a computer, `__veedu.info()` in the console gives the same numbers.
 

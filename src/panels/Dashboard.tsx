@@ -121,7 +121,7 @@ export function Dashboard() {
                 className={`min-h-11 flex-none rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold ${TONE[u.tone]}`}
               >
                 {u.title}
-                <span className="block font-normal opacity-80">{u.detail}</span>
+                <span className="block font-normal text-ink-2">{u.detail}</span>
               </button>
             ))}
           </div>
