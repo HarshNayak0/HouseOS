@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RoomId, RoomLabel } from "@/scene/config";
 import { RoomContent, prefetchRooms } from "@/panels/RoomContent";
-import { useHousehold } from "@/lib/household";
+import { useAllowedRooms, useHousehold } from "@/lib/household";
 import { authEnabled } from "@/lib/supabase/config";
 
 /**
@@ -77,12 +77,14 @@ export function RoomPanel({
   const label = shown ? labels[shown] : null;
   const { data } = useHousehold();
   const signedIn = !!data?.me;
+  const rooms = useAllowedRooms();
   // once signed in and the house has settled, fetch the rooms' code in the background
+  // (only the rooms this device can open: the fridge never downloads the others)
   useEffect(() => {
     if (!signedIn) return;
-    const t = setTimeout(prefetchRooms, 4000);
+    const t = setTimeout(() => prefetchRooms(rooms), 4000);
     return () => clearTimeout(t);
-  }, [signedIn]);
+  }, [signedIn, rooms]);
 
   return (
     <aside

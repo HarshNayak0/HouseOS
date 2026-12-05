@@ -40,11 +40,13 @@ export async function POST(request: NextRequest) {
   if (!sb || !uid) return to("/signin?next=/backyard");
   const { data: me } = await sb
     .from("members")
-    .select("household_id")
+    .select("household_id, role")
     .eq("user_id", uid)
     .is("deleted_at", null)
     .maybeSingle();
   if (!me) return to("/onboarding");
+  // tickets belong to the backyard, which the fridge tablet doesn't have
+  if (me.role === "fridge") return to("/");
 
   const saved: { path: string; name: string }[] = [];
   let problem = "";

@@ -26,7 +26,7 @@ export function HouseDecorSettings() {
   const s = data?.settings;
   const [plate, setPlate] = useState<string | null>(null);
   const [state, setState] = useState("idle");
-  if (!data?.me) return null;
+  if (!data?.me || data.isFridge) return null;
   const hh = data.me.household_id;
   const fallback = defaultNameplate(data.members);
   const value = plate ?? s?.nameplate ?? "";

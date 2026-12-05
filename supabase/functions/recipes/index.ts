@@ -364,7 +364,7 @@ Deno.serve(async (req) => {
   try {
     if (req.method !== "POST") throw new HttpError(405, "Use POST");
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-    const m = await caller(req);
+    const m = await caller(req, { allowFridge: true });
     if (route === "/import") return json(await importRecipe(m, body));
     if (route === "/image") return json(await fetchImage(body));
     throw new HttpError(404, "Not found");

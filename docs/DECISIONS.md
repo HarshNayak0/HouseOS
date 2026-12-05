@@ -3,6 +3,13 @@
 Short log of choices and why. Newest first.
 
 | Date | Decision | Why |
+| 2026-12-05 | Fridge tablet = a third, limited member (role `fridge`) signed in anonymously and linked with a one-time 6-digit code (10 min; dies after 10 wrong tries) | No extra Google account or password on a shared device; free (Supabase anonymous sign-ins); either phone can sign it out |
+| 2026-12-05 | Its limits are enforced in the database with restrictive RLS policies (one `is_fridge()` lookup), not only hidden in the app | A tablet on the fridge is the least private device in the house; hiding buttons alone wouldn't protect the bedroom, closet or trip details |
+| 2026-12-05 | Fridge rooms: living room, kitchen, office, wash area; hidden rooms' code, data and live updates aren't loaded there | Harsh's choice; also keeps the tablet lighter |
+| 2026-12-05 | Fridge: all three calendars shown read-only; trips visible only as the trip itself (no days, bookings, costs or packing); "Who did it?" asked with one tap for chores and tasks; shopping ticks say "on the fridge" | Harsh's answers |
+| 2026-12-05 | The activity feed hides date-idea lines from the fridge; a task finished there is credited in the feed to the person picked | The feed named planned dates; "Fridge finished…" read oddly |
+| 2026-12-05 | An anonymous sign-in can never become a person (create or join a household) | Closes the obvious misuse of turning on anonymous sign-ins |
+| 2026-12-05 | The jasmine on the tablet doesn't count date memories (they're not loaded there), so it can look a little smaller than on the phones | Keeps dates fully off the tablet |
 | 2026-11-30 | Photo wall moved off the living-room panel onto the room's back wall (facing the backyard), with a 🖼️ marker that flies the camera in to face it and a card for choosing photos; the corner plant moved to the front corner | Harsh wanted the photos on the actual wall, not in the panel |
 | 2026-11-30 | Setting: a coastline (beach and sea behind the house, headlands, haze), chosen by Harsh from three mock-ups (Munnar hills, river valley, coast) | Brightest and clearest at a glance on a phone |
 | 2026-11-30 | Intro: every time the app opens on `/`, 3 s dive through clouds to the usual view; tap to skip; none with reduce motion or on a direct room link; clouds only in the intro | Harsh's choices |

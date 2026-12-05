@@ -74,7 +74,7 @@ export function RoomContent({ room }: { room: RoomId }) {
   return <Room />;
 }
 
-/** Fetch every room's code in the background (after the house has loaded), so rooms open instantly. */
-export function prefetchRooms() {
-  for (const load of Object.values(loaders)) void load().catch(() => {});
+/** Fetch these rooms' code in the background (after the house has loaded), so rooms open instantly. */
+export function prefetchRooms(rooms: readonly RoomId[]) {
+  for (const r of rooms) void loaders[r]().catch(() => {});
 }

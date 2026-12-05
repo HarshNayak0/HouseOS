@@ -51,13 +51,16 @@ export function Milestones() {
 function MilestoneRow({ m, n }: { m: Milestone; n: ReturnType<typeof nextOccurrence> }) {
   const [open, setOpen] = useState(false);
   const label = milestoneLabel(m.kind, n.years);
+  // gift ideas stay off the fridge tablet, so there its rows don't open
+  const { isFridge } = usePeople();
   return (
     <div className="border-b border-dashed border-line last:border-b-0">
       <button
         type="button"
-        className="flex min-h-11 w-full items-center gap-2 py-1.5 text-left text-sm"
+        className="flex min-h-11 w-full items-center gap-2 py-1.5 text-left text-sm disabled:cursor-default disabled:opacity-100"
         onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
+        aria-expanded={isFridge ? undefined : open}
+        disabled={isFridge}
       >
         <span className="grow">
           {m.title}
@@ -72,7 +75,7 @@ function MilestoneRow({ m, n }: { m: Milestone; n: ReturnType<typeof nextOccurre
           {countdown(n.daysAway)}
         </span>
       </button>
-      {open && <Gifts milestone={m} />}
+      {open && !isFridge && <Gifts milestone={m} />}
     </div>
   );
 }

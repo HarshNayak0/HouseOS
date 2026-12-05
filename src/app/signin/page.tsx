@@ -30,7 +30,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
           <p className="text-sm text-ink-2">Sign-in isn&apos;t set up yet.</p>
         )}
       </PaperCard>
-      <p className="mt-4 text-center text-xs text-ink-2">
+      <p className="mt-4 text-center text-sm text-ink-2">
+        Setting up the fridge tablet?{" "}
+        <Link href="/fridge" className="font-bold text-teak underline">
+          Enter its code
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-xs text-ink-2">
         <Link href="/privacy" className="underline">
           Privacy
         </Link>{" "}

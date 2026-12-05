@@ -47,6 +47,13 @@ export class HouseController {
   }
   private lanternLitAt = -100;
   private labelEls: Partial<Record<RoomId, HTMLElement>> = {};
+  /** Rooms this device may open (the fridge tablet sees only some); others can't be tapped */
+  private allowed: ReadonlySet<RoomId> = new Set(ROOM_IDS);
+  setAllowedRooms(ids: readonly RoomId[]) {
+    this.allowed = new Set(ids);
+    if (this.hovered && !this.allowed.has(this.hovered)) this.setHighlight(this.hovered, false);
+    if (this.selected && !this.allowed.has(this.selected)) this.clearSelection();
+  }
   private labelAnchors = Object.fromEntries(
     ROOM_IDS.map((id) => {
       const [x0, x1, z0, z1] = ROOMS[id].bounds;
@@ -421,7 +428,8 @@ export class HouseController {
     this.ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     this.ray.setFromCamera(this.ndc, this.camera);
     const hit = this.ray.intersectObjects(this.model.pickables, false)[0];
-    return (hit?.object.userData.room as RoomId | undefined) ?? null;
+    const id = hit?.object.userData.room as RoomId | undefined;
+    return id && this.allowed.has(id) ? id : null;
   }
 
   private lastYardTap: { t: number; x: number; y: number } | null = null;

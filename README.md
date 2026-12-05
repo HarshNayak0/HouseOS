@@ -130,7 +130,7 @@ Scheduled inside Supabase (`pg_cron`): reminders every 5 minutes, calendar sync 
 ## Project layout
 
 ```
-src/app/                 routes: house (/[[...room]]), settings, sign-in, onboarding, invite, API (export, push test, health)
+src/app/                 routes: house (/[[...room]]), settings, sign-in, onboarding, fridge (tablet linking), invite, API (export, push test, health)
 src/components/house/    HouseApp (header, 3D/2D switch), RoomPanel (the sheet), FloorPlan (2D)
 src/panels/              one file per feature: ShoppingList, Recipes, Tasks, ChoreGauges, Notes,
                          Calendar, Milestones, Dashboard, Dates, Trips, Vault, WallPhotos; the big ones
@@ -366,8 +366,9 @@ The **Deploy Supabase functions** workflow deploys all four functions and their 
 ## Accounts
 
 - **Sign-in:** Google, through Supabase Auth. `src/proxy.ts` refreshes the session and sends signed-out visitors to `/signin`.
-- **Household:** exactly two people. The first person creates it at `/onboarding`; Settings → Household makes a single-use invite link (48 h) for the second person.
+- **Household:** exactly two people (plus an optional fridge tablet, below). The first person creates it at `/onboarding`; Settings → Household makes a single-use invite link (48 h) for the second person.
 - **Database:** `supabase/migrations/`. Every table has row-level security limited to your own household; invites, joining and leaving go through checked database functions.
+- **Fridge tablet:** one extra, limited sign-in per household (it doesn't count as a person). On a phone, Settings → Fridge tablet → Get a code (6 digits, works once, 10 minutes); on the tablet open `/fridge` and type it. The tablet signs in anonymously (Supabase anonymous sign-ins must be on) and sees only the living room, kitchen, office and wash area. The database enforces it (`supabase/migrations/20261212000000_fridge_tablet.sql`, restrictive row-level policies through `is_fridge()`): no dates, trip details, packing, gifts, vault, invites, notification or calendar accounts; trips are read-only (the boat lantern still lights); tasks are shared only; files are wall photos only; household settings can't change except the photo wall (`set_wall_photos`). The app hides the other rooms everywhere (3D, 2D, labels, links), sends their addresses home, and never downloads their code or data. Chores and tasks done on the tablet ask "Who did it?" (one tap, remembered for a minute) and are credited to that person; shopping ticks read "ticked on the fridge". Either phone can see when it was last used and sign it out. Lock it to the app with Guided Access (iPad) or screen pinning (Android).
 - **Notifications:** Web Push with VAPID keys. `public/sw.js` shows them; Settings → Notifications turns them on per device and sends a test. iPhone needs Veedu added to the Home Screen first (iOS 16.4+); the app shows a guide.
 - **Export:** Settings → Your data downloads everything as JSON. The vault's encrypted details are left out; only its labels and dates are included.
 - **Privacy:** vault, notes and calendar data are never sent to an AI provider. Gemini only ever sees recipe text and screenshots you import.

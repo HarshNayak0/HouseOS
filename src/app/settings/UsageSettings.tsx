@@ -4,6 +4,7 @@ import { linkBtn } from "@/panels/ui";
 import { useState } from "react";
 import { HOME_TZ } from "@/lib/time";
 import { LIMITS, WARN_AT, formatBytes, useCheckUsageNow, useUsage } from "@/lib/usage";
+import { useHousehold } from "@/lib/household";
 import { Section } from "./AccountSettings";
 
 function Meter({ label, used, limit }: { label: string; used: number; limit: number }) {
@@ -34,7 +35,13 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
   );
 }
 
+/** (not on the fridge tablet: that's the phones' business) */
 export function UsageSettings() {
+  const { data } = useHousehold();
+  return data?.me && !data.isFridge ? <Usage /> : null;
+}
+
+function Usage() {
   const { data, isLoading } = useUsage();
   const check = useCheckUsageNow();
   const [busy, setBusy] = useState(false);

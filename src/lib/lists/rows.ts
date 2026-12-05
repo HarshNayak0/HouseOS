@@ -84,12 +84,34 @@ const SELECT: Partial<Record<ListTable, string>> = {
     "id, household_id, account_id, member_id, google_calendar_id, summary, color, access_role, is_primary, is_us_calendar, visible, last_synced_at, created_at, updated_at, deleted_at",
 };
 
+/**
+ * Tables the fridge tablet never loads or listens to (the database refuses them anyway): the bedroom, the
+ * trip details, the closet, gift ideas and account things. Saves requests and a live subscription each.
+ */
+export const FRIDGE_SKIPS: ReadonlySet<ListTable> = new Set<ListTable>([
+  "date_ideas",
+  "date_memories",
+  "date_ratings",
+  "trip_days",
+  "trip_bookings",
+  "trip_expenses",
+  "packing_items",
+  "packing_profiles",
+  "trip_ideas",
+  "vault_items",
+  "gift_ideas",
+  "calendar_accounts",
+  "store_visits",
+]);
+const NOTHING: never[] = [];
+
 export function useRows<T extends object>(table: ListTable) {
   const { data } = useHousehold();
   const householdId = data?.me?.household_id;
-  return useQuery({
+  const skip = !!data?.isFridge && FRIDGE_SKIPS.has(table);
+  const q = useQuery({
     queryKey: rowsKey(table),
-    enabled: authEnabled && !!householdId,
+    enabled: authEnabled && !!householdId && !skip,
     // Realtime keeps lists current (and refreshes everything after a reconnect), so a list fetched in the
     // last 5 minutes isn't fetched again when a panel opens or the app comes back into focus.
     staleTime: 5 * 60_000,
@@ -106,6 +128,8 @@ export function useRows<T extends object>(table: ListTable) {
       return data as unknown as T[];
     },
   });
+  // on the fridge, a skipped table is simply empty (and counts as loaded)
+  return skip ? { ...q, data: NOTHING as T[], isFetched: true, isLoading: false } : q;
 }
 
 /**
@@ -255,9 +279,11 @@ export function useListsRealtime() {
   const { data } = useHousehold();
   const householdId = data?.me?.household_id;
   const myUserId = data?.user?.id;
+  const isFridge = !!data?.isFridge;
   useEffect(() => {
     const sb = supabaseBrowser();
     if (!sb || !householdId) return;
+    const live = isFridge ? LIVE_TABLES.filter((t) => !FRIDGE_SKIPS.has(t)) : LIVE_TABLES;
     const topic = `lists:${householdId}`;
     sb.getChannels()
       .filter((c) => c.topic === `realtime:${topic}`)
@@ -276,7 +302,7 @@ export function useListsRealtime() {
       }, 250);
     };
     let ch = sb.channel(topic);
-    for (const table of LIVE_TABLES) {
+    for (const table of live) {
       ch = ch.on(
         "postgres_changes",
         { event: "*", schema: "public", table, filter: `household_id=eq.${householdId}` },
@@ -292,11 +318,11 @@ export function useListsRealtime() {
     ch.subscribe((status) => {
       // after a reconnect, catch up on anything missed
       if (status === "SUBSCRIBED")
-        LIVE_TABLES.forEach((t) => qc.invalidateQueries({ queryKey: rowsKey(t) }));
+        live.forEach((t) => qc.invalidateQueries({ queryKey: rowsKey(t) }));
     });
     return () => {
       if (timer) clearTimeout(timer);
       sb.removeChannel(ch);
     };
-  }, [householdId, myUserId, qc]);
+  }, [householdId, myUserId, isFridge, qc]);
 }

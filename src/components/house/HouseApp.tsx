@@ -6,8 +6,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HouseController } from "@/scene/camera/controller";
-import { ROOM_IDS, isRoomId, roomPath, type RoomId } from "@/scene/config";
-import { useHousehold, useRoomLabels } from "@/lib/household";
+import { isRoomId, roomPath, type RoomId } from "@/scene/config";
+import { useAllowedRooms, useHousehold, useRoomLabels } from "@/lib/household";
 import { authEnabled } from "@/lib/supabase/config";
 import { useIndicatorState } from "@/lib/lists/indicators";
 import { useNow } from "@/lib/lists/useNow";
@@ -51,10 +51,17 @@ export function HouseApp() {
   const labels = useRoomLabels();
   const household = useHousehold();
 
-  // Signed in but not in a household yet → onboarding.
+  const allowed = useAllowedRooms();
+
+  // Signed in but not in a household yet → onboarding (the fridge tablet → its linking page).
   useEffect(() => {
-    if (authEnabled && household.data && !household.data.me) router.replace("/onboarding");
+    if (authEnabled && household.data && !household.data.me)
+      router.replace(household.data.user?.is_anonymous ? "/fridge" : "/onboarding");
   }, [household.data, router]);
+  // A room this device can't open (the fridge tablet) → home.
+  useEffect(() => {
+    if (room && !allowed.includes(room)) router.replace("/");
+  }, [room, allowed, router]);
 
   const [view, setView] = useState<ViewPref | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -161,10 +168,13 @@ export function HouseApp() {
 
   // The URL is the source of truth for the selected room.
   useEffect(() => {
+    ctrl?.setAllowedRooms(allowed);
+  }, [ctrl, allowed]);
+  useEffect(() => {
     if (!ctrl) return;
-    if (room) ctrl.select(room);
+    if (room && allowed.includes(room)) ctrl.select(room);
     else ctrl.clearSelection();
-  }, [ctrl, room]);
+  }, [ctrl, room, allowed]);
 
   useEffect(() => {
     ctrl?.setEvening(evening);
@@ -247,7 +257,9 @@ export function HouseApp() {
           }}
         />
       )}
-      {view === "2d" && <FloorPlan selected={room} onRoomLink={onRoomLink} labels={labels} />}
+      {view === "2d" && (
+        <FloorPlan selected={room} onRoomLink={onRoomLink} labels={labels} rooms={allowed} />
+      )}
 
       {/* Floating room labels (3D, inside view). Positions are written by the controller each frame. */}
       {view === "3d" && ctrl && (
@@ -255,7 +267,7 @@ export function HouseApp() {
           className="pointer-events-none fixed inset-0 z-[3]"
           aria-hidden={mode !== "inside" || !!room}
         >
-          {ROOM_IDS.map((id) => {
+          {allowed.map((id) => {
             const l = labels[id];
             return (
               <Link
@@ -368,7 +380,7 @@ export function HouseApp() {
           className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:bottom-16 focus-within:left-1/2 focus-within:z-30 focus-within:-translate-x-1/2 focus-within:rounded-lg focus-within:border focus-within:border-brass focus-within:bg-paper focus-within:p-2"
         >
           <ul className="flex flex-wrap gap-2">
-            {ROOM_IDS.map((id) => (
+            {allowed.map((id) => (
               <li key={id}>
                 <Link
                   href={roomPath(id)}

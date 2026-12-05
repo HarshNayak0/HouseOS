@@ -17,6 +17,9 @@ export const ROOM_IDS = [
 ] as const;
 export type RoomId = (typeof ROOM_IDS)[number];
 
+/** The rooms on the fridge tablet. */
+export const FRIDGE_ROOMS: readonly RoomId[] = ["living", "kitchen", "office", "wash"];
+
 export function isRoomId(v: unknown): v is RoomId {
   return typeof v === "string" && (ROOM_IDS as readonly string[]).includes(v);
 }

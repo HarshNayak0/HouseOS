@@ -16,6 +16,7 @@ import { memberProfileSchema, quietHoursSchema, roomLabelsSchema } from "@/lib/s
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { DEFAULT_LABELS, ROOM_IDS, type RoomId } from "@/scene/config";
 import { CalendarSettings, MilestoneSettings } from "./CalendarSettings";
+import { FridgeSettings } from "./FridgeSettings";
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -58,6 +59,14 @@ export function AccountSettings() {
         </Link>
       </p>
     );
+  // the fridge tablet: only this device's settings (below); everything else lives on the phones
+  if (data.isFridge)
+    return (
+      <p className="mt-3 rounded-lg border border-line bg-card-warm px-3 py-2 text-sm text-ink-2">
+        🧊 This is the fridge tablet. Household settings, names and accounts are changed on your
+        phones (Settings → Fridge tablet signs it out).
+      </p>
+    );
   return (
     <>
       <Profile me={data.me} partner={data.partner} />
@@ -66,6 +75,7 @@ export function AccountSettings() {
         partner={data.partner}
         bothColor={data.settings?.both_color ?? "leaf"}
       />
+      <FridgeSettings />
       <Notifications me={data.me} />
       <CalendarSettings />
       <MilestoneSettings />

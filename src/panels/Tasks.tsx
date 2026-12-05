@@ -1,6 +1,7 @@
 "use client";
 
 import { celebrate } from "@/lib/feel";
+import { askWho } from "@/lib/whoDidIt";
 import { useMemo, useState } from "react";
 import { dueLabel, dueState } from "@/lib/lists/dates";
 import { live, trashed, useRowMutation, useRows, type BaseRow } from "@/lib/lists/rows";
@@ -44,7 +45,8 @@ interface Subtask extends BaseRow {
   position: number;
 }
 
-type Filter = "all" | "me" | "partner" | "both";
+/** "all", "both" (shared, nobody named), or a person's member id */
+type Filter = string;
 const PRIORITY = ["None", "Low", "Medium", "High"];
 
 /** Toronto date (+ optional time) inputs → UTC ISO string. */
@@ -56,7 +58,7 @@ function toDue(date: string, time: string): { due_at: string | null; due_has_tim
 }
 
 export function Tasks() {
-  const { me, partner } = usePeople();
+  const { me, members } = usePeople();
   const { data: rows, isLoading } = useRows<Task>("tasks");
   const { data: subRows } = useRows<Subtask>("subtasks");
   const m = useRowMutation<Task>("tasks");
@@ -66,9 +68,9 @@ export function Tasks() {
   const tasks = live(rows);
   const matches = (t: Task) =>
     filter === "all" ||
-    (filter === "me" &&
-      (t.assignee_id === me?.id || (t.assignee_id === null && t.visibility === "personal"))) ||
-    (filter === "partner" && t.assignee_id === partner?.id) ||
+    t.assignee_id === filter ||
+    // my personal, unassigned tasks count as mine
+    (filter === me?.id && t.assignee_id === null && t.visibility === "personal") ||
     (filter === "both" && t.assignee_id === null && t.visibility === "shared");
   const open = useMemo(
     () =>
@@ -79,8 +81,8 @@ export function Tasks() {
           if (a.due_at && b.due_at && a.due_at !== b.due_at) return a.due_at < b.due_at ? -1 : 1;
           return b.priority - a.priority;
         }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- matches depends on filter/me/partner
-    [tasks, filter, me?.id, partner?.id],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- matches depends on filter/me
+    [tasks, filter, me?.id],
   );
   const done = tasks
     .filter((t) => t.completed_at && matches(t))
@@ -96,8 +98,8 @@ export function Tasks() {
         {(
           [
             ["all", "All"],
-            ["me", "Mine"],
-            ["partner", partner?.display_name ?? "Partner"],
+            // on a phone: "Mine" and the partner's name; on the fridge tablet: both names
+            ...members.map((p) => [p.id, p.id === me?.id ? "Mine" : p.display_name]),
             ["both", "Both"],
           ] as [Filter, string][]
         ).map(([f, label]) => (
@@ -168,7 +170,7 @@ function AssigneeSelect({
   value: string | null;
   onChange: (v: string | null) => void;
 }) {
-  const { me, partner } = usePeople();
+  const { me, members } = usePeople();
   return (
     <select
       aria-label="Who's doing it"
@@ -177,8 +179,12 @@ function AssigneeSelect({
       onChange={(e) => onChange(e.target.value || null)}
     >
       <option value="">Both</option>
-      {me && <option value={me.id}>{me.display_name} (me)</option>}
-      {partner && <option value={partner.id}>{partner.display_name}</option>}
+      {members.map((p) => (
+        <option key={p.id} value={p.id}>
+          {p.display_name}
+          {p.id === me?.id ? " (me)" : ""}
+        </option>
+      ))}
     </select>
   );
 }
@@ -191,6 +197,7 @@ function AddTask({ onAdd }: { onAdd: (t: Partial<Task>) => void }) {
   const [assignee, setAssignee] = useState<string | null>(null);
   const [priority, setPriority] = useState(0);
   const [personal, setPersonal] = useState(false);
+  const { isFridge } = usePeople();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
@@ -199,7 +206,7 @@ function AddTask({ onAdd }: { onAdd: (t: Partial<Task>) => void }) {
       ...toDue(date, time),
       assignee_id: assignee,
       priority,
-      visibility: personal ? "personal" : "shared",
+      visibility: personal && !isFridge ? "personal" : "shared",
     });
     setTitle("");
     setDate("");
@@ -260,15 +267,17 @@ function AddTask({ onAdd }: { onAdd: (t: Partial<Task>) => void }) {
               </option>
             ))}
           </select>
-          <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={personal}
-              onChange={(e) => setPersonal(e.target.checked)}
-              className="h-[18px] w-[18px] accent-red-oxide"
-            />
-            Personal (only I can see it)
-          </label>
+          {!isFridge && (
+            <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={personal}
+                onChange={(e) => setPersonal(e.target.checked)}
+                className="h-[18px] w-[18px] accent-red-oxide"
+              />
+              Personal (only I can see it)
+            </label>
+          )}
         </div>
       )}
     </form>
@@ -286,6 +295,7 @@ function TaskRow({
 }) {
   const [open, setOpen] = useState(false);
   const [settle, setSettle] = useState(0);
+  const { isFridge } = usePeople();
   const state = dueState(t.due_at);
   const doneSubs = subs.filter((s) => s.done).length;
   return (
@@ -296,8 +306,16 @@ function TaskRow({
       >
         <InkCheck
           checked={!!t.completed_at}
-          onChange={(v) => {
-            m.update(t.id, { completed_at: v ? new Date().toISOString() : null });
+          onChange={async (v) => {
+            // on the fridge tablet: who did it? (one tap, remembered for a minute)
+            const by = v && isFridge ? await askWho() : null;
+            if (v && isFridge && !by) return;
+            m.update(
+              t.id,
+              v
+                ? { completed_at: new Date().toISOString(), ...(by && { completed_by: by }) }
+                : { completed_at: null },
+            );
             if (v) {
               celebrate("task");
               setSettle((n) => n + 1);

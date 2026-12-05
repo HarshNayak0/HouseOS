@@ -538,7 +538,7 @@ Deno.serve(async (req) => {
         // signed in → sync this household now; otherwise (the schedule) → everyone, throttled
         let household: string | undefined;
         if (req.headers.get("Authorization"))
-          household = (await caller(req).catch(() => null))?.household_id;
+          household = (await caller(req, { allowFridge: true }).catch(() => null))?.household_id;
         return json(await syncAll(false, household));
       }
       case "/start":

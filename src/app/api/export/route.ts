@@ -47,6 +47,8 @@ export async function GET() {
   if (!sb) return Response.json({ error: "Not set up" }, { status: 503 });
   const { data: claims } = await sb.auth.getClaims();
   if (!claims?.claims?.sub) return Response.json({ error: "Not signed in" }, { status: 401 });
+  if (claims.claims.is_anonymous)
+    return Response.json({ error: "Not available on the fridge" }, { status: 403 });
 
   const out: Record<string, unknown> = {
     exported_at: new Date().toISOString(),

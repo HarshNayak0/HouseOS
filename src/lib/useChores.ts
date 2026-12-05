@@ -11,6 +11,8 @@ import {
   type Gauge,
 } from "./chores";
 import { celebrate } from "./feel";
+import { householdKey, type HouseholdState } from "./household";
+import { askWho } from "./whoDidIt";
 import { rowsKey, useRows } from "./lists/rows";
 import { toast } from "./lists/toast";
 import { useNow } from "./lists/useNow";
@@ -34,6 +36,10 @@ export function useLogChore() {
   return async (key: ChoreKey) => {
     const sb = supabaseBrowser();
     if (!sb) return;
+    // on the fridge tablet: whose chore was it? (one tap, remembered for a minute)
+    const isFridge = qc.getQueryData<HouseholdState>(householdKey)?.isFridge;
+    const by = isFridge ? await askWho() : null;
+    if (isFridge && !by) return;
     // show it as done straight away, with the rhythm the database will learn (so the number doesn't jump)
     const prev = qc.getQueryData<ChoreGaugeRow[]>(rowsKey("chore_gauges"));
     const logs =
@@ -53,7 +59,10 @@ export function useLogChore() {
       ),
     );
     celebrate("chore");
-    const { data: logId, error } = await sb.rpc("log_chore", { p_key: key });
+    const { data: logId, error } = await sb.rpc(
+      "log_chore",
+      by ? { p_key: key, p_by: by } : { p_key: key },
+    );
     if (error) {
       qc.setQueryData(rowsKey("chore_gauges"), prev);
       return toast(`Couldn't save: ${error.message}`, { tone: "error" });

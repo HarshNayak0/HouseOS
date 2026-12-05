@@ -38,3 +38,9 @@ export { inQuietHours } from "../../supabase/functions/_shared/rules";
 
 /** The brass nameplate on the gate (empty = your two names). */
 export const nameplateSchema = z.string().trim().max(32, "32 characters at most");
+
+/** The one-time code that links the fridge tablet (Settings → Fridge tablet on a phone). */
+export const fridgeCodeSchema = z
+  .string()
+  .transform((s) => s.replace(/\D/g, ""))
+  .pipe(z.string().length(6, "The code is 6 digits"));

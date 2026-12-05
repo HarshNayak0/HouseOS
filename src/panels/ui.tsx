@@ -119,15 +119,26 @@ export function Basket({ bounce, size = 22 }: { bounce: number; size?: number })
 /** Members by id plus helpers for "Me / Prerna / Both". */
 export function usePeople() {
   const { data } = useHousehold();
+  // members: the people (for pickers); byId / byUser also know the fridge tablet ("got by Fridge")
   const members = data?.members ?? [];
+  const everyone = data?.everyone ?? members;
   const me = data?.me ?? null;
   const partner = data?.partner ?? null;
   const byId = (id: string | null | undefined): Member | null =>
-    members.find((m) => m.id === id) ?? null;
+    everyone.find((m) => m.id === id) ?? null;
   const byUser = (uid: string | null | undefined): Member | null =>
-    members.find((m) => m.user_id === uid) ?? null;
+    everyone.find((m) => m.user_id === uid) ?? null;
   const both = data?.settings?.both_color ?? "leaf";
-  return { me, partner, members, byId, byUser, bothColor: both, myUserId: data?.user?.id ?? null };
+  return {
+    me,
+    partner,
+    members,
+    byId,
+    byUser,
+    bothColor: both,
+    myUserId: data?.user?.id ?? null,
+    isFridge: !!data?.isFridge,
+  };
 }
 
 export function WhoChip({

@@ -110,7 +110,9 @@ export function ItemRow({
           {by && (
             <span className="block">
               {/* inline-block so the item's strike-through doesn't run through this line */}
-              <span className="inline-block text-[11px] text-ink-2">got by {by.display_name}</span>
+              <span className="inline-block text-[11px] text-ink-2">
+                {by.role === "fridge" ? "ticked on the fridge" : `got by ${by.display_name}`}
+              </span>
             </span>
           )}
           <PartnerHint id={item.id} />

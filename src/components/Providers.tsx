@@ -7,6 +7,7 @@ import { useListsRealtime } from "@/lib/lists/rows";
 import { useSyncOnOpen } from "@/lib/calendar";
 import { Toaster } from "@/panels/ui";
 import { LookController } from "./LookController";
+import { WhoPicker } from "./WhoPicker";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <LookController />
       {children}
       <Toaster />
+      <WhoPicker />
     </QueryClientProvider>
   );
 }

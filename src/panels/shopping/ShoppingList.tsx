@@ -52,7 +52,7 @@ const ANY = "Any store";
 const NEW_STORE = "__new__";
 
 export function ShoppingList() {
-  const { me } = usePeople();
+  const { me, isFridge } = usePeople();
   const { data: rows, isLoading } = useRows<ShoppingItem>("shopping_items");
   const { data: freq } = useRows<Frequent & { id: string; deleted_at: null }>("item_frequency");
   const nowMs = useNow();
@@ -147,7 +147,8 @@ export function ShoppingList() {
       title="Shopping list"
       right={<span className="font-normal normal-case tracking-normal">{open.length} to get</span>}
     >
-      <StoreVisitBar stores={stores.filter((x) => x !== ANY)} />
+      {/* "I'm at the store" is for phones, not the fridge */}
+      {!isFridge && <StoreVisitBar stores={stores.filter((x) => x !== ANY)} />}
       <form
         className="flex flex-wrap gap-1.5"
         onSubmit={(e) => {

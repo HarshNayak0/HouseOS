@@ -38,11 +38,8 @@ export function WallPhotos() {
     if (!me) return;
     const next = [...current];
     next[i] = path ? { path } : null;
-    const { error } =
-      (await supabaseBrowser()
-        ?.from("household_settings")
-        .update({ wall_photos: next })
-        .eq("household_id", me.household_id)) ?? {};
+    // through a checked function: the fridge tablet may change the photos but no other setting
+    const { error } = (await supabaseBrowser()?.rpc("set_wall_photos", { p_photos: next })) ?? {};
     if (error) return toast(`Couldn't save: ${error.message}`, { tone: "error" });
     await qc.invalidateQueries({ queryKey: householdKey });
     setPicking(null);
@@ -116,7 +113,8 @@ export function WallPhotos() {
               Cancel
             </button>
           </div>
-          <FromMemories onPick={(path) => save(picking, path)} />
+          {/* date memories stay off the fridge tablet */}
+          {!data?.isFridge && <FromMemories onPick={(path) => save(picking, path)} />}
         </div>
       )}
       {viewing !== null && shown.length > 0 && (

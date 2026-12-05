@@ -60,7 +60,12 @@ Deno.serve(async () => {
   const dayStart = torontoAt(today, 0, 0).toISOString(),
     dayEnd = torontoAt(plusDays(today, 1), 0, 0).toISOString();
   const [members, prefs, tasks, notes, subs, milestones] = await Promise.all([
-    db.from("members").select("id, user_id, display_name, household_id").is("deleted_at", null),
+    // people only: the fridge tablet gets no reminders or summary
+    db
+      .from("members")
+      .select("id, user_id, display_name, household_id")
+      .is("deleted_at", null)
+      .neq("role", "fridge"),
     db.from("notification_prefs").select("member_id, enabled, quiet_start, quiet_end, kinds"),
     db
       .from("tasks")

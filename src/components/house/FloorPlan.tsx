@@ -16,16 +16,21 @@ const HALL: Bounds = [-2.5, 3, -2, 3];
 
 const isYardLabel = (id: RoomId) => id === "backyard";
 
+const ORDER: RoomId[] = ["backyard", "office", "bedroom", "kitchen", "wash", "living", "closet"];
+
 export function FloorPlan({
   selected,
   onRoomLink,
   labels,
+  rooms,
 }: {
   selected: RoomId | null;
+  /** the rooms this device may open (the fridge tablet sees only some) */
+  rooms: readonly RoomId[];
   labels: Record<RoomId, RoomLabel>;
   onRoomLink: (id: RoomId) => (e: React.MouseEvent) => void;
 }) {
-  const order: RoomId[] = ["backyard", "office", "bedroom", "kitchen", "wash", "living", "closet"];
+  const order = ORDER.filter((id) => rooms.includes(id));
   return (
     <div
       data-panel={!!selected}

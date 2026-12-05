@@ -7,7 +7,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { useEffect } from "react";
-import { DEFAULT_LABELS, ROOM_IDS, type RoomId, type RoomLabel } from "@/scene/config";
+import {
+  DEFAULT_LABELS,
+  FRIDGE_ROOMS,
+  ROOM_IDS,
+  type RoomId,
+  type RoomLabel,
+} from "@/scene/config";
 import type { PersonColor } from "./colors";
 import { supabaseBrowser } from "./supabase/browser";
 import { authEnabled } from "./supabase/config";
@@ -18,7 +24,8 @@ export interface Member {
   household_id: string;
   user_id: string;
   display_name: string;
-  role: "owner" | "partner";
+  /** "fridge": the kitchen tablet, which isn't a person (see FRIDGE_ROOMS) */
+  role: "owner" | "partner" | "fridge";
   color: PersonColor;
   /** The day (home time) they last opened Veedu: their chappals sit at the door that day. */
   last_seen_on?: string | null;
@@ -40,7 +47,14 @@ export interface HouseholdState {
   user: User | null;
   me: Member | null;
   partner: Member | null;
+  /** The people (never the fridge tablet) */
   members: Member[];
+  /** Everyone signed in to the household, the fridge tablet included (to name who did something) */
+  everyone: Member[];
+  /** This device is the fridge tablet */
+  isFridge: boolean;
+  /** The household's fridge tablet, if one is linked */
+  fridge: Member | null;
   settings: HouseholdSettings | null;
   householdName: string | null;
   togetherSince: string | null;
@@ -55,6 +69,9 @@ async function loadHousehold(): Promise<HouseholdState> {
     me: null,
     partner: null,
     members: [],
+    everyone: [],
+    isFridge: false,
+    fridge: null,
     settings: null,
     householdName: null,
     togetherSince: null,
@@ -96,11 +113,18 @@ async function loadHousehold(): Promise<HouseholdState> {
       ),
     sb.from("households").select("name, together_since").eq("id", me.household_id).maybeSingle(),
   ]);
+  const everyone = members as Member[];
+  const people = everyone.filter((m) => m.role !== "fridge");
+  const isFridge = me.role === "fridge";
   return {
     user,
     me,
-    partner: (members as Member[]).find((m) => m.id !== me.id) ?? null,
-    members: members as Member[],
+    // on the fridge there's no "partner": both people are just people
+    partner: isFridge ? null : (people.find((m) => m.id !== me.id) ?? null),
+    members: people,
+    everyone,
+    isFridge,
+    fridge: everyone.find((m) => m.role === "fridge") ?? null,
     settings: (settings as HouseholdSettings | null) ?? null,
     householdName: household?.name ?? null,
     togetherSince: (household as { together_since?: string | null } | null)?.together_since ?? null,
@@ -161,6 +185,12 @@ export function useHouseholdRealtime() {
       sb.removeChannel(ch);
     };
   }, [householdId, qc]);
+}
+
+/** The rooms this device can use (the fridge tablet: office, living room, wash area, kitchen). */
+export function useAllowedRooms(): readonly RoomId[] {
+  const { data } = useHousehold();
+  return data?.isFridge ? FRIDGE_ROOMS : ROOM_IDS;
 }
 
 /** Room labels with the household's overrides applied. */

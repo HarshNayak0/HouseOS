@@ -49,6 +49,11 @@ export function Onboarding() {
       );
   }, [invite]);
 
+  // The fridge tablet signs in without an account: it links with a code, not these steps.
+  useEffect(() => {
+    if (data?.user?.is_anonymous && !data.me) router.replace("/fridge");
+  }, [data?.user, data?.me, router]);
+
   // Already in a household (and not mid-way through these steps)? Go home.
   const joinedHere = step === "invite" || step === "calendar" || step === "notify";
   useEffect(() => {

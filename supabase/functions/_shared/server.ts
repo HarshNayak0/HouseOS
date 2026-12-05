@@ -42,15 +42,16 @@ export interface Caller {
   user_id: string;
   household_id: string;
   display_name: string;
+  role: "owner" | "partner" | "fridge";
   /** the verified JWT claims (sub, amr, …) */
   claims: Record<string, unknown>;
 }
 
 /**
- * The signed-in member making this request. The JWT is verified with getClaims: locally against the
+ * The signed-in member making this request. The fridge tablet is refused unless `allowFridge`. The JWT is verified with getClaims: locally against the
  * project's signing keys when they're asymmetric (no network call), otherwise by asking Supabase Auth.
  */
-export async function caller(req: Request): Promise<Caller> {
+export async function caller(req: Request, opts: { allowFridge?: boolean } = {}): Promise<Caller> {
   const jwt = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!jwt) throw new HttpError(401, "Not signed in");
   const { data, error } = await db.auth.getClaims(jwt);
@@ -58,11 +59,14 @@ export async function caller(req: Request): Promise<Caller> {
   if (error || typeof sub !== "string") throw new HttpError(401, "Not signed in");
   const { data: m } = await db
     .from("members")
-    .select("id, user_id, household_id, display_name")
+    .select("id, user_id, household_id, display_name, role")
     .eq("user_id", sub)
     .is("deleted_at", null)
     .maybeSingle();
   if (!m) throw new HttpError(403, "Not in a household");
+  // the fridge tablet only gets what its rooms need (asked for with allowFridge)
+  if (m.role === "fridge" && !opts.allowFridge)
+    throw new HttpError(403, "Not available on the fridge");
   return { ...(m as Omit<Caller, "claims">), claims: data!.claims as Record<string, unknown> };
 }
 

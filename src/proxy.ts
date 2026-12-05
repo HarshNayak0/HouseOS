@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PREFIXES = [
   "/signin",
+  "/fridge",
   "/privacy",
   "/terms",
   "/auth/",

@@ -32,6 +32,8 @@ function timeRange(i: CalItem) {
 
 export function CalendarView() {
   const { items, sources, loading } = useCalendarItems();
+  // the fridge tablet shows both calendars but adds and connects nothing (that's for the phones)
+  const { isFridge } = usePeople();
   const nowMs = useNow();
   const today = torontoDayKey(new Date(nowMs));
   const [view, setView] = useState<View>("month");
@@ -75,17 +77,19 @@ export function CalendarView() {
     <Sec
       title="Calendar"
       right={
-        <button
-          type="button"
-          className={`${linkBtn} normal-case tracking-normal`}
-          onClick={() => setAdding((v) => !v)}
-          disabled={!connected}
-        >
-          {adding ? "Close" : "+ Event"}
-        </button>
+        !isFridge && (
+          <button
+            type="button"
+            className={`${linkBtn} normal-case tracking-normal`}
+            onClick={() => setAdding((v) => !v)}
+            disabled={!connected}
+          >
+            {adding ? "Close" : "+ Event"}
+          </button>
+        )
       }
     >
-      {!connected && !loading && (
+      {!connected && !loading && !isFridge && (
         <div className="mb-2 rounded-lg border border-dashed border-line-strong bg-card-warm p-3 text-sm">
           <p className="m-0 font-bold">Connect Google Calendar</p>
           <p className="mt-1 mb-2 text-ink-2">
@@ -245,7 +249,7 @@ function DayList({
 function ItemRow({ i }: { i: CalItem }) {
   const [open, setOpen] = useState(false);
   const qc = useQueryClient();
-  const { byId } = usePeople();
+  const { byId, isFridge } = usePeople();
   const calName = (src: CalendarSource) =>
     src.is_us_calendar
       ? "Us"
@@ -253,7 +257,10 @@ function ItemRow({ i }: { i: CalItem }) {
         ? `${byId(src.member_id)?.display_name ?? "Their"}'s calendar`
         : src.summary;
   const canEdit =
-    i.kind === "event" && i.source && ["owner", "writer"].includes(i.source.access_role);
+    !isFridge &&
+    i.kind === "event" &&
+    i.source &&
+    ["owner", "writer"].includes(i.source.access_role);
   const del = async () => {
     if (!i.event || !i.source) return;
     try {
@@ -300,7 +307,7 @@ function ItemRow({ i }: { i: CalItem }) {
             <p className="m-0 mt-1 line-clamp-3 text-ink-2">{i.event.description}</p>
           )}
           <div className="mt-1 flex flex-wrap gap-3">
-            {i.event.html_link && (
+            {i.event.html_link && !isFridge && (
               <a
                 href={i.event.html_link}
                 target="_blank"
